@@ -1,59 +1,150 @@
 <p align="center">
-  <picture>
-   
-    <img
-      src="Branding/Logo.jpg"
-      alt="PlayniteHome"
-      width="400"
-    >
-  </picture>
+  <img src="branding/logo.jpg" alt="PlayniteHome – Your Games. Your Home." width="640">
 </p>
 
+<p align="center">
+  Eine Startseite für Playnite 10 im Desktop-Modus<br>
+  <em>A home page for Playnite 10 in desktop mode</em>
+</p>
 
+<p align="center">
+  <a href="https://github.com/Dixon40/PlayniteHome/releases"><b>Download</b></a> ·
+  <a href="#deutsch">Deutsch</a> ·
+  <a href="#english">English</a>
+</p>
 
-# Playnite Home
-
-Eine Startseite für Playnite 10 (Desktop-Modus). / A home page for Playnite 10 (desktop mode).
+---
 
 ## Deutsch
 
+Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) um eine Startseite. Sie zeigt, was du zuletzt gespielt hast, wie es um deine Bibliothek steht und welche Spiele es gerade kostenlos gibt.
+
 ### Funktionen
-- Großes Banner, zuletzt gespielte Spiele, Spielzeit- und Bibliotheksstatistik
-- Erfolge-Diagramm und zuletzt freigeschaltete Erfolge (benötigt das Addon Playnite Achievements)
-- Neu im PC Game Pass (deutscher Markt) und gerade kostenlose Spiele
-- Verschiebbare Overlays, Hell-/Dunkelmodus, Theme-Hintergrund, frei sortierbare Bereiche
+
+**Spiele**
+- **Großes Banner** mit neu hinzugefügten, zuletzt gespielten und noch nicht gespielten Spielen
+- **Zuletzt gespielt** mit Cover und Spielzeit
+- **Neu im PC Game Pass** (deutscher Markt)
+- **Gerade kostenlos** bei Steam, Epic Games Store und GOG
+- Spiele direkt von der Startseite aus starten oder installieren
+
+**Statistik und Erfolge**
+- Gesamte Spielzeit sowie beendete, angefangene und offene Spiele
+- Größe der Bibliothek und Zahl der installierten Spiele
+- Erfolge-Diagramm für die letzten 30 Tage oder 12 Monate \*
+- Zuletzt freigeschaltete Erfolge \*
+
+\* Benötigt das Addon **Playnite Achievements**.
+
+**Anpassung**
+- Bereiche ein- und ausblenden und innerhalb ihrer Spalte sortieren
+- Heller Modus, dunkler Modus oder Hintergrund und Farben deines Playnite-Themes
+- Home als normale Ansicht oder als Overlay öffnen, auf Wunsch direkt beim Start
+- Overlays verschieben und in der Größe ändern
 - Deutsch und Englisch, passend zur Spracheinstellung von Playnite
 
 ### Installation
-`PlayniteHome.pext` unter **Releases** herunterladen, doppelklicken und Playnite neu starten.
+
+1. `PlayniteHome.pext` unter [Releases](https://github.com/Dixon40/PlayniteHome/releases) herunterladen.
+2. Die Datei doppelklicken und die Installation bestätigen.
+3. Playnite neu starten.
+4. In der Seitenleiste auf das Haus-Symbol klicken.
+
+Für die Erfolge-Anzeigen zusätzlich Playnite Achievements installieren und dort einmal aktualisieren.
 
 ### Selbst bauen
-Windows mit installiertem Playnite: `build.bat` starten. Bei portablem Playnite den Ordner angeben, in dem `Playnite.SDK.dll` liegt.
+
+Voraussetzung ist Windows mit installiertem Playnite.
+
+1. Repository herunterladen und vollständig entpacken.
+2. `build.bat` starten. Das Skript erzeugt `PlayniteHome.pext`.
+3. `PlayniteHome.pext` doppelklicken und Playnite neu starten.
+
+Bei einer portablen Installation den Ordner angeben, in dem `Playnite.SDK.dll` liegt:
+
+```bat
+build.bat "D:\Playnite"
+```
 
 ### Hinweise
+
 - Die Game-Pass-Liste nutzt eine nicht dokumentierte Schnittstelle von Microsoft und kann jederzeit ausfallen.
 - Neustart, Spielstart und die Position in der Seitenleiste nutzen interne Playnite-Funktionen. Ein Playnite-Update kann sie brechen.
-- Keine Verbindung zu Playnite, Microsoft, Xbox, Valve, Epic, GOG oder GamerPower.
+- Die Datenbank von Playnite Achievements wird nur gelesen, nie verändert.
+
+### Fehler melden
+
+Fehler und Ideen gerne als [Issue](https://github.com/Dixon40/PlayniteHome/issues) eintragen, am besten mit der Version von Playnite und Playnite Home.
+
+---
 
 ## English
 
+Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar. It shows what you played last, how your library is doing and which games are currently free.
+
 ### Features
-- Large banner, recently played games, playtime and library statistics
-- Achievement chart and recently unlocked achievements (requires the Playnite Achievements add-on)
-- New on PC Game Pass (German market) and games that are currently free
-- Movable overlays, light/dark mode, theme background, sortable sections
+
+**Games**
+- **Large banner** with recently added, recently played and unplayed games
+- **Recently played** with cover art and playtime
+- **New on PC Game Pass** (German market)
+- **Currently free** on Steam, Epic Games Store and GOG
+- Launch or install games straight from the home page
+
+**Statistics and achievements**
+- Total playtime, plus finished, started and unplayed games
+- Library size and number of installed games
+- Achievement chart for the last 30 days or 12 months \*
+- Recently unlocked achievements \*
+
+\* Requires the **Playnite Achievements** add-on.
+
+**Customization**
+- Show, hide and reorder sections within their column
+- Light mode, dark mode, or the background and colors of your Playnite theme
+- Open Home as a regular view or as an overlay, optionally at startup
+- Move and resize overlays
 - English and German, following the Playnite language setting
 
 ### Installation
-Download `PlayniteHome.pext` from **Releases**, double-click it and restart Playnite.
+
+1. Download `PlayniteHome.pext` from [Releases](https://github.com/Dixon40/PlayniteHome/releases).
+2. Double-click the file and confirm the installation.
+3. Restart Playnite.
+4. Click the house icon in the sidebar.
+
+For the achievement sections, also install Playnite Achievements and refresh it once.
 
 ### Build from source
-On Windows with Playnite installed, run `build.bat`. For portable Playnite, enter the folder containing `Playnite.SDK.dll`.
+
+You need Windows with Playnite installed.
+
+1. Download the repository and extract it completely.
+2. Run `build.bat`. The script creates `PlayniteHome.pext`.
+3. Double-click `PlayniteHome.pext` and restart Playnite.
+
+For a portable installation, pass the folder that contains `Playnite.SDK.dll`:
+
+```bat
+build.bat "D:\Playnite"
+```
 
 ### Notes
+
 - The Game Pass list uses an undocumented Microsoft endpoint and may stop working at any time.
 - Restart, game launch and the sidebar position rely on Playnite internals. A Playnite update may break them.
-- Not affiliated with Playnite, Microsoft, Xbox, Valve, Epic, GOG or GamerPower.
+- The Playnite Achievements database is only read, never modified.
+
+### Reporting bugs
+
+Please open an [issue](https://github.com/Dixon40/PlayniteHome/issues) for bugs and ideas, ideally with your Playnite and Playnite Home versions.
+
+---
 
 ## Datenquellen / Data sources
-[GamerPower.com](https://www.gamerpower.com/) · Microsoft / Xbox
+
+- Kostenlose Spiele / Free games: [GamerPower.com](https://www.gamerpower.com/)
+- PC Game Pass: Microsoft / Xbox
+
+Keine Verbindung zu Playnite, Microsoft, Xbox, Valve, Epic, GOG oder GamerPower.<br>
+<em>Not affiliated with Playnite, Microsoft, Xbox, Valve, Epic, GOG or GamerPower.</em>
