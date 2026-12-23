@@ -1,0 +1,175 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Playnite.SDK;
+using Playnite.SDK.Events;
+using Playnite.SDK.Plugins;
+
+namespace PlayniteHome
+{
+    public class HomePlugin : GenericPlugin
+    {
+        private static readonly ILogger logger = LogManager.GetLogger();
+
+        public override Guid Id
+        {
+            get { return new Guid("7c1f9a52-3b0e-4f4d-9a61-2d8e5c4b7a10"); }
+        }
+
+        public HomePlugin(IPlayniteAPI api) : base(api)
+        {
+            Properties = new GenericPluginProperties { HasSettings = true };
+        }
+
+        private SidebarItem homeItem;
+        private HomeSettings settings;
+        private bool startupQueued;
+        private bool startupDone;
+        private OverlayWindow overlayWindow;
+
+        private HomeSettings Settings
+        {
+            get { return settings ?? (settings = new HomeSettings(this)); }
+        }
+
+        public override ISettings GetSettings(bool firstRunSettings)
+        {
+            return Settings;
+        }
+
+        public override UserControl GetSettingsView(bool firstRunSettings)
+        {
+            return HomeSettings.CreateView();
+        }
+
+        public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
+        {
+            Application.Current.Dispatcher.BeginInvoke(
+                DispatcherPriority.ApplicationIdle, new Action(() =>
+                {
+                    // Nur noetig, falls der fruehe Versuch nicht geklappt hat
+                    if (!startupDone)
+                    {
+                        MoveHomeToTop();
+                    }
+                }));
+        }
+
+        // Das SDK hat keine Funktion fuer die Reihenfolge, deshalb wird die
+        // Liste der Seitenleiste ueber Reflection umsortiert.
+        private void MoveHomeToTop()
+        {
+            try
+            {
+                foreach (Window window in Application.Current.Windows)
+                {
+                    var model = window.DataContext;
+                    var property = model == null ? null : model.GetType().GetProperty("SidebarItems");
+                    var items = property == null ? null : property.GetValue(model, null) as IList;
+                    if (items == null)
+                    {
+                        continue;
+                    }
+
+                    for (var i = 0; i < items.Count; i++)
+                    {
+                        var sideItem = items[i].GetType().GetProperty("SideItem");
+                        if (sideItem != null && ReferenceEquals(sideItem.GetValue(items[i], null), homeItem))
+                        {
+                            var homeEntry = items[i];
+                            items.GetType().GetMethod("Move").Invoke(items, new object[] { i, 0 });
+                            if (Settings.Options.StartWithHome)
+                            {
+                                OpenEntry(homeEntry);
+                            }
+
+                            startupDone = true;
+                            return;
+                        }
+                    }
+                }
+
+                logger.Warn("Home-Eintrag in der Seitenleiste nicht gefunden.");
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Home konnte nicht nach oben verschoben werden.");
+            }
+        }
+
+        // Entspricht einem Klick auf den Eintrag in der Seitenleiste
+        private static void OpenEntry(object entry)
+        {
+            var property = entry.GetType().GetProperty("Command");
+            var command = property == null ? null : property.GetValue(entry, null) as ICommand;
+            if (command != null)
+            {
+                command.Execute(null);
+            }
+        }
+
+        private void ShowOverlay()
+        {
+            try
+            {
+                if (overlayWindow != null)
+                {
+                    overlayWindow.Activate();
+                    return;
+                }
+
+                var owner = Application.Current.MainWindow;
+                overlayWindow = new OverlayWindow(owner, close => new HomeView(PlayniteApi, Settings, () =>
+                {
+                    close();
+                    OpenSettingsView();
+                }, close).Create(), Settings);
+                overlayWindow.Closed += (s, e) => overlayWindow = null;
+                overlayWindow.Show();
+            }
+            catch (Exception ex)
+            {
+                overlayWindow = null;
+                logger.Error(ex, "Home-Overlay konnte nicht geoeffnet werden.");
+                PlayniteApi.Dialogs.ShowErrorMessage(ex.Message, "Playnite Home");
+            }
+        }
+
+        public override IEnumerable<SidebarItem> GetSidebarItems()
+        {
+            var overlay = Settings.Options.OpenAsOverlay;
+            homeItem = new SidebarItem
+            {
+                Title = Loc.T("LOCPH_Home"),
+                Type = overlay ? SiderbarItemType.Button : SiderbarItemType.View,
+                Icon = new TextBlock { Text = "\uE80F", FontFamily = new FontFamily("Segoe MDL2 Assets") }
+            };
+            if (overlay)
+            {
+                // Erst oeffnen, wenn das Hauptfenster fertig ist (wichtig beim Start)
+                homeItem.Activated = () => Application.Current.Dispatcher.BeginInvoke(
+                    DispatcherPriority.ApplicationIdle, new Action(ShowOverlay));
+            }
+            else
+            {
+                homeItem.Opened = () => new HomeView(PlayniteApi, Settings, () => OpenSettingsView(), () => { }).Create();
+            }
+
+            if (!startupQueued)
+            {
+                // Laeuft, sobald die Seitenleiste gefuellt ist, aber noch vor dem
+                // ersten Zeichnen, damit die Bibliothek nicht aufblitzt
+                startupQueued = true;
+                Application.Current.Dispatcher.BeginInvoke(
+                    DispatcherPriority.Normal, new Action(MoveHomeToTop));
+            }
+
+            yield return homeItem;
+        }
+    }
+}

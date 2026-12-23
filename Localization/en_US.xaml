@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="LOCPH_Culture" xml:space="preserve">en-US</sys:String>
+    <sys:String x:Key="LOCPH_DateFormat" xml:space="preserve">MM/dd/yyyy</sys:String>
+    <sys:String x:Key="LOCPH_Settings" xml:space="preserve">Settings</sys:String>
+    <sys:String x:Key="LOCPH_Home" xml:space="preserve">Home</sys:String>
+    <sys:String x:Key="LOCPH_Details" xml:space="preserve">Details</sys:String>
+    <sys:String x:Key="LOCPH_Recent" xml:space="preserve">Recently played</sys:String>
+    <sys:String x:Key="LOCPH_ToLibrary" xml:space="preserve">Go to library  ›</sys:String>
+    <sys:String x:Key="LOCPH_Toggle" xml:space="preserve">Expand or collapse</sys:String>
+    <sys:String x:Key="LOCPH_GamePass" xml:space="preserve">New on PC Game Pass</sys:String>
+    <sys:String x:Key="LOCPH_Refresh" xml:space="preserve">Refresh</sys:String>
+    <sys:String x:Key="LOCPH_SourceMicrosoft" xml:space="preserve">Data from Microsoft / Xbox</sys:String>
+    <sys:String x:Key="LOCPH_Free" xml:space="preserve">Free right now</sys:String>
+    <sys:String x:Key="LOCPH_SourceGamerPower" xml:space="preserve">Data from GamerPower.com</sys:String>
+    <sys:String x:Key="LOCPH_StatDone" xml:space="preserve">■ Finished</sys:String>
+    <sys:String x:Key="LOCPH_StatStarted" xml:space="preserve">■ Started</sys:String>
+    <sys:String x:Key="LOCPH_StatOpen" xml:space="preserve">■ Not started</sys:String>
+    <sys:String x:Key="LOCPH_LibraryGames" xml:space="preserve">Games in library</sys:String>
+    <sys:String x:Key="LOCPH_Installed" xml:space="preserve">Installed</sys:String>
+    <sys:String x:Key="LOCPH_Days" xml:space="preserve">Days</sys:String>
+    <sys:String x:Key="LOCPH_Months" xml:space="preserve">Months</sys:String>
+    <sys:String x:Key="LOCPH_Unlocked" xml:space="preserve">Unlocked</sys:String>
+    <sys:String x:Key="LOCPH_Unlocks" xml:space="preserve">Recently unlocked</sys:String>
+    <sys:String x:Key="LOCPH_Close" xml:space="preserve">Close</sys:String>
+    <sys:String x:Key="LOCPH_ShowInLibrary" xml:space="preserve">Show in library</sys:String>
+    <sys:String x:Key="LOCPH_MoveDown" xml:space="preserve">Move down</sys:String>
+    <sys:String x:Key="LOCPH_MoveUp" xml:space="preserve">Move up</sys:String>
+    <sys:String x:Key="LOCPH_Defaults" xml:space="preserve">Restore defaults</sys:String>
+    <sys:String x:Key="LOCPH_DefaultsTip" xml:space="preserve">Reset all Playnite Home settings</sys:String>
+    <sys:String x:Key="LOCPH_SetStart" xml:space="preserve">Startup</sys:String>
+    <sys:String x:Key="LOCPH_SetStartWithHome" xml:space="preserve">Open Home when Playnite starts</sys:String>
+    <sys:String x:Key="LOCPH_SetOverlay" xml:space="preserve">Open Home as overlay (after restart)</sys:String>
+    <sys:String x:Key="LOCPH_SetOverlays" xml:space="preserve">Overlays</sys:String>
+    <sys:String x:Key="LOCPH_SetRemember" xml:space="preserve">Save size and position of overlays</sys:String>
+    <sys:String x:Key="LOCPH_SetAppearance" xml:space="preserve">Appearance</sys:String>
+    <sys:String x:Key="LOCPH_SetThemeOverlays" xml:space="preserve">In overlays too</sys:String>
+    <sys:String x:Key="LOCPH_SetDark" xml:space="preserve">Dark mode</sys:String>
+    <sys:String x:Key="LOCPH_SetGameCount" xml:space="preserve">Number of games</sys:String>
+    <sys:String x:Key="LOCPH_SetBanner" xml:space="preserve">Top banner</sys:String>
+    <sys:String x:Key="LOCPH_SetSlideSeconds" xml:space="preserve">Display time per game</sys:String>
+    <sys:String x:Key="LOCPH_SetTransition" xml:space="preserve">Transition duration</sys:String>
+    <sys:String x:Key="LOCPH_SetFade" xml:space="preserve">Fade instead of slide</sys:String>
+    <sys:String x:Key="LOCPH_SetUnlockCount" xml:space="preserve">Number of achievements shown</sys:String>
+    <sys:String x:Key="LOCPH_SetSections" xml:space="preserve">Sections (checked = visible)</sys:String>
+    <sys:String x:Key="LOCPH_SetLeft" xml:space="preserve">Left column</sys:String>
+    <sys:String x:Key="LOCPH_SetRight" xml:space="preserve">Right column</sys:String>
+    <sys:String x:Key="LOCPH_SectionBanner" xml:space="preserve">Large banner</sys:String>
+    <sys:String x:Key="LOCPH_SectionRecent" xml:space="preserve">Recently played</sys:String>
+    <sys:String x:Key="LOCPH_SectionGamePass" xml:space="preserve">New on PC Game Pass</sys:String>
+    <sys:String x:Key="LOCPH_SectionFree" xml:space="preserve">Free right now</sys:String>
+    <sys:String x:Key="LOCPH_SectionStats" xml:space="preserve">Playtime statistics</sys:String>
+    <sys:String x:Key="LOCPH_SectionLibrary" xml:space="preserve">Library in numbers</sys:String>
+    <sys:String x:Key="LOCPH_SectionChart" xml:space="preserve">Achievement chart</sys:String>
+    <sys:String x:Key="LOCPH_SectionUnlocks" xml:space="preserve">Recently unlocked</sys:String>
+    <sys:String x:Key="LOCPH_ThemeBackground" xml:space="preserve">Use theme background ({0})</sys:String>
+    <sys:String x:Key="LOCPH_Confirm" xml:space="preserve">Confirm</sys:String>
+    <sys:String x:Key="LOCPH_Cancel" xml:space="preserve">Cancel</sys:String>
+    <sys:String x:Key="LOCPH_ConfirmDefaults" xml:space="preserve">Reset all Playnite Home settings to their defaults?</sys:String>
+    <sys:String x:Key="LOCPH_RestartNow" xml:space="preserve">Restart now</sys:String>
+    <sys:String x:Key="LOCPH_Later" xml:space="preserve">Later</sys:String>
+    <sys:String x:Key="LOCPH_AskRestart" xml:space="preserve">The setting "Open Home as overlay" only takes effect after a restart. Restart Playnite now?</sys:String>
+    <sys:String x:Key="LOCPH_RestartManually" xml:space="preserve">Please restart Playnite manually.</sys:String>
+    <sys:String x:Key="LOCPH_SlideAdded" xml:space="preserve">RECENTLY ADDED</sys:String>
+    <sys:String x:Key="LOCPH_SlideContinue" xml:space="preserve">CONTINUE PLAYING</sys:String>
+    <sys:String x:Key="LOCPH_SlideUnplayed" xml:space="preserve">NOT PLAYED YET</sys:String>
+    <sys:String x:Key="LOCPH_Loading" xml:space="preserve">Loading …</sys:String>
+    <sys:String x:Key="LOCPH_NoGames" xml:space="preserve">No games found. </sys:String>
+    <sys:String x:Key="LOCPH_NoOffers" xml:space="preserve">No offers at the moment. </sys:String>
+    <sys:String x:Key="LOCPH_AsOf" xml:space="preserve">As of {0}</sys:String>
+    <sys:String x:Key="LOCPH_Failed" xml:space="preserve">Download failed: {0}</sys:String>
+    <sys:String x:Key="LOCPH_Since" xml:space="preserve">since {0}</sys:String>
+    <sys:String x:Key="LOCPH_Played" xml:space="preserve">{0} played</sys:String>
+    <sys:String x:Key="LOCPH_LastPlayed" xml:space="preserve">last played {0}</sys:String>
+    <sys:String x:Key="LOCPH_Play" xml:space="preserve">▶  Play</sys:String>
+    <sys:String x:Key="LOCPH_Install" xml:space="preserve">⭳  Install</sys:String>
+    <sys:String x:Key="LOCPH_AchSummary" xml:space="preserve">{0} of {1} achievements unlocked</sys:String>
+    <sys:String x:Key="LOCPH_Locked" xml:space="preserve">locked</sys:String>
+    <sys:String x:Key="LOCPH_UnlockedNoDate" xml:space="preserve">unlocked</sys:String>
+    <sys:String x:Key="LOCPH_NoDescription" xml:space="preserve">No description available.</sys:String>
+    <sys:String x:Key="LOCPH_PlayedIn" xml:space="preserve">  played across {0} games</sys:String>
+    <sys:String x:Key="LOCPH_AddedOn" xml:space="preserve">Added {0}</sys:String>
+    <sys:String x:Key="LOCPH_NoAchData" xml:space="preserve">No data from Playnite Achievements found. Install the add-on and refresh it once.</sys:String>
+    <sys:String x:Key="LOCPH_AchError" xml:space="preserve">Achievements could not be read: {0}</sys:String>
+    <sys:String x:Key="LOCPH_HeroProgress" xml:space="preserve">{0} of {1} achievements</sys:String>
+    <sys:String x:Key="LOCPH_Chart12" xml:space="preserve">{0} achievements in the last 12 months</sys:String>
+    <sys:String x:Key="LOCPH_Chart30" xml:space="preserve">{0} achievements in the last 30 days</sys:String>
+    <sys:String x:Key="LOCPH_Until" xml:space="preserve">until {0}</sys:String>
+    <sys:String x:Key="LOCPH_NoEndDate" xml:space="preserve">no end date</sys:String>
+    <sys:String x:Key="LOCPH_CloseEsc" xml:space="preserve">Close (Esc)</sys:String>
+    <sys:String x:Key="LOCPH_DragToMove" xml:space="preserve">Drag to move</sys:String>
+</ResourceDictionary>
