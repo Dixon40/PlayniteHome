@@ -94,6 +94,10 @@
               <ProgressBar x:Name="HeroBar" Width="280" Height="5" Foreground="#4CC2FF" Background="#55FFFFFF" BorderThickness="0"/>
               <TextBlock x:Name="HeroProgressText" Foreground="White" Margin="12,0,0,0"/>
             </StackPanel>
+            <StackPanel x:Name="HeroHltb" Orientation="Horizontal" Margin="0,0,0,16" Visibility="Collapsed">
+              <ProgressBar x:Name="HeroHltbBar" Width="280" Height="5" Maximum="100" Foreground="#F5B942" Background="#55FFFFFF" BorderThickness="0"/>
+              <TextBlock x:Name="HeroHltbText" Foreground="White" Margin="12,0,0,0"/>
+            </StackPanel>
             <StackPanel Orientation="Horizontal">
               <Button x:Name="PlayButton" Style="{StaticResource Flat}" Background="#4CC2FF" Foreground="Black" Margin="0,0,8,0"/>
               <Button x:Name="DetailsButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_Details}"/>
@@ -308,6 +312,38 @@
             </StackPanel>
           </Border>
         </StackPanel>
+        <StackPanel x:Name="Sec_NextUp">
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource LOCPH_SectionNextUp}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
+              <TextBlock x:Name="NextStatus" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Visibility="Collapsed"/>
+              <ItemsControl x:Name="NextList" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Tag="{Binding Id}" Foreground="{DynamicResource Text}" Cursor="Hand">
+                      <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                          <DockPanel Background="Transparent" Margin="0,6">
+                            <Border DockPanel.Dock="Left" Width="40" Height="54" CornerRadius="5" Margin="0,0,10,0" Background="{DynamicResource IconBg}">
+                              <Image Source="{Binding Cover}" Stretch="Uniform"/>
+                            </Border>
+                            <Border DockPanel.Dock="Right" CornerRadius="10" Padding="9,2" VerticalAlignment="Center" Background="{DynamicResource IconBg}">
+                              <TextBlock Text="{Binding Hours}" FontWeight="Bold" FontSize="12" Foreground="{DynamicResource Accent}"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                              <TextBlock Text="{Binding Note}" FontSize="12" Foreground="{DynamicResource Muted}"/>
+                            </StackPanel>
+                          </DockPanel>
+                        </ControlTemplate>
+                      </Button.Template>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
         <StackPanel x:Name="Sec_Unlocks">
           <Border x:Name="UnlockCardBox" Style="{StaticResource Card}">
             <StackPanel>
@@ -363,6 +399,46 @@
             <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
               <Button x:Name="DetailPlayButton" Style="{StaticResource Flat}" Background="#4CC2FF" Foreground="Black" Margin="0,0,8,0"/>
               <Button x:Name="DetailLibraryButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_ShowInLibrary}" Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}"/>
+            </StackPanel>
+            <StackPanel x:Name="DetailHltb" Visibility="Collapsed" Margin="0,0,0,18">
+              <TextBlock Text="{DynamicResource LOCPH_HltbTitle}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+              <UniformGrid Rows="1">
+                  <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,8,0">
+                    <StackPanel>
+                      <Border Height="3" CornerRadius="8,8,0,0" Background="#2F9FE0"/>
+                      <StackPanel Margin="12,9,12,12">
+                        <TextBlock Text="{DynamicResource LOCPH_HltbMain}" FontSize="12" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="HltbHours1" FontSize="24" FontWeight="Bold" Margin="0,2,0,8"/>
+                        <ProgressBar x:Name="HltbBar1" Height="5" Maximum="100" Foreground="#2F9FE0" Background="{DynamicResource Track}" BorderThickness="0"/>
+                        <TextBlock x:Name="HltbText1" FontSize="11" Foreground="{DynamicResource Muted}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                  <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,8,0">
+                    <StackPanel>
+                      <Border Height="3" CornerRadius="8,8,0,0" Background="#8B6FE8"/>
+                      <StackPanel Margin="12,9,12,12">
+                        <TextBlock Text="{DynamicResource LOCPH_HltbExtra}" FontSize="12" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="HltbHours2" FontSize="24" FontWeight="Bold" Margin="0,2,0,8"/>
+                        <ProgressBar x:Name="HltbBar2" Height="5" Maximum="100" Foreground="#8B6FE8" Background="{DynamicResource Track}" BorderThickness="0"/>
+                        <TextBlock x:Name="HltbText2" FontSize="11" Foreground="{DynamicResource Muted}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                  <Border Style="{StaticResource Card}" Padding="0" Margin="0">
+                    <StackPanel>
+                      <Border Height="3" CornerRadius="8,8,0,0" Background="#D99A1E"/>
+                      <StackPanel Margin="12,9,12,12">
+                        <TextBlock Text="{DynamicResource LOCPH_HltbFull}" FontSize="12" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="HltbHours3" FontSize="24" FontWeight="Bold" Margin="0,2,0,8"/>
+                        <ProgressBar x:Name="HltbBar3" Height="5" Maximum="100" Foreground="#D99A1E" Background="{DynamicResource Track}" BorderThickness="0"/>
+                        <TextBlock x:Name="HltbText3" FontSize="11" Foreground="{DynamicResource Muted}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+              </UniformGrid>
+              <Button x:Name="HltbOpenButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_HltbOpen}" FontSize="12"
+                      Background="Transparent" Foreground="{DynamicResource Accent}" Padding="0,6,0,0" HorizontalAlignment="Left"/>
             </StackPanel>
             <TextBlock x:Name="DetailDescription" TextWrapping="Wrap"/>
           </StackPanel>

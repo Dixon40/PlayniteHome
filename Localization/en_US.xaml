@@ -91,4 +91,18 @@
     <sys:String x:Key="LOCPH_NoEndDate" xml:space="preserve">no end date</sys:String>
     <sys:String x:Key="LOCPH_CloseEsc" xml:space="preserve">Close (Esc)</sys:String>
     <sys:String x:Key="LOCPH_DragToMove" xml:space="preserve">Drag to move</sys:String>
+    <sys:String x:Key="LOCPH_HltbTitle" xml:space="preserve">Playtimes · HowLongToBeat</sys:String>
+    <sys:String x:Key="LOCPH_HltbMain" xml:space="preserve">Main story</sys:String>
+    <sys:String x:Key="LOCPH_HltbExtra" xml:space="preserve">Main + extras</sys:String>
+    <sys:String x:Key="LOCPH_HltbFull" xml:space="preserve">Completionist</sys:String>
+    <sys:String x:Key="LOCPH_HltbHours" xml:space="preserve">{0} h</sys:String>
+    <sys:String x:Key="LOCPH_HltbPercent" xml:space="preserve">{0} % played</sys:String>
+    <sys:String x:Key="LOCPH_HltbReached" xml:space="preserve">✓ reached</sys:String>
+    <sys:String x:Key="LOCPH_HltbHero" xml:space="preserve">Main story {0} h · {1} h to go</sys:String>
+    <sys:String x:Key="LOCPH_HltbHeroDone" xml:space="preserve">Main story {0} h · ✓ reached</sys:String>
+    <sys:String x:Key="LOCPH_HltbOpen" xml:space="preserve">View on HowLongToBeat  ›</sys:String>
+    <sys:String x:Key="LOCPH_SectionNextUp" xml:space="preserve">Next up</sys:String>
+    <sys:String x:Key="LOCPH_NextInstalled" xml:space="preserve">Installed</sys:String>
+    <sys:String x:Key="LOCPH_NextNotInstalled" xml:space="preserve">Not installed</sys:String>
+    <sys:String x:Key="LOCPH_NextNone" xml:space="preserve">No playtimes found. Use the HowLongToBeat add-on to download data for your unplayed games.</sys:String>
 </ResourceDictionary>

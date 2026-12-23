@@ -17,6 +17,15 @@ using Playnite.SDK.Models;
 
 namespace PlayniteHome
 {
+    public class NextCard
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; }
+        public string Note { get; set; }
+        public string Hours { get; set; }
+        public ImageSource Cover { get; set; }
+    }
+
     public class GameCard
     {
         public Guid Id { get; set; }
@@ -55,6 +64,8 @@ namespace PlayniteHome
         private readonly Action closeHost;
         private PanelResizer detailResizer;
         private PanelResizer achResizer;
+        private string hltbUrl;
+        private int nextRequest;
         private DispatcherTimer freeTimer;
         private DispatcherTimer slideTimer;
         private bool freeLoading;
@@ -112,6 +123,7 @@ namespace PlayniteHome
                     Run(() => ShowAchievements(id));
                 }
             }));
+            Find<Button>("HltbOpenButton").Click += (x, e) => Run(() => OpenUrl(hltbUrl));
             Find<Button>("AchCloseButton").Click += (x, e) => CloseDetails();
             Find<Border>("AchShade").MouseLeftButtonUp += (x, e) => CloseDetails();
 
@@ -559,6 +571,7 @@ namespace PlayniteHome
                 Loc.F("LOCPH_Played", FormatTime(game.Playtime)) +
                 (game.LastActivity != null ? "   ·   " + Loc.F("LOCPH_LastPlayed", Loc.Date(game.LastActivity.Value)) : "");
             Find<TextBlock>("DetailDescription").Text = PlainText(game.Description);
+            ShowDetailHltb(game);
             Find<Button>("DetailPlayButton").Content = game.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install");
 
             var cover = LoadImage(game.CoverImage, 450);
@@ -724,6 +737,8 @@ namespace PlayniteHome
                 DoneVisibility = IsDone(g) ? Visibility.Visible : Visibility.Collapsed
             }).ToList();
 
+            LoadNextUp(games);
+
             var done = games.Count(IsDone);
             var running = games.Count(g => !IsDone(g) && g.Playtime > 0);
             var open = games.Count - done - running;
@@ -833,6 +848,7 @@ namespace PlayniteHome
                 : new ImageBrush(image) { Stretch = Stretch.UniformToFill };
 
             ShowHeroProgress(game.Id);
+            ShowHeroHltb(game);
 
             Find<TextBlock>("Dots").Text = string.Join("  ", slides.Select((s, i) => i == index ? "▬" : "●"));
         }
@@ -1008,6 +1024,100 @@ namespace PlayniteHome
             {
                 logger.Warn(ex, "Bild nicht lesbar: " + databasePath);
                 return null;
+            }
+        }
+
+        private void ShowHeroHltb(Game game)
+        {
+            var entry = HltbStore.Get(HltbStore.Folder(api), game.Id);
+            var panel = Find<FrameworkElement>("HeroHltb");
+            if (entry == null || entry.Main <= 0)
+            {
+                panel.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var played = (double)game.Playtime;
+            panel.Visibility = Visibility.Visible;
+            Find<ProgressBar>("HeroHltbBar").Value = Math.Min(100, played * 100 / entry.Main);
+            Find<TextBlock>("HeroHltbText").Text = played >= entry.Main
+                ? Loc.F("LOCPH_HltbHeroDone", Hours(entry.Main))
+                : Loc.F("LOCPH_HltbHero", Hours(entry.Main), Hours(entry.Main - played));
+        }
+
+        private void ShowDetailHltb(Game game)
+        {
+            var entry = HltbStore.Get(HltbStore.Folder(api), game.Id);
+            var panel = Find<FrameworkElement>("DetailHltb");
+            panel.Visibility = entry == null ? Visibility.Collapsed : Visibility.Visible;
+            if (entry == null)
+            {
+                return;
+            }
+
+            hltbUrl = entry.Url;
+            Find<Button>("HltbOpenButton").Visibility = string.IsNullOrEmpty(hltbUrl) ? Visibility.Collapsed : Visibility.Visible;
+            ShowHltbTile(1, entry.Main, game.Playtime);
+            ShowHltbTile(2, entry.Extra, game.Playtime);
+            ShowHltbTile(3, entry.Full, game.Playtime);
+        }
+
+        private void ShowHltbTile(int number, long seconds, ulong playtime)
+        {
+            var percent = seconds > 0 ? (double)playtime * 100 / seconds : 0;
+            Find<TextBlock>("HltbHours" + number).Text = seconds > 0 ? Loc.F("LOCPH_HltbHours", Hours(seconds)) : "–";
+            Find<ProgressBar>("HltbBar" + number).Value = Math.Min(100, percent);
+            Find<TextBlock>("HltbText" + number).Text = seconds <= 0 ? " "
+                : percent >= 100 ? Loc.T("LOCPH_HltbReached")
+                : Loc.F("LOCPH_HltbPercent", Math.Floor(percent));
+        }
+
+        private static string Hours(double seconds)
+        {
+            return (seconds / 3600).ToString("0.#", Loc.Culture);
+        }
+
+        // Ungespielte Spiele, installierte zuerst, dann die kuerzeste Hauptstory
+        private async void LoadNextUp(List<Game> games)
+        {
+            if (!IsSectionVisible("NextUp"))
+            {
+                return;
+            }
+
+            var request = ++nextRequest;
+            try
+            {
+                var folder = HltbStore.Folder(api);
+                var candidates = games.Where(g => g.Playtime == 0 && !IsDone(g)).ToList();
+                var picks = await System.Threading.Tasks.Task.Run(() => candidates
+                    .Select(g => new { Game = g, Entry = HltbStore.Get(folder, g.Id) })
+                    .Where(x => x.Entry != null && x.Entry.Main > 0)
+                    .OrderByDescending(x => x.Game.IsInstalled)
+                    .ThenBy(x => x.Entry.Main)
+                    .Take(4)
+                    .ToList());
+                if (request != nextRequest)
+                {
+                    return; // inzwischen wurde neu geladen
+                }
+
+                Find<ItemsControl>("NextList").ItemsSource = picks.Select(x => new NextCard
+                {
+                    Id = x.Game.Id,
+                    Name = x.Game.Name,
+                    Note = Loc.T(x.Game.IsInstalled ? "LOCPH_NextInstalled" : "LOCPH_NextNotInstalled"),
+                    Hours = Loc.F("LOCPH_HltbHours", Hours(x.Entry.Main)),
+                    Cover = LoadImage(x.Game.CoverImage, 120)
+                }).ToList();
+
+                var status = Find<TextBlock>("NextStatus");
+                status.Text = Loc.T("LOCPH_NextNone");
+                status.Visibility = picks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Playnite Home: Als Naechstes nicht ladbar");
             }
         }
 

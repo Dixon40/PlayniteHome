@@ -7,3 +7,5 @@ Playnite Home
 
 Portable Playnite-Installation: den Ordner mit Playnite.SDK.dll eingeben, wenn gefragt wird.
 Optional: Addon Playnite Achievements fuer die Erfolge-Anzeigen.
+Wichtig fuer die Spielzeiten: den Fork des Addons HowLongToBeat verwenden:
+https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615
