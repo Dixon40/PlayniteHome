@@ -1,13 +1,6 @@
 <p align="center">
   <picture>
-    <source
-      media="(prefers-color-scheme: dark)"
-      srcset="BrandingPackage/01-logo-dark-backgrounds/pa-stacked-master-crest-wordmark-spaced-gold.png"
-    >
-    <source
-      media="(prefers-color-scheme: light)"
-      srcset="BrandingPackage/02-logo-light-backgrounds/pa-stacked-master-crest-wordmark-spaced-blue.png"
-    >
+   
     <img
       src="Branding/Logo.jpg"
       alt="PlayniteHome"
