@@ -64,8 +64,8 @@ namespace PlayniteHome
         private readonly Action closeHost;
         private PanelResizer detailResizer;
         private PanelResizer achResizer;
-        private const double RecentPage = 972;   // sechs Cover
-        private const double RecentItem = 162;   // Cover samt Abstand
+        private const double RecentItem = 158;   // Cover 146 x 195 (3:4) samt Abstand
+        private int recentPerPage = 7;           // richtet sich nach der Breite
         private double recentOffset;
         private int recentTotal;
         private string hltbUrl;
@@ -171,15 +171,31 @@ namespace PlayniteHome
             Find<Button>("DetailPlayButton").Click += (x, e) => Run(() => StartOrInstall(detailId));
             Find<Button>("DetailLibraryButton").Click += (x, e) => Run(() => OpenInLibrary(detailId));
 
-            // Die Pfeile sind so hoch wie die Cover (225 bei 960 Breite, vom Viewbox skaliert)
-            Find<Viewbox>("RecentBox").SizeChanged += (x, e) =>
+            // So viele Cover wie passen, damit sie bei jeder Fensterbreite etwa 146 x 195 gross bleiben
+            Find<DockPanel>("RecentDock").SizeChanged += (x, e) =>
             {
-                var height = 225 * e.NewSize.Width / (RecentPage - 12);
+                var width = e.NewSize.Width - 88; // ohne die Pfeile im Seitenrand
+                if (!e.WidthChanged || width <= 0)
+                {
+                    return;
+                }
+
+                var perPage = Math.Max(3, (int)Math.Round((width + 12) / RecentItem));
+                var virtualWidth = perPage * RecentItem - 12;
+                Find<Grid>("RecentGrid").Width = virtualWidth;
+                var height = 195 * width / virtualWidth;
                 Find<Button>("RecentLeft").Height = height;
                 Find<Button>("RecentRight").Height = height;
+                if (perPage != recentPerPage)
+                {
+                    recentPerPage = perPage;
+                    recentOffset = 0;
+                }
+
+                ScrollRecent(0);
             };
-            Find<Button>("RecentLeft").Click += (x, e) => Run(() => ScrollRecent(-RecentPage));
-            Find<Button>("RecentRight").Click += (x, e) => Run(() => ScrollRecent(RecentPage));
+            Find<Button>("RecentLeft").Click += (x, e) => Run(() => ScrollRecent(-recentPerPage * RecentItem));
+            Find<Button>("RecentRight").Click += (x, e) => Run(() => ScrollRecent(recentPerPage * RecentItem));
             Find<Button>("ConfigButton").Click += (x, e) => Run(() =>
             {
                 // Blockiert, bis das Einstellungsfenster wieder geschlossen ist
@@ -619,7 +635,7 @@ namespace PlayniteHome
             var cover = LoadImage(game.CoverImage, 450);
             Find<Border>("DetailCover").Background = cover == null
                 ? (Brush)Brushes.LightGray
-                : new ImageBrush(cover) { Stretch = Stretch.UniformToFill };
+                : new ImageBrush(cover) { Stretch = Stretch.Fill };
 
             Find<ScrollViewer>("DetailScroll").ScrollToTop();
             Find<FrameworkElement>("Overlay").Visibility = Visibility.Visible;
@@ -817,7 +833,7 @@ namespace PlayniteHome
 
         private void ScrollRecent(double distance)
         {
-            var max = Math.Max(0, recentTotal * RecentItem - 12 - (RecentPage - 12));
+            var max = Math.Max(0, (recentTotal - recentPerPage) * RecentItem);
             recentOffset = Math.Max(0, Math.Min(max, recentOffset + distance));
 
             var shift = (TranslateTransform)Find<ItemsControl>("RecentList").RenderTransform;
