@@ -87,6 +87,7 @@ namespace PlayniteHome
             SlideSeconds = 5;
             TransitionMs = 600;
             UnlockCount = 5;
+            RecentCount = 20;
             DetailAchievements = true;
             DetailAchievementCount = 5;
             SlideCount = 5;
@@ -97,6 +98,7 @@ namespace PlayniteHome
         public int SlideSeconds { get; set; }
         public int TransitionMs { get; set; }
         public int UnlockCount { get; set; }
+        public int RecentCount { get; set; }
         public bool DetailAchievements { get; set; }
         public int DetailAchievementCount { get; set; }
         public int SlideCount { get; set; }
@@ -150,6 +152,7 @@ namespace PlayniteHome
                 SlideCount = SlideCount,
                 FreeCollapsed = FreeCollapsed };
             copy.RememberOverlays = RememberOverlays;
+            copy.RecentCount = RecentCount;
             copy.DetailAchievements = DetailAchievements;
             copy.DetailAchievementCount = DetailAchievementCount;
             copy.GamePassCount = GamePassCount;
@@ -584,6 +587,12 @@ namespace PlayniteHome
       </StackPanel.Style>
       <CheckBox Content='{DynamicResource LOCPH_SetDark}' IsChecked='{Binding Options.DarkMode}'/>
     </StackPanel>
+    <DockPanel>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.RecentCount}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetCoverCount}' FontWeight='Bold'/>
+    </DockPanel>
+    <Slider Width='460' Minimum='5' Maximum='50' TickFrequency='1' IsSnapToTickEnabled='True'
+            Value='{Binding Options.RecentCount}' Margin='0,4,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetBanner}' FontWeight='Bold' Margin='0,0,0,14'/>
     <DockPanel>
       <TextBlock DockPanel.Dock='Right' Text='{Binding Options.SlideCount}'/>

@@ -23,7 +23,7 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 **Spiele**
 - **Großes Banner** mit neu hinzugefügten, zuletzt gespielten und noch nicht gespielten Spielen
-- **Zuletzt gespielt** mit Cover und Spielzeit
+- **Zuletzt gespielt** mit Cover und Spielzeit, per Pfeil blätterbar (5 bis 50 Cover, Standard 20)
 - **Spielzeiten von HowLongToBeat** in Details und Banner sowie **Als Nächstes** (siehe Hinweis unten)
 - **Neu im PC Game Pass** (deutscher Markt)
 - **Gerade kostenlos** bei Steam, Epic Games Store und GOG
@@ -95,7 +95,7 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 **Games**
 - **Large banner** with recently added, recently played and unplayed games
-- **Recently played** with cover art and playtime
+- **Recently played** with cover art and playtime, scrollable with arrows (5 to 50 covers, default 20)
 - **HowLongToBeat playtimes** in details and banner, plus **Next up** (see note below)
 - **New on PC Game Pass** (German market)
 - **Currently free** on Steam, Epic Games Store and GOG

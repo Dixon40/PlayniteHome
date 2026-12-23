@@ -128,4 +128,5 @@
     <sys:String x:Key="LOCPH_UpdateFailed" xml:space="preserve">Update-Prüfung nicht möglich.</sys:String>
     <sys:String x:Key="LOCPH_UpdateInstallFailed" xml:space="preserve">Update nicht installiert: {0}</sys:String>
     <sys:String x:Key="LOCPH_UpdateButton" xml:space="preserve">⬆ Update verfügbar</sys:String>
+    <sys:String x:Key="LOCPH_SetCoverCount" xml:space="preserve">Anzahl Cover</sys:String>
 </ResourceDictionary>

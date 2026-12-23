@@ -48,7 +48,7 @@
   <Grid>
   <Control x:Name="SkyLayer" Visibility="Collapsed" IsHitTestVisible="False" Focusable="False" IsTabStop="False"/>
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <Grid Margin="24" MaxWidth="1500">
+    <Grid Margin="44,24,44,24" MaxWidth="1500">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="Auto"/>
@@ -65,7 +65,7 @@
         <TextBlock Text="{DynamicResource LOCPH_Home}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
       </DockPanel>
 
-      <StackPanel x:Name="LeftColumn" Grid.Row="1" Margin="0,0,24,0">
+      <StackPanel x:Name="LeftColumn" Grid.Row="1" Margin="0,0,44,0">
         <StackPanel x:Name="Sec_Banner" Margin="0,0,0,22">
         <Grid x:Name="Hero" Height="345" Background="Transparent">
           <Grid x:Name="SlideArea" ClipToBounds="True">
@@ -122,16 +122,24 @@
           <Button x:Name="LibraryButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_ToLibrary}"
                   Background="Transparent" Foreground="{DynamicResource Accent}" Padding="4" HorizontalAlignment="Right"/>
         </Grid>
-        <Viewbox Stretch="Uniform" StretchDirection="Both">
-          <ItemsControl x:Name="RecentList" Width="972" Focusable="False">
+        <DockPanel Margin="-44,0,-44,0">
+          <Button x:Name="RecentLeft" DockPanel.Dock="Left" Style="{StaticResource Flat}" Content="‹" FontSize="22" Width="14" Padding="0,0,0,4" Visibility="Hidden"
+                  Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" VerticalAlignment="Top" Margin="26,0,4,0"/>
+          <Button x:Name="RecentRight" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="›" FontSize="22" Width="14" Padding="0,0,0,4" Visibility="Hidden"
+                  Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" VerticalAlignment="Top" Margin="4,0,26,0"/>
+        <Viewbox x:Name="RecentBox" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top">
+          <Grid Width="960">
+          <StackPanel Orientation="Horizontal" ClipToBounds="True">
+          <ItemsControl x:Name="RecentList" Focusable="False">
+            <ItemsControl.RenderTransform><TranslateTransform/></ItemsControl.RenderTransform>
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
-                <UniformGrid Columns="6" Rows="1"/>
+                <StackPanel Orientation="Horizontal"/>
               </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Button Tag="{Binding Id}" Foreground="{DynamicResource Text}" Cursor="Hand" ToolTip="{Binding Name}" Margin="0,0,12,0" VerticalAlignment="Top">
+                <Button Tag="{Binding Id}" Foreground="{DynamicResource Text}" Cursor="Hand" ToolTip="{Binding Name}" Width="150" Margin="0,0,12,0" VerticalAlignment="Top">
                   <Button.Template>
                     <ControlTemplate TargetType="Button">
                       <StackPanel Background="Transparent">
@@ -156,7 +164,10 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          </StackPanel>
+          </Grid>
         </Viewbox>
+        </DockPanel>
 
         </StackPanel>
 
