@@ -112,7 +112,14 @@ namespace PlayniteHome
             }
 
             MainSections = SectionOption.Normalize(MainSections, "Banner", "Recent", "GamePass", "Free");
-            SideSections = SectionOption.Normalize(SideSections, "Stats", "Library", "Chart", "Unlocks");
+            // Wer schon eine gespeicherte Reihenfolge hat, bekommt "Als Naechstes" unter die Bibliothek
+            if (SideSections != null && SideSections.All(x => x.Key != "NextUp"))
+            {
+                var after = SideSections.ToList().FindIndex(x => x.Key == "Library");
+                SideSections.Insert(after + 1, new SectionOption { Key = "NextUp", Visible = true });
+            }
+
+            SideSections = SectionOption.Normalize(SideSections, "Stats", "Library", "NextUp", "Chart", "Unlocks");
         }
         public int GamePassCount { get; set; }
         public bool GamePassCollapsed { get; set; }

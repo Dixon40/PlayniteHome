@@ -24,6 +24,7 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 **Spiele**
 - **Großes Banner** mit neu hinzugefügten, zuletzt gespielten und noch nicht gespielten Spielen
 - **Zuletzt gespielt** mit Cover und Spielzeit
+- **Spielzeiten von HowLongToBeat** in Details und Banner sowie **Als Nächstes** (siehe Hinweis unten)
 - **Neu im PC Game Pass** (deutscher Markt)
 - **Gerade kostenlos** bei Steam, Epic Games Store und GOG
 - Spiele direkt von der Startseite aus starten oder installieren
@@ -52,6 +53,10 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 4. In der Seitenleiste auf das Haus-Symbol klicken.
 
 Für die Erfolge-Anzeigen zusätzlich Playnite Achievements installieren und dort einmal aktualisieren.
+
+### Wichtig: Spielzeiten brauchen den Fork
+
+Das ursprüngliche HowLongToBeat-Addon von Lacro59 funktioniert zurzeit nicht zuverlässig. Bitte diesen Fork verwenden: [Walteppich/playnite-howlongtobeat-plugin v3.13-sdk615](https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615). Er stammt von einem Dritten und gehört nicht zu Playnite Home. Die Zeiten zuerst im Addon herunterladen; Playnite Home liest nur die gespeicherten Daten.
 
 ### Selbst bauen
 
@@ -88,6 +93,7 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 **Games**
 - **Large banner** with recently added, recently played and unplayed games
 - **Recently played** with cover art and playtime
+- **HowLongToBeat playtimes** in details and banner, plus **Next up** (see note below)
 - **New on PC Game Pass** (German market)
 - **Currently free** on Steam, Epic Games Store and GOG
 - Launch or install games straight from the home page
@@ -116,6 +122,10 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 4. Click the house icon in the sidebar.
 
 For the achievement sections, also install Playnite Achievements and refresh it once.
+
+### Important: playtimes require the fork
+
+The original HowLongToBeat add-on by Lacro59 currently does not work reliably. Please use this fork: [Walteppich/playnite-howlongtobeat-plugin v3.13-sdk615](https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615). It is maintained by a third party and is not part of Playnite Home. Download the times in the add-on first; Playnite Home only reads the stored data.
 
 ### Build from source
 
