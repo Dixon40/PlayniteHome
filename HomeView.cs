@@ -1,0 +1,1025 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Markup;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Playnite.SDK;
+using Playnite.SDK.Models;
+
+namespace PlayniteHome
+{
+    public class GameCard
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; }
+        public string PlayedText { get; set; }
+        public ImageSource Cover { get; set; }
+        public Visibility DoneVisibility { get; set; }
+    }
+
+    public class UnlockCard
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; }
+        public string Game { get; set; }
+        public string Date { get; set; }
+        public string Description { get; set; }
+        public double Opacity { get; set; }
+        public string Percent { get; set; }
+        public ImageSource Icon { get; set; }
+    }
+
+    internal class Slide
+    {
+        public string Label;
+        public Game Game;
+    }
+
+    internal class HomeView
+    {
+        private static readonly ILogger logger = LogManager.GetLogger();
+        private static readonly string[] DoneNames =
+            { "completed", "beaten", "abgeschlossen", "durchgespielt", "beendet" };
+
+        private readonly IPlayniteAPI api;
+        private readonly Action openSettings;
+        private readonly Action closeHost;
+        private PanelResizer detailResizer;
+        private PanelResizer achResizer;
+        private DispatcherTimer freeTimer;
+        private DispatcherTimer slideTimer;
+        private bool freeLoading;
+        private bool gamePassLoading;
+        private readonly List<Slide> slides = new List<Slide>();
+        private UserControl view;
+        private int index;
+        private List<Unlock> unlocks;
+        private bool byMonth = true;
+        private readonly HomeSettings settings;
+
+        private int MaxSlides
+        {
+            get { return Math.Max(1, Math.Min(20, settings.Options.SlideCount)); }
+        }
+
+        public HomeView(IPlayniteAPI api, HomeSettings settings, Action openSettings, Action closeHost)
+        {
+            this.settings = settings;
+            this.api = api;
+            this.openSettings = openSettings;
+            this.closeHost = closeHost;
+        }
+
+        private T Find<T>(string name) where T : class
+        {
+            return (T)view.FindName(name);
+        }
+
+        public UserControl Create()
+        {
+            using (var stream = typeof(HomeView).Assembly.GetManifestResourceStream("HomeView.xaml"))
+            {
+                view = (UserControl)XamlReader.Load(stream);
+            }
+
+            Find<Button>("PrevButton").Click += (s, e) => Run(() => MoveSlide(-1));
+            Find<Button>("NextButton").Click += (s, e) => Run(() => MoveSlide(1));
+            Find<Button>("LibraryButton").Click += (s, e) => Run(() =>
+            {
+                api.MainView.SwitchToLibraryView();
+                closeHost();
+            });
+            Find<Button>("PlayButton").Click += (s, e) => Run(PlayOrInstall);
+            Find<Button>("DetailsButton").Click += (s, e) => Run(() => ShowDetails(slides[index].Game.Id));
+
+            // Erfolge oeffnen ein eigenes Overlay
+            Find<ItemsControl>("UnlockList").AddHandler(Button.ClickEvent, new RoutedEventHandler((x, e) =>
+            {
+                var button = e.OriginalSource as Button;
+                if (button != null && button.Tag is Guid)
+                {
+                    var id = (Guid)button.Tag;
+                    e.Handled = true;
+                    Run(() => ShowAchievements(id));
+                }
+            }));
+            Find<Button>("AchCloseButton").Click += (x, e) => CloseDetails();
+            Find<Border>("AchShade").MouseLeftButtonUp += (x, e) => CloseDetails();
+
+            // Klicks auf die Cover-Karten
+            view.AddHandler(Button.ClickEvent, new RoutedEventHandler((s, e) =>
+            {
+                var button = e.OriginalSource as Button;
+                if (button != null && button.Tag is Guid)
+                {
+                    var id = (Guid)button.Tag;
+                    Run(() => ShowDetails(id));
+                }
+            }));
+
+            Find<Button>("DaysButton").Click += (s, e) => Run(() => { byMonth = false; ShowChart(); });
+            Find<Button>("MonthsButton").Click += (s, e) => Run(() => { byMonth = true; ShowChart(); });
+
+            Find<Button>("BackButton").Click += (x, e) => CloseDetails();
+            Find<Border>("OverlayShade").MouseLeftButtonUp += (x, e) => CloseDetails();
+            view.PreviewKeyDown += (x, e) =>
+            {
+                if (e.Key == Key.Escape && (Find<FrameworkElement>("Overlay").Visibility == Visibility.Visible ||
+                    Find<FrameworkElement>("AchOverlay").Visibility == Visibility.Visible))
+                {
+                    CloseDetails();
+                    e.Handled = true;
+                }
+            };
+            Find<Button>("DetailPlayButton").Click += (x, e) => Run(() => StartOrInstall(detailId));
+            Find<Button>("DetailLibraryButton").Click += (x, e) => Run(() => OpenInLibrary(detailId));
+
+            Find<Button>("ConfigButton").Click += (x, e) => Run(() =>
+            {
+                // Blockiert, bis das Einstellungsfenster wieder geschlossen ist
+                openSettings();
+                ApplySettings();
+            });
+            ApplyTheme();
+
+            slideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds)) };
+            slideTimer.Tick += (x, e) =>
+            {
+                // Pause, solange die Maus auf dem Banner ist oder ein Overlay offen ist
+                if (IsSectionVisible("Banner") && !Find<FrameworkElement>("Hero").IsMouseOver &&
+                    Find<FrameworkElement>("Overlay").Visibility != Visibility.Visible &&
+                    Find<FrameworkElement>("AchOverlay").Visibility != Visibility.Visible)
+                {
+                    Run(() => MoveSlide(1));
+                }
+            };
+
+            // Abgerundete Ecken auch waehrend der Animation
+            var area = Find<Grid>("SlideArea");
+            area.SizeChanged += (x, e) => area.Clip = new RectangleGeometry(new Rect(e.NewSize), 10, 10);
+
+            RoundCorners("DetailArea");
+            RoundCorners("AchArea");
+
+            detailResizer = MakeMovable("Overlay", "DetailArea", 440, 400,
+                () => settings.Options.RememberOverlays ? settings.Options.DetailRect : null, rect => settings.Options.DetailRect = rect);
+            achResizer = MakeMovable("AchOverlay", "AchArea", 360, 300,
+                () => settings.Options.RememberOverlays ? settings.Options.AchievementRect : null, rect => settings.Options.AchievementRect = rect);
+
+            ApplyLayout();
+
+            Find<Button>("FreeToggle").Click += (x, e) => Run(() =>
+            {
+                settings.Options.FreeCollapsed = !settings.Options.FreeCollapsed;
+                settings.EndEdit(); // speichert den Zustand
+                ShowFreeState();
+            });
+            ShowFreeState();
+
+            Find<Button>("GpToggle").Click += (x, e) => Run(() =>
+            {
+                settings.Options.GamePassCollapsed = !settings.Options.GamePassCollapsed;
+                settings.EndEdit();
+                ShowGamePassState();
+            });
+            ShowGamePassState();
+            Find<Button>("GpRefreshButton").Click += (x, e) => LoadGamePass();
+            Find<Button>("GpSourceButton").Click += (x, e) =>
+                Run(() => OpenUrl("https://www.xbox.com/" + Loc.T("LOCPH_Culture") + "/xbox-game-pass/pc-game-pass"));
+
+            freeTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
+            freeTimer.Tick += (x, e) =>
+            {
+                LoadFreeGames();
+                LoadGamePass();
+            };
+            Find<Button>("FreeRefreshButton").Click += (x, e) => LoadFreeGames();
+            Find<Button>("SourceButton").Click += (x, e) => Run(() => OpenUrl("https://www.gamerpower.com/"));
+
+            // Klicks auf ein kostenloses Spiel
+            view.AddHandler(Button.ClickEvent, new RoutedEventHandler((x, e) =>
+            {
+                var button = e.OriginalSource as Button;
+                if (button != null && button.Tag is string)
+                {
+                    var url = (string)button.Tag;
+                    Run(() => OpenUrl(url));
+                }
+            }));
+
+            view.Loaded += (s, e) =>
+            {
+                Run(Refresh);
+                LoadFreeGames();
+                LoadGamePass();
+                freeTimer.Start();
+                slideTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds));
+                slideTimer.Start();
+            };
+            view.Unloaded += (s, e) =>
+            {
+                freeTimer.Stop();
+                slideTimer.Stop();
+            };
+            return view;
+        }
+
+        private static readonly Dictionary<string, string> LightColors = new Dictionary<string, string>
+        {
+            { "PageBg", "#FFFFFF" },
+            { "CardBg", "#FFFFFF" },
+            { "OverlayBg", "#FFFFFF" },
+            { "CardBorder", "#E3E6EA" },
+            { "Text", "#1B1B1B" },
+            { "Muted", "#666666" },
+            { "Accent", "#005FB8" },
+            { "Accent2", "#3D7DB5" },
+            { "ButtonBg", "#EEF0F3" },
+            { "Track", "#DDE0E4" },
+            { "IconBg", "#DCE9F8" },
+            { "Percent", "#A0521D" }
+        };
+
+        private static readonly Dictionary<string, string> DarkColors = new Dictionary<string, string>
+        {
+            { "PageBg", "#1F1F1F" },
+            { "CardBg", "#2B2B2B" },
+            { "OverlayBg", "#2B2B2B" },
+            { "CardBorder", "#3D3D3D" },
+            { "Text", "#F2F2F2" },
+            { "Muted", "#B0B0B0" },
+            { "Accent", "#60CDFF" },
+            { "Accent2", "#8ABBE6" },
+            { "ButtonBg", "#3A3A3A" },
+            { "Track", "#484848" },
+            { "IconBg", "#243B52" },
+            { "Percent", "#E5A26B" }
+        };
+
+        private void ApplyTheme()
+        {
+            if (settings.Options.UseThemeBackground)
+            {
+                ApplyPlayniteTheme();
+                ShowThemeAnimation("SkyLayer", true);
+                ShowThemeAnimation("DetailSky", settings.Options.ThemeOverlays);
+                ShowThemeAnimation("AchSky", settings.Options.ThemeOverlays);
+                return;
+            }
+
+            ShowThemeAnimation("SkyLayer", false);
+            ShowThemeAnimation("DetailSky", false);
+            ShowThemeAnimation("AchSky", false);
+
+            foreach (var entry in settings.Options.DarkMode ? DarkColors : LightColors)
+            {
+                view.Resources[entry.Key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(entry.Value));
+            }
+        }
+
+        // Themes wie Crossbar zeichnen ihren animierten Hintergrund ueber eine eigene Vorlage
+        private void ShowThemeAnimation(string layerName, bool enabled)
+        {
+            var sky = Find<Control>(layerName);
+            if (enabled && Application.Current.TryFindResource("LocalCrossbarSkyTemplate") is ControlTemplate)
+            {
+                sky.SetResourceReference(Control.TemplateProperty, "LocalCrossbarSkyTemplate");
+                sky.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                sky.ClearValue(Control.TemplateProperty);
+                sky.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private void RoundCorners(string name)
+        {
+            var area = Find<Grid>(name);
+            area.SizeChanged += (x, e) => area.Clip = new RectangleGeometry(new Rect(e.NewSize), 11, 11);
+        }
+
+        // Die Box um area wird verschiebbar, die Griffe liegen in area selbst
+        private PanelResizer MakeMovable(string overlay, string areaName, double minWidth, double minHeight,
+            Func<PanelRect> load, Action<PanelRect> save)
+        {
+            var area = Find<Grid>(areaName);
+            var box = (FrameworkElement)area.Parent;
+            var margin = box.Margin;
+            var horizontal = box.HorizontalAlignment;
+            var vertical = box.VerticalAlignment;
+            var maxWidth = box.MaxWidth;
+            var maxHeight = box.MaxHeight;
+
+            var resizer = new PanelResizer(Find<Grid>(overlay), box, minWidth, minHeight, load,
+                rect =>
+                {
+                    if (settings.Options.RememberOverlays)
+                    {
+                        save(rect);
+                        settings.EndEdit();
+                    }
+                },
+                () =>
+                {
+                    box.ClearValue(FrameworkElement.WidthProperty);
+                    box.ClearValue(FrameworkElement.HeightProperty);
+                    box.Margin = margin;
+                    box.HorizontalAlignment = horizontal;
+                    box.VerticalAlignment = vertical;
+                    box.MaxWidth = maxWidth;
+                    box.MaxHeight = maxHeight;
+                });
+            resizer.AddMoveHandle(area, 40, new Thickness(16, 4, 80, 0));
+            resizer.AddResizeHandles(area, 8);
+            return resizer;
+        }
+
+        // Hintergrund und Farben des aktiven Playnite-Themes
+        private void ApplyPlayniteTheme()
+        {
+            var text = ThemeColor("TextBrush", Colors.White);
+            var light = text.R + text.G + text.B > 382;
+            var popup = ThemeBrush("PopupBackgroundBrush",
+                new SolidColorBrush(light ? Color.FromRgb(43, 43, 43) : Colors.White));
+
+            // Durchsichtig, damit der Fensterhintergrund des Themes sichtbar ist
+            view.Resources["PageBg"] = Brushes.Transparent;
+            view.Resources["Text"] = new SolidColorBrush(text);
+            view.Resources["Muted"] = ThemeBrush("TextBrushDarker", Tint(text, 170));
+            view.Resources["Accent"] = ThemeBrush("GlyphBrush", new SolidColorBrush(text));
+            view.Resources["Accent2"] = Tint(ThemeColor("GlyphBrush", text), 160);
+            view.Resources["Percent"] = ThemeBrush("GlyphBrush", new SolidColorBrush(text));
+            view.Resources["CardBg"] = Tint(text, 18);
+            view.Resources["CardBorder"] = Tint(text, 40);
+            view.Resources["ButtonBg"] = Tint(text, 35);
+            view.Resources["Track"] = Tint(text, 55);
+            view.Resources["IconBg"] = Tint(text, 30);
+            // Ohne eigene Animation bekommt das Overlay den Fensterhintergrund des Themes
+            view.Resources["OverlayBg"] = settings.Options.ThemeOverlays
+                ? ThemeBrush("WindowBackgourndBrush", popup)
+                : popup;
+        }
+
+        private static Brush ThemeBrush(string key, Brush fallback)
+        {
+            return Application.Current.TryFindResource(key) as Brush ?? fallback;
+        }
+
+        private static Color ThemeColor(string key, Color fallback)
+        {
+            var brush = Application.Current.TryFindResource(key) as SolidColorBrush;
+            return brush == null ? fallback : brush.Color;
+        }
+
+        private static SolidColorBrush Tint(Color color, byte alpha)
+        {
+            return new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
+        }
+
+        private void ApplySettings()
+        {
+            ApplyTheme();
+            ApplyLayout();
+            Refresh();
+            LoadFreeGames();
+            LoadGamePass();
+            slideTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds));
+        }
+
+        // Bereiche nach den Einstellungen ein-/ausblenden und sortieren
+        private void ApplyLayout()
+        {
+            var left = Find<StackPanel>("LeftColumn");
+            var right = Find<StackPanel>("RightColumn");
+            var status = Find<TextBlock>("AchievementStatus");
+            Arrange(left, settings.Options.MainSections);
+            Arrange(right, settings.Options.SideSections);
+            right.Children.Add(status);
+
+            var showSide = settings.Options.SideSections.Any(x => x.Visible);
+            Find<ColumnDefinition>("SideColumn").Width = new GridLength(showSide ? 320 : 0);
+            left.Margin = new Thickness(0, 0, showSide ? 24 : 0, 0);
+            right.Visibility = showSide ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void Arrange(Panel column, IEnumerable<SectionOption> sections)
+        {
+            column.Children.Clear();
+            foreach (var section in sections)
+            {
+                var element = Find<FrameworkElement>("Sec_" + section.Key);
+                element.Visibility = section.Visible ? Visibility.Visible : Visibility.Collapsed;
+                column.Children.Add(element);
+            }
+        }
+
+        private bool IsSectionVisible(string key)
+        {
+            return settings.Options.MainSections.Concat(settings.Options.SideSections)
+                .Any(x => x.Key == key && x.Visible);
+        }
+
+        private void ShowFreeState()
+        {
+            var collapsed = settings.Options.FreeCollapsed;
+            var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            Find<FrameworkElement>("FreeCard").Visibility = visibility;
+            Find<FrameworkElement>("FreeRefreshButton").Visibility = visibility;
+            var arrow = Find<System.Windows.Shapes.Path>("FreeArrow");
+            ((RotateTransform)arrow.RenderTransform).Angle = collapsed ? -90 : 0;
+        }
+
+        private void ShowGamePassState()
+        {
+            var collapsed = settings.Options.GamePassCollapsed;
+            var visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            Find<FrameworkElement>("GpCard").Visibility = visibility;
+            Find<FrameworkElement>("GpRefreshButton").Visibility = visibility;
+            var arrow = Find<System.Windows.Shapes.Path>("GpArrow");
+            ((RotateTransform)arrow.RenderTransform).Angle = collapsed ? -90 : 0;
+        }
+
+        private async void LoadGamePass()
+        {
+            if (gamePassLoading || !IsSectionVisible("GamePass"))
+            {
+                return;
+            }
+
+            gamePassLoading = true;
+            var status = Find<TextBlock>("GpStatus");
+            status.Text = Loc.T("LOCPH_Loading");
+            try
+            {
+                var games = await GamePassService.LoadAsync(Loc.T("LOCPH_Culture"));
+                Find<ItemsControl>("GpList").ItemsSource = games.Take(Math.Max(1, settings.Options.GamePassCount))
+                    .Select(g => new GiveawayCard
+                    {
+                        Title = g.Title,
+                        Shop = "PC Game Pass",
+                        Until = g.Added == null ? "" : Loc.F("LOCPH_Since", Loc.Date(g.Added.Value)),
+                        Url = g.Url,
+                        Image = g.Image
+                    }).ToList();
+                status.Text = (games.Count == 0 ? Loc.T("LOCPH_NoGames") : "") +
+                    Loc.F("LOCPH_AsOf", DateTime.Now.ToString("HH:mm"));
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Playnite Home: PC Game Pass nicht abrufbar");
+                status.Text = Loc.F("LOCPH_Failed", ex.Message);
+            }
+            finally
+            {
+                gamePassLoading = false;
+            }
+        }
+
+        private async void LoadFreeGames()
+        {
+            if (freeLoading || !IsSectionVisible("Free"))
+            {
+                return;
+            }
+
+            freeLoading = true;
+            var status = Find<TextBlock>("FreeStatus");
+            status.Text = Loc.T("LOCPH_Loading");
+            try
+            {
+                var games = await GiveawayService.LoadAsync();
+                Find<ItemsControl>("FreeList").ItemsSource = games.Take(12).Select(g => new GiveawayCard
+                {
+                    Title = g.title,
+                    Shop = GiveawayService.Shops(g.platforms),
+                    Until = GiveawayService.Until(g.end_date),
+                    Url = g.open_giveaway_url,
+                    Image = g.thumbnail
+                }).ToList();
+                status.Text = (games.Count == 0 ? Loc.T("LOCPH_NoOffers") : "") +
+                    Loc.F("LOCPH_AsOf", DateTime.Now.ToString("HH:mm"));
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Playnite Home: kostenlose Spiele nicht abrufbar");
+                status.Text = Loc.F("LOCPH_Failed", ex.Message);
+            }
+            finally
+            {
+                freeLoading = false;
+            }
+        }
+
+        private static void OpenUrl(string url)
+        {
+            Uri uri;
+            if (Uri.TryCreate(url, UriKind.Absolute, out uri) && uri.Scheme == Uri.UriSchemeHttps)
+            {
+                System.Diagnostics.Process.Start(uri.AbsoluteUri);
+            }
+        }
+
+        private void Run(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "Playnite Home");
+                api.Dialogs.ShowErrorMessage(ex.Message, "Playnite Home");
+            }
+        }
+
+        private Guid detailId;
+
+        private void ShowDetails(Guid id)
+        {
+            var game = api.Database.Games.Get(id);
+            if (game == null)
+            {
+                return;
+            }
+
+            detailId = id;
+            Find<TextBlock>("DetailTitle").Text = game.Name;
+            Find<TextBlock>("DetailInfo").Text =
+                (game.Source != null ? game.Source.Name : "Playnite") + "   ·   " +
+                Loc.F("LOCPH_Played", FormatTime(game.Playtime)) +
+                (game.LastActivity != null ? "   ·   " + Loc.F("LOCPH_LastPlayed", Loc.Date(game.LastActivity.Value)) : "");
+            Find<TextBlock>("DetailDescription").Text = PlainText(game.Description);
+            Find<Button>("DetailPlayButton").Content = game.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install");
+
+            var cover = LoadImage(game.CoverImage, 450);
+            Find<Border>("DetailCover").Background = cover == null
+                ? (Brush)Brushes.LightGray
+                : new ImageBrush(cover) { Stretch = Stretch.UniformToFill };
+
+            Find<ScrollViewer>("DetailScroll").ScrollToTop();
+            Find<FrameworkElement>("Overlay").Visibility = Visibility.Visible;
+            detailResizer.Apply();
+            Find<Button>("BackButton").Focus();
+        }
+
+        private void CloseDetails()
+        {
+            Find<FrameworkElement>("Overlay").Visibility = Visibility.Collapsed;
+            Find<FrameworkElement>("AchOverlay").Visibility = Visibility.Collapsed;
+        }
+
+        private void ShowAchievements(Guid id)
+        {
+            var game = api.Database.Games.Get(id);
+            if (game == null || unlocks == null)
+            {
+                return;
+            }
+
+            var list = unlocks.Where(u => u.GameId == id).ToList();
+            Find<TextBlock>("AchTitle").Text = game.Name;
+            Find<TextBlock>("AchSummary").Text = Loc.F("LOCPH_AchSummary", list.Count(u => u.Unlocked), list.Count);
+            Find<ItemsControl>("AchList").ItemsSource = list
+                .OrderByDescending(u => u.Unlocked).ThenByDescending(u => u.Time)
+                .Select(u => new UnlockCard
+                {
+                    Name = u.Name,
+                    Description = u.Description,
+                    Date = !u.Unlocked ? Loc.T("LOCPH_Locked") : u.Time == null ? Loc.T("LOCPH_UnlockedNoDate") : Loc.Date(u.Time.Value),
+                    Percent = u.Percent == null ? "" : u.Percent.Value.ToString("0.0", Loc.Culture) + " %",
+                    Opacity = u.Unlocked ? 1.0 : 0.5,
+                    Icon = LoadIcon(u.IconPath)
+                }).ToList();
+
+            Find<ScrollViewer>("AchScroll").ScrollToTop();
+            Find<FrameworkElement>("AchOverlay").Visibility = Visibility.Visible;
+            achResizer.Apply();
+            Find<Button>("AchCloseButton").Focus();
+        }
+
+        private static string PlainText(string html)
+        {
+            if (string.IsNullOrEmpty(html))
+            {
+                return Loc.T("LOCPH_NoDescription");
+            }
+
+            var text = Regex.Replace(html, @"\s+", " ");
+            text = Regex.Replace(text, @"<(br|/p|/h\d|/li)[^>]*>", "\n", RegexOptions.IgnoreCase);
+            text = Regex.Replace(text, "<[^>]+>", "");
+            return Regex.Replace(WebUtility.HtmlDecode(text), @"\n\s*\n\s*", "\n\n").Trim();
+        }
+
+        private void OpenInLibrary(Guid id)
+        {
+            api.MainView.SwitchToLibraryView();
+            closeHost();
+            // Die Detailansicht zeigt das ausgewaehlte Spiel immer an
+            api.MainView.ActiveDesktopView = DesktopView.Details;
+            Application.Current.Dispatcher.BeginInvoke(
+                DispatcherPriority.ApplicationIdle,
+                new Action(() => Run(() => api.MainView.SelectGame(id))));
+        }
+
+        private void PlayOrInstall()
+        {
+            StartOrInstall(slides[index].Game.Id);
+        }
+
+        private void StartOrInstall(Guid id)
+        {
+            var game = api.Database.Games.Get(id);
+            if (game == null)
+            {
+                return;
+            }
+
+            if (game.IsInstalled)
+            {
+                StartFromUI(game);
+            }
+            else
+            {
+                api.InstallGame(id);
+            }
+
+            closeHost();
+        }
+
+        // api.StartGame gilt fuer Playnite nicht als Start aus der Oberflaeche, deshalb
+        // wuerde das Fenster nach Spielende versteckt bleiben. Darum wie die Bibliothek starten.
+        private void StartFromUI(Playnite.SDK.Models.Game game)
+        {
+            try
+            {
+                var type = Type.GetType("Playnite.PlayniteApplication, Playnite", true);
+                var app = type.GetProperty("Current").GetValue(null, null);
+                var editor = type.GetProperty("GamesEditor").GetValue(app, null);
+                var play = editor.GetType().GetMethod("PlayGame",
+                    new[] { typeof(Playnite.SDK.Models.Game), typeof(bool), typeof(int) });
+                play.Invoke(editor, new object[] { game, true, -1 });
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetLogger().Warn(ex, "Start wie aus der Bibliothek nicht moeglich");
+                api.StartGame(game.Id);
+            }
+        }
+
+        private void Refresh()
+        {
+            var games = api.Database.Games.Where(g => !g.Hidden).ToList();
+            var recent = games.Where(g => g.LastActivity != null)
+                              .OrderByDescending(g => g.LastActivity).Take(6).ToList();
+
+            LoadAchievements(games);
+
+            slides.Clear();
+            var added = games.OrderByDescending(g => g.Added).ToList();
+            var unplayed = games.Where(g => g.Playtime == 0).ToList();
+            var random = new Random();
+
+            AddSlide(Loc.T("LOCPH_SlideAdded"), added.FirstOrDefault());
+            AddSlide(Loc.T("LOCPH_SlideContinue"), recent.FirstOrDefault());
+            if (unplayed.Count > 0)
+            {
+                AddSlide(Loc.T("LOCPH_SlideUnplayed"), unplayed[random.Next(unplayed.Count)]);
+            }
+
+            // Bis zur eingestellten Anzahl auffuellen: abwechselnd neue und zuletzt gespielte
+            for (var i = 1; i < added.Count && slides.Count < MaxSlides; i++)
+            {
+                AddSlide(Loc.T("LOCPH_SlideAdded"), added[i]);
+                if (i < recent.Count && slides.Count < MaxSlides)
+                {
+                    AddSlide(Loc.T("LOCPH_SlideContinue"), recent[i]);
+                }
+            }
+
+            var arrows = slides.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+            Find<Button>("PrevButton").Visibility = arrows;
+            Find<Button>("NextButton").Visibility = arrows;
+            Find<FrameworkElement>("Hero").Visibility = slides.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (slides.Count > 0)
+            {
+                Show(0);
+            }
+
+            Find<ItemsControl>("RecentList").ItemsSource = recent.Select(g => new GameCard
+            {
+                Id = g.Id,
+                Name = g.Name,
+                PlayedText = Loc.F("LOCPH_Played", FormatTime(g.Playtime)),
+                Cover = LoadImage(g.CoverImage, 450),
+                DoneVisibility = IsDone(g) ? Visibility.Visible : Visibility.Collapsed
+            }).ToList();
+
+            var done = games.Count(IsDone);
+            var running = games.Count(g => !IsDone(g) && g.Playtime > 0);
+            var open = games.Count - done - running;
+            var seconds = games.Aggregate(0UL, (sum, g) => sum + g.Playtime);
+
+            Find<TextBlock>("TotalHours").Text = (seconds / 3600) + " h";
+            Find<TextBlock>("TotalGames").Text = Loc.F("LOCPH_PlayedIn", games.Count(g => g.Playtime > 0));
+            Find<TextBlock>("DoneCount").Text = done.ToString();
+            Find<TextBlock>("RunningCount").Text = running.ToString();
+            Find<TextBlock>("OpenCount").Text = open.ToString();
+            Find<TextBlock>("LibraryCount").Text = games.Count.ToString();
+            Find<TextBlock>("InstalledCount").Text = games.Count(g => g.IsInstalled).ToString();
+
+            Find<ColumnDefinition>("DoneColumn").Width = new GridLength(done, GridUnitType.Star);
+            Find<ColumnDefinition>("RunningColumn").Width = new GridLength(running, GridUnitType.Star);
+            Find<ColumnDefinition>("OpenColumn").Width = new GridLength(Math.Max(open, games.Count == 0 ? 1 : 0), GridUnitType.Star);
+        }
+
+        private void MoveSlide(int direction)
+        {
+            if (slides.Count < 2)
+            {
+                return;
+            }
+
+            var content = Find<Grid>("SlideContent");
+            var old = Find<Image>("OldSlide");
+            var width = content.ActualWidth;
+            var height = content.ActualHeight;
+            if (width < 1 || height < 1)
+            {
+                Show(index + direction);
+                return;
+            }
+
+            // Laufende Animation beenden und das alte Bild festhalten
+            var newShift = (TranslateTransform)content.RenderTransform;
+            var oldShift = (TranslateTransform)old.RenderTransform;
+            newShift.BeginAnimation(TranslateTransform.XProperty, null);
+            content.BeginAnimation(UIElement.OpacityProperty, null);
+            var visual = new DrawingVisual();
+            using (var context = visual.RenderOpen())
+            {
+                context.DrawRectangle(new VisualBrush(content), null, new Rect(0, 0, width, height));
+            }
+
+            var snapshot = new RenderTargetBitmap((int)width, (int)height, 96, 96, PixelFormats.Pbgra32);
+            snapshot.Render(visual);
+            old.Source = snapshot;
+
+            Show(index + direction);
+
+            var duration = TimeSpan.FromMilliseconds(Math.Max(100, settings.Options.TransitionMs));
+            var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+            old.BeginAnimation(UIElement.OpacityProperty, null);
+            content.BeginAnimation(UIElement.OpacityProperty, null);
+            oldShift.BeginAnimation(TranslateTransform.XProperty, null);
+            if (settings.Options.Fade)
+            {
+                old.BeginAnimation(UIElement.OpacityProperty,
+                    new DoubleAnimation(1, 0, duration) { EasingFunction = ease });
+                content.BeginAnimation(UIElement.OpacityProperty,
+                    new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
+            }
+            else
+            {
+                oldShift.BeginAnimation(TranslateTransform.XProperty,
+                    new DoubleAnimation(0, -direction * width, duration) { EasingFunction = ease });
+                newShift.BeginAnimation(TranslateTransform.XProperty,
+                    new DoubleAnimation(direction * width, 0, duration) { EasingFunction = ease });
+            }
+
+            // Nach einem Klick wieder die volle Zeit warten
+            slideTimer.Stop();
+            slideTimer.Start();
+        }
+
+        private void AddSlide(string label, Game game)
+        {
+            if (game != null && slides.Count < MaxSlides && slides.All(s => s.Game.Id != game.Id))
+            {
+                slides.Add(new Slide { Label = label, Game = game });
+            }
+        }
+
+        private void Show(int newIndex)
+        {
+            if (slides.Count == 0)
+            {
+                return;
+            }
+
+            index = (newIndex + slides.Count) % slides.Count;
+            var game = slides[index].Game;
+
+            Find<TextBlock>("HeroLabel").Text = slides[index].Label;
+            Find<TextBlock>("HeroTitle").Text = game.Name;
+            Find<TextBlock>("HeroSource").Text = game.Source != null ? game.Source.Name : "Playnite";
+            Find<TextBlock>("HeroInfo").Text =
+                (game.Added != null ? Loc.F("LOCPH_AddedOn", Loc.Date(game.Added.Value)) + "   " : "") +
+                Loc.F("LOCPH_Played", FormatTime(game.Playtime));
+            Find<Button>("PlayButton").Content = game.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install");
+
+            var image = LoadImage(game.BackgroundImage, 700) ?? LoadImage(game.CoverImage, 700);
+            Find<Border>("HeroImage").Background = image == null
+                ? (Brush)Brushes.DimGray
+                : new ImageBrush(image) { Stretch = Stretch.UniformToFill };
+
+            ShowHeroProgress(game.Id);
+
+            Find<TextBlock>("Dots").Text = string.Join("  ", slides.Select((s, i) => i == index ? "▬" : "●"));
+        }
+
+        private void LoadAchievements(List<Game> games)
+        {
+            var status = Find<TextBlock>("AchievementStatus");
+            status.Visibility = Visibility.Collapsed;
+            try
+            {
+                unlocks = AchievementStore.Load(api);
+                if (unlocks == null)
+                {
+                    status.Text = Loc.T("LOCPH_NoAchData");
+                }
+            }
+            catch (Exception ex)
+            {
+                unlocks = null;
+                logger.Error(ex, "Playnite Home: Erfolge nicht lesbar");
+                status.Text = Loc.F("LOCPH_AchError", ex.Message);
+            }
+
+            var cards = unlocks == null ? Visibility.Collapsed : Visibility.Visible;
+            Find<FrameworkElement>("ChartCard").Visibility = cards;
+            Find<FrameworkElement>("UnlockCardBox").Visibility = cards;
+            if (unlocks == null)
+            {
+                status.Visibility = Visibility.Visible;
+                return;
+            }
+
+            var names = games.ToDictionary(g => g.Id, g => g.Name);
+            unlocks = unlocks.Where(u => names.ContainsKey(u.GameId)).ToList();
+            Find<ItemsControl>("UnlockList").ItemsSource = unlocks
+                .Where(u => u.Unlocked && u.Time != null)
+                .OrderByDescending(u => u.Time)
+                .Take(Math.Max(1, Math.Min(20, settings.Options.UnlockCount)))
+                .Select(u => new UnlockCard
+                {
+                    Id = u.GameId,
+                    Name = u.Name,
+                    Game = names[u.GameId],
+                    Date = Loc.Date(u.Time.Value),
+                    Percent = u.Percent == null ? "" : u.Percent.Value.ToString("0.0", Loc.Culture) + " %",
+                    Icon = LoadIcon(u.IconPath)
+                }).ToList();
+            ShowChart();
+        }
+
+        private void ShowHeroProgress(Guid gameId)
+        {
+            var list = unlocks == null ? null : unlocks.Where(u => u.GameId == gameId).ToList();
+            var panel = Find<FrameworkElement>("HeroProgress");
+            if (list == null || list.Count == 0)
+            {
+                panel.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            panel.Visibility = Visibility.Visible;
+            var done = list.Count(u => u.Unlocked);
+            var bar = Find<ProgressBar>("HeroBar");
+            bar.Maximum = list.Count;
+            bar.Value = done;
+            Find<TextBlock>("HeroProgressText").Text = Loc.F("LOCPH_HeroProgress", done, list.Count);
+        }
+
+        private void ShowChart()
+        {
+            if (unlocks == null)
+            {
+                return;
+            }
+
+            var today = DateTime.Today;
+            var first = byMonth ? new DateTime(today.Year, today.Month, 1).AddMonths(-11) : today.AddDays(-29);
+            var counts = new int[byMonth ? 12 : 30];
+            foreach (var u in unlocks.Where(u => u.Unlocked && u.Time != null))
+            {
+                var t = u.Time.Value;
+                var i = byMonth
+                    ? (t.Year - first.Year) * 12 + t.Month - first.Month
+                    : (t.Date - first).Days;
+                if (i >= 0 && i < counts.Length)
+                {
+                    counts[i]++;
+                }
+            }
+
+            var chart = Find<System.Windows.Controls.Primitives.UniformGrid>("Chart");
+            chart.Columns = counts.Length;
+            chart.Children.Clear();
+            var max = Math.Max(1, counts.Max());
+            for (var i = 0; i < counts.Length; i++)
+            {
+                var start = byMonth ? first.AddMonths(i) : first.AddDays(i);
+                var barElement = new Border
+                {
+                    Height = counts[i] == 0 ? 3 : 8 + 82.0 * counts[i] / max,
+                    Margin = new Thickness(1.5, 0, 1.5, 0),
+                    CornerRadius = new CornerRadius(2),
+                    VerticalAlignment = VerticalAlignment.Bottom,
+                    ToolTip = (byMonth ? start.ToString("MMMM yyyy", Loc.Culture) : Loc.Date(start)) + ": " + counts[i]
+                };
+                barElement.SetResourceReference(Border.BackgroundProperty, counts[i] == 0 ? "Track" : "Accent");
+                chart.Children.Add(barElement);
+            }
+
+            Find<TextBlock>("ChartSummary").Text = Loc.F(byMonth ? "LOCPH_Chart12" : "LOCPH_Chart30", counts.Sum());
+        }
+
+        private ImageSource LoadIcon(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+            {
+                return null;
+            }
+
+            try
+            {
+                if (!Path.IsPathRooted(path))
+                {
+                    path = Path.Combine(AchievementStore.DataFolder(api), path);
+                }
+
+                if (!File.Exists(path))
+                {
+                    return null;
+                }
+
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.DecodePixelWidth = 80;
+                image.UriSource = new Uri(path);
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Symbol nicht lesbar: " + path);
+                return null;
+            }
+        }
+
+        private ImageSource LoadImage(string databasePath, int decodeHeight)
+        {
+            if (string.IsNullOrEmpty(databasePath))
+            {
+                return null;
+            }
+
+            try
+            {
+                var path = api.Database.GetFullFilePath(databasePath);
+                if (!File.Exists(path))
+                {
+                    return null;
+                }
+
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.DecodePixelHeight = decodeHeight;
+                image.UriSource = new Uri(path);
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Bild nicht lesbar: " + databasePath);
+                return null;
+            }
+        }
+
+        private static bool IsDone(Game game)
+        {
+            var status = game.CompletionStatus;
+            return status != null && status.Name != null && DoneNames.Contains(status.Name.ToLowerInvariant());
+        }
+
+        private static string FormatTime(ulong seconds)
+        {
+            return (seconds / 3600) + "h " + (seconds % 3600 / 60) + "m";
+        }
+    }
+}

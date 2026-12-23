@@ -1,0 +1,472 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Markup;
+using System.Windows.Threading;
+using Playnite.SDK;
+
+namespace PlayniteHome
+{
+    // Texte aus Localization\*.xaml; Playnite laedt sie passend zu seiner Spracheinstellung
+    internal static class Loc
+    {
+        public static string T(string key)
+        {
+            return ResourceProvider.GetString(key);
+        }
+
+        public static string F(string key, params object[] args)
+        {
+            return string.Format(Culture, T(key), args);
+        }
+
+        public static CultureInfo Culture
+        {
+            get { return new CultureInfo(T("LOCPH_Culture")); }
+        }
+
+        public static string Date(DateTime date)
+        {
+            return date.ToString(T("LOCPH_DateFormat"), CultureInfo.InvariantCulture);
+        }
+    }
+
+    public class SectionOption
+    {
+        public string Key { get; set; }
+        public bool Visible { get; set; }
+
+        public string Title
+        {
+            get
+            {
+                return Loc.T("LOCPH_Section" + Key);
+            }
+        }
+
+        // Entfernt Unbekanntes und haengt fehlende Bereiche sichtbar an
+        public static ObservableCollection<SectionOption> Normalize(IEnumerable<SectionOption> saved, params string[] keys)
+        {
+            var result = new ObservableCollection<SectionOption>();
+            foreach (var item in saved ?? Enumerable.Empty<SectionOption>())
+            {
+                if (keys.Contains(item.Key) && result.All(x => x.Key != item.Key))
+                {
+                    result.Add(new SectionOption { Key = item.Key, Visible = item.Visible });
+                }
+            }
+
+            foreach (var key in keys.Where(k => result.All(x => x.Key != k)))
+            {
+                result.Add(new SectionOption { Key = key, Visible = true });
+            }
+
+            return result;
+        }
+    }
+
+    // Gespeicherte Position und Groesse eines Overlays
+    public class PanelRect
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Width { get; set; }
+        public double Height { get; set; }
+    }
+
+    public class HomeOptions
+    {
+        public HomeOptions()
+        {
+            SlideSeconds = 5;
+            TransitionMs = 600;
+            UnlockCount = 5;
+            SlideCount = 5;
+            RememberOverlays = true;
+            GamePassCount = 8;
+        }
+
+        public int SlideSeconds { get; set; }
+        public int TransitionMs { get; set; }
+        public int UnlockCount { get; set; }
+        public int SlideCount { get; set; }
+        public ObservableCollection<SectionOption> MainSections { get; set; }
+        public ObservableCollection<SectionOption> SideSections { get; set; }
+
+        public void EnsureSections()
+        {
+            // Wer schon eine gespeicherte Reihenfolge hat, bekommt Game Pass direkt ueber "Gerade kostenlos"
+            if (MainSections != null && MainSections.All(x => x.Key != "GamePass"))
+            {
+                var free = MainSections.ToList().FindIndex(x => x.Key == "Free");
+                if (free >= 0)
+                {
+                    MainSections.Insert(free, new SectionOption { Key = "GamePass", Visible = true });
+                }
+            }
+
+            MainSections = SectionOption.Normalize(MainSections, "Banner", "Recent", "GamePass", "Free");
+            SideSections = SectionOption.Normalize(SideSections, "Stats", "Library", "Chart", "Unlocks");
+        }
+        public int GamePassCount { get; set; }
+        public bool GamePassCollapsed { get; set; }
+        public bool RememberOverlays { get; set; }
+        public PanelRect DetailRect { get; set; }
+        public PanelRect AchievementRect { get; set; }
+        public PanelRect HomeRect { get; set; }
+        public bool Fade { get; set; }
+        public bool FreeCollapsed { get; set; }
+        public bool StartWithHome { get; set; }
+        public bool OpenAsOverlay { get; set; }
+        public bool DarkMode { get; set; }
+        public bool UseThemeBackground { get; set; }
+        public bool ThemeOverlays { get; set; }
+
+        public HomeOptions Copy()
+        {
+            var copy = new HomeOptions { SlideSeconds = SlideSeconds, TransitionMs = TransitionMs, Fade = Fade, DarkMode = DarkMode,
+                UseThemeBackground = UseThemeBackground,
+                ThemeOverlays = ThemeOverlays,
+                UnlockCount = UnlockCount,
+                StartWithHome = StartWithHome,
+                OpenAsOverlay = OpenAsOverlay,
+                SlideCount = SlideCount,
+                FreeCollapsed = FreeCollapsed };
+            copy.RememberOverlays = RememberOverlays;
+            copy.GamePassCount = GamePassCount;
+            copy.GamePassCollapsed = GamePassCollapsed;
+            copy.DetailRect = DetailRect; // werden nur ersetzt, nie veraendert
+            copy.AchievementRect = AchievementRect;
+            copy.HomeRect = HomeRect;
+            copy.MainSections = MainSections;
+            copy.SideSections = SideSections;
+            copy.EnsureSections(); // legt eigene Kopien der Listen an
+            return copy;
+        }
+    }
+
+    // Einstellungsseite unter Add-ons -> Erweiterungseinstellungen
+    public class HomeSettings : ObservableObject, ISettings
+    {
+        private readonly HomePlugin plugin;
+        private HomeOptions options;
+        private HomeOptions backup;
+
+        public HomeSettings(HomePlugin plugin)
+        {
+            this.plugin = plugin;
+            options = plugin.LoadPluginSettings<HomeOptions>() ?? new HomeOptions();
+            options.EnsureSections();
+            ImportOldTheme();
+        }
+
+        // Bis Version 0.8 stand der Hell/Dunkel-Modus in theme.txt
+        private void ImportOldTheme()
+        {
+            var file = Path.Combine(plugin.GetPluginUserDataPath(), "theme.txt");
+            if (!File.Exists(file))
+            {
+                return;
+            }
+
+            try
+            {
+                options.DarkMode = File.ReadAllText(file).Trim() == "dark";
+                plugin.SavePluginSettings(options);
+                File.Delete(file);
+            }
+            catch (IOException ex)
+            {
+                LogManager.GetLogger().Warn(ex, "Alte Einstellung nicht uebernommen");
+            }
+        }
+
+        public string ThemeLabel
+        {
+            get { return Loc.F("LOCPH_ThemeBackground", CurrentThemeName()); }
+        }
+
+        // Playnite liefert nur die ID, der Name steht in der theme.yaml des Themes
+        private string CurrentThemeName()
+        {
+            var api = plugin.PlayniteApi;
+            var id = api.ApplicationSettings.DesktopTheme;
+            try
+            {
+                foreach (var root in new[] { api.Paths.ConfigurationPath, api.Paths.ApplicationPath })
+                {
+                    var themes = Path.Combine(root, "Themes", "Desktop");
+                    if (!Directory.Exists(themes))
+                    {
+                        continue;
+                    }
+
+                    foreach (var folder in Directory.GetDirectories(themes))
+                    {
+                        var file = Path.Combine(folder, "theme.yaml");
+                        if (File.Exists(file))
+                        {
+                            var lines = File.ReadAllLines(file);
+                            var name = YamlValue(lines, "Name");
+                            if (name != null && YamlValue(lines, "Id") == id)
+                            {
+                                return name;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetLogger().Warn(ex, "Theme-Name nicht lesbar");
+            }
+
+            return id;
+        }
+
+        // Nur Eintraege der obersten Ebene, damit Link-Namen nicht zaehlen
+        private static string YamlValue(string[] lines, string key)
+        {
+            foreach (var line in lines)
+            {
+                if (line.StartsWith(key + ":", StringComparison.Ordinal))
+                {
+                    return line.Substring(key.Length + 1).Trim().Trim('\'', '"');
+                }
+            }
+
+            return null;
+        }
+
+        public HomeOptions Options
+        {
+            get { return options; }
+            set
+            {
+                options = value;
+                OnPropertyChanged("Options");
+            }
+        }
+
+        public void ConfirmDefaults()
+        {
+            var confirm = new MessageBoxOption(Loc.T("LOCPH_Confirm"));
+            var cancel = new MessageBoxOption(Loc.T("LOCPH_Cancel"), true, true);
+            var choice = plugin.PlayniteApi.Dialogs.ShowMessage(
+                Loc.T("LOCPH_ConfirmDefaults"),
+                "Playnite Home",
+                MessageBoxImage.Question,
+                new List<MessageBoxOption> { confirm, cancel });
+            if (choice == confirm)
+            {
+                ResetToDefaults();
+            }
+        }
+
+        // Wird erst mit "Speichern" dauerhaft, "Abbrechen" stellt den alten Stand her
+        public void ResetToDefaults()
+        {
+            var defaults = new HomeOptions();
+            defaults.EnsureSections();
+            Options = defaults;
+        }
+
+        public void BeginEdit()
+        {
+            backup = options.Copy();
+        }
+
+        public void CancelEdit()
+        {
+            Options = backup;
+            backup = null;
+        }
+
+        public void EndEdit()
+        {
+            plugin.SavePluginSettings(options);
+
+            // EndEdit wird auch ohne Einstellungsfenster genutzt, dann gibt es kein backup
+            var needsRestart = backup != null && backup.OpenAsOverlay != options.OpenAsOverlay;
+            backup = null;
+            if (needsRestart)
+            {
+                // Erst fragen, wenn das Einstellungsfenster geschlossen ist
+                Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(AskRestart));
+            }
+        }
+
+        private void AskRestart()
+        {
+            var restart = new MessageBoxOption(Loc.T("LOCPH_RestartNow"), true);
+            var later = new MessageBoxOption(Loc.T("LOCPH_Later"), false, true);
+            var choice = plugin.PlayniteApi.Dialogs.ShowMessage(
+                Loc.T("LOCPH_AskRestart"),
+                "Playnite Home",
+                MessageBoxImage.Question,
+                new List<MessageBoxOption> { restart, later });
+            if (choice == restart)
+            {
+                RestartPlaynite();
+            }
+        }
+
+        // Die SDK bietet keinen Neustart an, deshalb der Weg ueber Playnite selbst
+        private void RestartPlaynite()
+        {
+            try
+            {
+                var type = Type.GetType("Playnite.PlayniteApplication, Playnite", true);
+                var app = type.GetProperty("Current").GetValue(null, null);
+                type.GetMethod("Restart", new[] { typeof(bool) }).Invoke(app, new object[] { true });
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetLogger().Error(ex, "Neustart nicht moeglich");
+                plugin.PlayniteApi.Dialogs.ShowMessage(Loc.T("LOCPH_RestartManually"), "Playnite Home");
+            }
+        }
+
+        public bool VerifySettings(out List<string> errors)
+        {
+            errors = new List<string>();
+            return true;
+        }
+
+        // Pfeiltasten der Bereichsliste
+        private static void Move(object sender, RoutedEventArgs e)
+        {
+            var button = e.OriginalSource as Button;
+            var section = button == null ? null : button.DataContext as SectionOption;
+            var settings = ((FrameworkElement)sender).DataContext as HomeSettings;
+            if (settings != null && button != null && "defaults".Equals(button.Tag))
+            {
+                settings.ConfirmDefaults();
+                return;
+            }
+
+            if (section == null || settings == null)
+            {
+                return;
+            }
+
+            var list = settings.Options.MainSections.Contains(section)
+                ? settings.Options.MainSections
+                : settings.Options.SideSections;
+            var from = list.IndexOf(section);
+            var to = from + ((string)button.Tag == "up" ? -1 : 1);
+            if (from >= 0 && to >= 0 && to < list.Count)
+            {
+                list.Move(from, to);
+            }
+        }
+
+        public static UserControl CreateView()
+        {
+            const string xaml = @"
+<UserControl xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
+             xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
+  <UserControl.Resources>
+    <DataTemplate x:Key='Section'>
+      <DockPanel Margin='0,2'>
+        <Button DockPanel.Dock='Right' Tag='down' Width='34' Height='28' Padding='0' Margin='4,0,0,0' ToolTip='{DynamicResource LOCPH_MoveDown}'>
+          <Path Data='M0,0 L12,0 L6,8 Z' Fill='{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}'/>
+        </Button>
+        <Button DockPanel.Dock='Right' Tag='up' Width='34' Height='28' Padding='0' Margin='0' ToolTip='{DynamicResource LOCPH_MoveUp}'>
+          <Path Data='M0,8 L12,8 L6,0 Z' Fill='{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}'/>
+        </Button>
+        <CheckBox Content='{Binding Title}' IsChecked='{Binding Visible}' VerticalAlignment='Center'/>
+      </DockPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <DockPanel>
+  <Button DockPanel.Dock='Top' Content='{DynamicResource LOCPH_Defaults}' Tag='defaults' HorizontalAlignment='Right'
+          Margin='10,6,24,4' ToolTip='{DynamicResource LOCPH_DefaultsTip}'/>
+  <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
+  <StackPanel Margin='10,10,24,24' MaxWidth='460' HorizontalAlignment='Left'>
+    <TextBlock Text='{DynamicResource LOCPH_SetStart}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetStartWithHome}' IsChecked='{Binding Options.StartWithHome}' Margin='0,0,0,8'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetOverlay}' IsChecked='{Binding Options.OpenAsOverlay}' Margin='0,0,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetOverlays}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetRemember}' IsChecked='{Binding Options.RememberOverlays}' Margin='0,0,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetAppearance}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <CheckBox x:Name='ThemeBox' Content='{Binding ThemeLabel, Mode=OneWay}' IsChecked='{Binding Options.UseThemeBackground}' Margin='0,0,0,8'/>
+    <StackPanel Margin='20,0,0,8'>
+      <StackPanel.Style>
+        <Style TargetType='StackPanel'>
+          <Style.Triggers>
+            <DataTrigger Binding='{Binding IsChecked, ElementName=ThemeBox}' Value='False'>
+              <Setter Property='IsEnabled' Value='False'/>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </StackPanel.Style>
+      <CheckBox Content='{DynamicResource LOCPH_SetThemeOverlays}' IsChecked='{Binding Options.ThemeOverlays}'/>
+    </StackPanel>
+    <StackPanel Margin='0,0,0,22'>
+      <StackPanel.Style>
+        <Style TargetType='StackPanel'>
+          <Style.Triggers>
+            <DataTrigger Binding='{Binding IsChecked, ElementName=ThemeBox}' Value='True'>
+              <Setter Property='IsEnabled' Value='False'/>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </StackPanel.Style>
+      <CheckBox Content='{DynamicResource LOCPH_SetDark}' IsChecked='{Binding Options.DarkMode}'/>
+    </StackPanel>
+    <TextBlock Text='{DynamicResource LOCPH_GamePass}' FontWeight='Bold' Margin='0,0,0,14'/>
+    <DockPanel>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.GamePassCount}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetGameCount}'/>
+    </DockPanel>
+    <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
+            Value='{Binding Options.GamePassCount}' Margin='0,4,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetBanner}' FontWeight='Bold' Margin='0,0,0,14'/>
+    <DockPanel>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.SlideCount}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetGameCount}'/>
+    </DockPanel>
+    <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
+            Value='{Binding Options.SlideCount}' Margin='0,4,0,16'/>
+    <DockPanel>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.SlideSeconds, StringFormat={}{0} s}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetSlideSeconds}'/>
+    </DockPanel>
+    <Slider Width='460' Minimum='2' Maximum='30' TickFrequency='1' IsSnapToTickEnabled='True'
+            Value='{Binding Options.SlideSeconds}' Margin='0,4,0,16'/>
+    <DockPanel>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.TransitionMs, StringFormat={}{0} ms}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetTransition}'/>
+    </DockPanel>
+    <Slider Width='460' Minimum='100' Maximum='3000' TickFrequency='100' IsSnapToTickEnabled='True'
+            Value='{Binding Options.TransitionMs}' Margin='0,4,0,16'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetFade}' IsChecked='{Binding Options.Fade}'/>
+    <TextBlock Text='{DynamicResource LOCPH_Unlocks}' FontWeight='Bold' Margin='0,22,0,10'/>
+    <DockPanel>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.UnlockCount}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetUnlockCount}'/>
+    </DockPanel>
+    <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
+            Value='{Binding Options.UnlockCount}' Margin='0,4,0,0'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetSections}' FontWeight='Bold' Margin='0,22,0,10'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetLeft}' Margin='0,0,0,4'/>
+    <ItemsControl ItemsSource='{Binding Options.MainSections}' ItemTemplate='{StaticResource Section}' Margin='0,0,0,12'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetRight}' Margin='0,0,0,4'/>
+    <ItemsControl ItemsSource='{Binding Options.SideSections}' ItemTemplate='{StaticResource Section}'/>
+  </StackPanel>
+  </ScrollViewer>
+  </DockPanel>
+</UserControl>";
+            var view = (UserControl)XamlReader.Parse(xaml);
+            view.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(Move));
+            return view;
+        }
+    }
+}

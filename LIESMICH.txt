@@ -1,0 +1,9 @@
+Playnite Home
+
+1. ZIP komplett entpacken (mit dem Ordner Localization).
+2. build.bat doppelklicken (baut PlayniteHome.pext).
+3. PlayniteHome.pext doppelklicken, installieren, Playnite neu starten.
+4. In der Seitenleiste auf das Haus-Symbol klicken.
+
+Portable Playnite-Installation: den Ordner mit Playnite.SDK.dll eingeben, wenn gefragt wird.
+Optional: Addon Playnite Achievements fuer die Erfolge-Anzeigen.
