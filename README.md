@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Eine Startseite für Playnite 10 im Desktop-Modus<br>
+  
   <em>A home page for Playnite 10 in desktop mode</em>
 </p>
 
@@ -38,10 +38,11 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 **Anpassung**
 - Bereiche ein- und ausblenden und innerhalb ihrer Spalte sortieren
-- Heller Modus, dunkler Modus oder Hintergrund und Farben deines Playnite-Themes
+- Heller Modus, dunkler Modus oder Hintergrund und Farben deines Playnite-Themes.
+- Animierte Themes (Experimental) z.b Crossbar (https://github.com/danitesler/playnite-extensions) thx.danitesler werden auch unterstützt
 - Home als normale Ansicht oder als Overlay öffnen, auf Wunsch direkt beim Start
 - Overlays verschieben und in der Größe ändern
-- Deutsch und Englisch, passend zur Spracheinstellung von Playnite
+- Deutsch und Englisch, passend zur Spracheinstellung von Playnite (weitere Sprachen kommen demnächst)
 
 ### Installation
 
@@ -102,9 +103,10 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 **Customization**
 - Show, hide and reorder sections within their column
 - Light mode, dark mode, or the background and colors of your Playnite theme
+- Animated themes (experimental)—for example, Crossbar (https://github.com/danitesler/playnite-extensions) thanks to danitesler—are also supported.
 - Open Home as a regular view or as an overlay, optionally at startup
 - Move and resize overlays
-- English and German, following the Playnite language setting
+- English and German, following the Playnite language setting (More Language soon)
 
 ### Installation
 
