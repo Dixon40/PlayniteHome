@@ -87,6 +87,8 @@ namespace PlayniteHome
             SlideSeconds = 5;
             TransitionMs = 600;
             UnlockCount = 5;
+            DetailAchievements = true;
+            DetailAchievementCount = 5;
             SlideCount = 5;
             RememberOverlays = true;
             GamePassCount = 8;
@@ -95,6 +97,8 @@ namespace PlayniteHome
         public int SlideSeconds { get; set; }
         public int TransitionMs { get; set; }
         public int UnlockCount { get; set; }
+        public bool DetailAchievements { get; set; }
+        public int DetailAchievementCount { get; set; }
         public int SlideCount { get; set; }
         public ObservableCollection<SectionOption> MainSections { get; set; }
         public ObservableCollection<SectionOption> SideSections { get; set; }
@@ -146,6 +150,8 @@ namespace PlayniteHome
                 SlideCount = SlideCount,
                 FreeCollapsed = FreeCollapsed };
             copy.RememberOverlays = RememberOverlays;
+            copy.DetailAchievements = DetailAchievements;
+            copy.DetailAchievementCount = DetailAchievementCount;
             copy.GamePassCount = GamePassCount;
             copy.GamePassCollapsed = GamePassCollapsed;
             copy.DetailRect = DetailRect; // werden nur ersetzt, nie veraendert
@@ -192,6 +198,114 @@ namespace PlayniteHome
             {
                 LogManager.GetLogger().Warn(ex, "Alte Einstellung nicht uebernommen");
             }
+        }
+
+        public string VersionText
+        {
+            get
+            {
+                var version = InstalledVersion();
+                return version == null ? "" : Loc.F("LOCPH_InfoVersion", version);
+            }
+        }
+
+        // Version aus der extension.yaml neben der DLL
+        internal static Version InstalledVersion()
+        {
+            try
+            {
+                var folder = Path.GetDirectoryName(typeof(HomeSettings).Assembly.Location);
+                return new Version(YamlValue(File.ReadAllLines(Path.Combine(folder, "extension.yaml")), "Version"));
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetLogger().Warn(ex, "Version nicht lesbar");
+                return null;
+            }
+        }
+
+        private UpdateInfo update;
+        private bool updateBusy;
+        private string updateStatus;
+
+        public string UpdateStatus
+        {
+            get { return updateStatus; }
+            private set
+            {
+                updateStatus = value;
+                OnPropertyChanged("UpdateStatus");
+            }
+        }
+
+        // Der Button erscheint nur, wenn es eine neuere Version mit .pext gibt
+        public Visibility UpdateVisibility
+        {
+            get { return update != null && update.Url != null ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        public bool UpdateIdle
+        {
+            get { return !updateBusy; }
+        }
+
+        private void SetUpdate(UpdateInfo info, bool busy)
+        {
+            update = info;
+            updateBusy = busy;
+            OnPropertyChanged("UpdateVisibility");
+            OnPropertyChanged("UpdateIdle");
+        }
+
+        private async void CheckForUpdate()
+        {
+            var installed = InstalledVersion();
+            if (installed == null || updateBusy)
+            {
+                return;
+            }
+
+            SetUpdate(null, true);
+            UpdateStatus = Loc.T("LOCPH_UpdateChecking");
+            try
+            {
+                var info = await System.Threading.Tasks.Task.Run(() => UpdateService.Check(installed, true));
+                SetUpdate(info, false);
+                UpdateStatus = info.Url != null
+                    ? Loc.F("LOCPH_UpdateAvailable", info.Latest)
+                    : Loc.T("LOCPH_UpdateNone");
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetLogger().Warn(ex, "Update-Pruefung fehlgeschlagen");
+                SetUpdate(null, false);
+                UpdateStatus = Loc.T("LOCPH_UpdateFailed");
+            }
+        }
+
+        private async void InstallUpdate()
+        {
+            var info = update;
+            if (info == null || info.Url == null || updateBusy)
+            {
+                return;
+            }
+
+            SetUpdate(info, true);
+            UpdateStatus = Loc.T("LOCPH_UpdateDownloading");
+            try
+            {
+                var path = await System.Threading.Tasks.Task.Run(() => UpdateService.Download(info));
+                UpdateService.Install(plugin.PlayniteApi, path);
+                UpdateStatus = Loc.F("LOCPH_UpdateAvailable", info.Latest);
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetLogger().Error(ex, "Update nicht installiert");
+                UpdateStatus = Loc.F("LOCPH_UpdateInstallFailed", ex.Message);
+            }
+
+            SetUpdate(info, false);
         }
 
         public string ThemeLabel
@@ -287,6 +401,7 @@ namespace PlayniteHome
         public void BeginEdit()
         {
             backup = options.Copy();
+            CheckForUpdate();
         }
 
         public void CancelEdit()
@@ -346,6 +461,18 @@ namespace PlayniteHome
             return true;
         }
 
+        private static void OpenLink(string url)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(url);
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetLogger().Warn(ex, "Link nicht geoeffnet: " + url);
+            }
+        }
+
         // Pfeiltasten der Bereichsliste
         private static void Move(object sender, RoutedEventArgs e)
         {
@@ -355,6 +482,19 @@ namespace PlayniteHome
             if (settings != null && button != null && "defaults".Equals(button.Tag))
             {
                 settings.ConfirmDefaults();
+                return;
+            }
+
+            if (settings != null && button != null && "update".Equals(button.Tag))
+            {
+                settings.InstallUpdate();
+                return;
+            }
+
+            var url = button == null ? null : button.Tag as string;
+            if (url != null && url.StartsWith("https://", StringComparison.Ordinal))
+            {
+                OpenLink(url);
                 return;
             }
 
@@ -373,6 +513,9 @@ namespace PlayniteHome
                 list.Move(from, to);
             }
         }
+
+        // Setzt der Update-Button der Startseite
+        internal static bool OpenInfoTab;
 
         public static UserControl CreateView()
         {
@@ -395,13 +538,26 @@ namespace PlayniteHome
   <DockPanel>
   <Button DockPanel.Dock='Top' Content='{DynamicResource LOCPH_Defaults}' Tag='defaults' HorizontalAlignment='Right'
           Margin='10,6,24,4' ToolTip='{DynamicResource LOCPH_DefaultsTip}'/>
-  <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
-  <StackPanel Margin='10,10,24,24' MaxWidth='460' HorizontalAlignment='Left'>
+  <TabControl x:Name='Tabs'>
+    <TabItem Header='{DynamicResource LOCPH_TabMain}'>
+      <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
+  <StackPanel Margin='10,14,24,24' MaxWidth='460' HorizontalAlignment='Left'>
     <TextBlock Text='{DynamicResource LOCPH_SetStart}' FontWeight='Bold' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetStartWithHome}' IsChecked='{Binding Options.StartWithHome}' Margin='0,0,0,8'/>
     <CheckBox Content='{DynamicResource LOCPH_SetOverlay}' IsChecked='{Binding Options.OpenAsOverlay}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetOverlays}' FontWeight='Bold' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetRemember}' IsChecked='{Binding Options.RememberOverlays}' Margin='0,0,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetSections}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetLeft}' Margin='0,0,0,4'/>
+    <ItemsControl ItemsSource='{Binding Options.MainSections}' ItemTemplate='{StaticResource Section}' Margin='0,0,0,12'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetRight}' Margin='0,0,0,4'/>
+    <ItemsControl ItemsSource='{Binding Options.SideSections}' ItemTemplate='{StaticResource Section}'/>
+  </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+    <TabItem Header='{DynamicResource LOCPH_TabAppearance}'>
+      <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
+  <StackPanel Margin='10,14,24,24' MaxWidth='460' HorizontalAlignment='Left'>
     <TextBlock Text='{DynamicResource LOCPH_SetAppearance}' FontWeight='Bold' Margin='0,0,0,10'/>
     <CheckBox x:Name='ThemeBox' Content='{Binding ThemeLabel, Mode=OneWay}' IsChecked='{Binding Options.UseThemeBackground}' Margin='0,0,0,8'/>
     <StackPanel Margin='20,0,0,8'>
@@ -428,13 +584,6 @@ namespace PlayniteHome
       </StackPanel.Style>
       <CheckBox Content='{DynamicResource LOCPH_SetDark}' IsChecked='{Binding Options.DarkMode}'/>
     </StackPanel>
-    <TextBlock Text='{DynamicResource LOCPH_GamePass}' FontWeight='Bold' Margin='0,0,0,14'/>
-    <DockPanel>
-      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.GamePassCount}'/>
-      <TextBlock Text='{DynamicResource LOCPH_SetGameCount}'/>
-    </DockPanel>
-    <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
-            Value='{Binding Options.GamePassCount}' Margin='0,4,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetBanner}' FontWeight='Bold' Margin='0,0,0,14'/>
     <DockPanel>
       <TextBlock DockPanel.Dock='Right' Text='{Binding Options.SlideCount}'/>
@@ -455,23 +604,67 @@ namespace PlayniteHome
     <Slider Width='460' Minimum='100' Maximum='3000' TickFrequency='100' IsSnapToTickEnabled='True'
             Value='{Binding Options.TransitionMs}' Margin='0,4,0,16'/>
     <CheckBox Content='{DynamicResource LOCPH_SetFade}' IsChecked='{Binding Options.Fade}'/>
-    <TextBlock Text='{DynamicResource LOCPH_Unlocks}' FontWeight='Bold' Margin='0,22,0,10'/>
+  </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+    <TabItem Header='{DynamicResource LOCPH_TabMisc}'>
+      <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
+  <StackPanel Margin='10,14,24,24' MaxWidth='460' HorizontalAlignment='Left'>
+    <TextBlock Text='{DynamicResource LOCPH_GamePass}' FontWeight='Bold' Margin='0,0,0,14'/>
+    <DockPanel>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.GamePassCount}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetGameCount}'/>
+    </DockPanel>
+    <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
+            Value='{Binding Options.GamePassCount}' Margin='0,4,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_Unlocks}' FontWeight='Bold' Margin='0,0,0,10'/>
     <DockPanel>
       <TextBlock DockPanel.Dock='Right' Text='{Binding Options.UnlockCount}'/>
       <TextBlock Text='{DynamicResource LOCPH_SetUnlockCount}'/>
     </DockPanel>
     <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
             Value='{Binding Options.UnlockCount}' Margin='0,4,0,0'/>
-    <TextBlock Text='{DynamicResource LOCPH_SetSections}' FontWeight='Bold' Margin='0,22,0,10'/>
-    <TextBlock Text='{DynamicResource LOCPH_SetLeft}' Margin='0,0,0,4'/>
-    <ItemsControl ItemsSource='{Binding Options.MainSections}' ItemTemplate='{StaticResource Section}' Margin='0,0,0,12'/>
-    <TextBlock Text='{DynamicResource LOCPH_SetRight}' Margin='0,0,0,4'/>
-    <ItemsControl ItemsSource='{Binding Options.SideSections}' ItemTemplate='{StaticResource Section}'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetDetailAch}' IsChecked='{Binding Options.DetailAchievements}' Margin='0,22,0,8'/>
+    <StackPanel IsEnabled='{Binding Options.DetailAchievements}'>
+      <DockPanel>
+        <TextBlock DockPanel.Dock='Right' Text='{Binding Options.DetailAchievementCount}'/>
+        <TextBlock Text='{DynamicResource LOCPH_SetDetailAchCount}'/>
+      </DockPanel>
+      <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
+              Value='{Binding Options.DetailAchievementCount}' Margin='0,4,0,0'/>
+    </StackPanel>
   </StackPanel>
-  </ScrollViewer>
+      </ScrollViewer>
+    </TabItem>
+    <TabItem Header='{DynamicResource LOCPH_TabInfo}'>
+      <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
+  <StackPanel Margin='10,14,24,24' MaxWidth='460' HorizontalAlignment='Left'>
+    <TextBlock Text='Playnite Home' FontSize='22' FontWeight='Bold'/>
+    <TextBlock Text='{Binding VersionText, Mode=OneWay}' Margin='0,2,0,6' Opacity='0.7'/>
+    <TextBlock Text='{Binding UpdateStatus, Mode=OneWay}' TextWrapping='Wrap' Margin='0,0,0,8'/>
+    <Button Content='{DynamicResource LOCPH_UpdateInstall}' Tag='update' Visibility='{Binding UpdateVisibility, Mode=OneWay}'
+            IsEnabled='{Binding UpdateIdle, Mode=OneWay}' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,14'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoAbout}' TextWrapping='Wrap' Margin='0,0,0,14'/>
+    <Button Content='{DynamicResource LOCPH_InfoGitHub}' Tag='https://github.com/Dixon40/PlayniteHome' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoAddons}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoAchievements}' TextWrapping='Wrap' Margin='0,0,0,10'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoFork}' TextWrapping='Wrap' Margin='0,0,0,8'/>
+    <Button Content='{DynamicResource LOCPH_InfoForkButton}' Tag='https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoSources}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <TextBlock Text='GamerPower.com · Microsoft / Xbox' TextWrapping='Wrap'/>
+  </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+  </TabControl>
   </DockPanel>
 </UserControl>";
             var view = (UserControl)XamlReader.Parse(xaml);
+            if (OpenInfoTab)
+            {
+                OpenInfoTab = false;
+                ((TabControl)view.FindName("Tabs")).SelectedIndex = 3;
+            }
+
             view.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(Move));
             return view;
         }

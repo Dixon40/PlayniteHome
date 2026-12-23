@@ -105,4 +105,27 @@
     <sys:String x:Key="LOCPH_NextInstalled" xml:space="preserve">Installiert</sys:String>
     <sys:String x:Key="LOCPH_NextNotInstalled" xml:space="preserve">Nicht installiert</sys:String>
     <sys:String x:Key="LOCPH_NextNone" xml:space="preserve">Keine Spielzeiten gefunden. Lade im Addon HowLongToBeat die Daten für deine ungespielten Spiele.</sys:String>
+    <sys:String x:Key="LOCPH_DetailAch" xml:space="preserve">Erfolge</sys:String>
+    <sys:String x:Key="LOCPH_SetDetailAch" xml:space="preserve">Erfolge in der Detailansicht anzeigen</sys:String>
+    <sys:String x:Key="LOCPH_SetDetailAchCount" xml:space="preserve">Sichtbare Erfolge in der Detailansicht (Rest per Scrollen)</sys:String>
+    <sys:String x:Key="LOCPH_TabMain" xml:space="preserve">Haupt</sys:String>
+    <sys:String x:Key="LOCPH_TabAppearance" xml:space="preserve">Darstellung</sys:String>
+    <sys:String x:Key="LOCPH_TabMisc" xml:space="preserve">Sonstiges</sys:String>
+    <sys:String x:Key="LOCPH_TabInfo" xml:space="preserve">Info</sys:String>
+    <sys:String x:Key="LOCPH_InfoVersion" xml:space="preserve">Version {0}</sys:String>
+    <sys:String x:Key="LOCPH_InfoAbout" xml:space="preserve">Eine Startseite für Playnite im Desktop-Modus.</sys:String>
+    <sys:String x:Key="LOCPH_InfoGitHub" xml:space="preserve">Projekt auf GitHub</sys:String>
+    <sys:String x:Key="LOCPH_InfoAddons" xml:space="preserve">Zusätzliche Addons</sys:String>
+    <sys:String x:Key="LOCPH_InfoAchievements" xml:space="preserve">Playnite Achievements: für die Erfolge-Anzeigen.</sys:String>
+    <sys:String x:Key="LOCPH_InfoFork" xml:space="preserve">HowLongToBeat: für die Spielzeiten. Bitte den Fork verwenden, das Original funktioniert zurzeit nicht zuverlässig.</sys:String>
+    <sys:String x:Key="LOCPH_InfoForkButton" xml:space="preserve">Zum HowLongToBeat-Fork</sys:String>
+    <sys:String x:Key="LOCPH_InfoSources" xml:space="preserve">Datenquellen</sys:String>
+    <sys:String x:Key="LOCPH_UpdateChecking" xml:space="preserve">Suche nach Updates …</sys:String>
+    <sys:String x:Key="LOCPH_UpdateNone" xml:space="preserve">Du nutzt die neueste Version.</sys:String>
+    <sys:String x:Key="LOCPH_UpdateAvailable" xml:space="preserve">Neue Version {0} verfügbar.</sys:String>
+    <sys:String x:Key="LOCPH_UpdateInstall" xml:space="preserve">Update installieren</sys:String>
+    <sys:String x:Key="LOCPH_UpdateDownloading" xml:space="preserve">Update wird heruntergeladen …</sys:String>
+    <sys:String x:Key="LOCPH_UpdateFailed" xml:space="preserve">Update-Prüfung nicht möglich.</sys:String>
+    <sys:String x:Key="LOCPH_UpdateInstallFailed" xml:space="preserve">Update nicht installiert: {0}</sys:String>
+    <sys:String x:Key="LOCPH_UpdateButton" xml:space="preserve">⬆ Update verfügbar</sys:String>
 </ResourceDictionary>

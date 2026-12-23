@@ -41,6 +41,8 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 - Bereiche ein- und ausblenden und innerhalb ihrer Spalte sortieren
 - Heller Modus, dunkler Modus oder Hintergrund und Farben deines Playnite-Themes.
 - Animierte Themes (Experimental) z.b Crossbar (https://github.com/danitesler/playnite-extensions) thx.danitesler werden auch unterstützt
+- Erfolgsliste in der Detailansicht \*
+- Einstellungen in Tabs und Update-Prüfung mit Installation per Klick
 - Home als normale Ansicht oder als Overlay öffnen, auf Wunsch direkt beim Start
 - Overlays verschieben und in der Größe ändern
 - Deutsch und Englisch, passend zur Spracheinstellung von Playnite (weitere Sprachen kommen demnächst)
@@ -77,6 +79,7 @@ build.bat "D:\Playnite"
 - Die Game-Pass-Liste nutzt eine nicht dokumentierte Schnittstelle von Microsoft und kann jederzeit ausfallen.
 - Neustart, Spielstart und die Position in der Seitenleiste nutzen interne Playnite-Funktionen. Ein Playnite-Update kann sie brechen.
 - Die Datenbank von Playnite Achievements wird nur gelesen, nie verändert.
+- Die Update-Prüfung fragt bei GitHub nach dem neuesten Release. Installiert wird erst nach deinem Klick.
 
 ### Fehler melden
 
@@ -110,6 +113,8 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 - Show, hide and reorder sections within their column
 - Light mode, dark mode, or the background and colors of your Playnite theme
 - Animated themes (experimental)—for example, Crossbar (https://github.com/danitesler/playnite-extensions) thanks to danitesler—are also supported.
+- Achievement list in the detail view \*
+- Tabbed settings and update check with one-click install
 - Open Home as a regular view or as an overlay, optionally at startup
 - Move and resize overlays
 - English and German, following the Playnite language setting (More Language soon)
@@ -146,6 +151,7 @@ build.bat "D:\Playnite"
 - The Game Pass list uses an undocumented Microsoft endpoint and may stop working at any time.
 - Restart, game launch and the sidebar position rely on Playnite internals. A Playnite update may break them.
 - The Playnite Achievements database is only read, never modified.
+- The update check asks GitHub for the latest release. Nothing is installed until you click.
 
 ### Reporting bugs
 

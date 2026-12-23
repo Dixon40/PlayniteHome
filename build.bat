@@ -17,7 +17,7 @@ if not exist out mkdir out
   /reference:"%FW%\WPF\WindowsBase.dll" ^
   /reference:"%FW%\System.Xaml.dll" ^
   /resource:HomeView.xaml,HomeView.xaml ^
-  HomePlugin.cs HomeView.cs Achievements.cs Giveaways.cs Settings.cs OverlayWindow.cs Hltb.cs
+  HomePlugin.cs HomeView.cs Achievements.cs Giveaways.cs Settings.cs OverlayWindow.cs Hltb.cs Updates.cs
 if errorlevel 1 goto failed
 copy /y extension.yaml out\ >nul
 xcopy /y /i Localization out\Localization >nul
