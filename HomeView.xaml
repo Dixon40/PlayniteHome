@@ -122,13 +122,13 @@
           <Button x:Name="LibraryButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_ToLibrary}"
                   Background="Transparent" Foreground="{DynamicResource Accent}" Padding="4" HorizontalAlignment="Right"/>
         </Grid>
-        <DockPanel Margin="-44,0,-44,0">
+        <DockPanel x:Name="RecentDock" Margin="-44,0,-44,0">
           <Button x:Name="RecentLeft" DockPanel.Dock="Left" Style="{StaticResource Flat}" Content="‹" FontSize="22" Width="14" Padding="0,0,0,4" Visibility="Hidden"
                   Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" VerticalAlignment="Top" Margin="26,0,4,0"/>
           <Button x:Name="RecentRight" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="›" FontSize="22" Width="14" Padding="0,0,0,4" Visibility="Hidden"
                   Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" VerticalAlignment="Top" Margin="4,0,26,0"/>
         <Viewbox x:Name="RecentBox" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top">
-          <Grid Width="960">
+          <Grid x:Name="RecentGrid" Width="1094">
           <StackPanel Orientation="Horizontal" ClipToBounds="True">
           <ItemsControl x:Name="RecentList" Focusable="False">
             <ItemsControl.RenderTransform><TranslateTransform/></ItemsControl.RenderTransform>
@@ -139,15 +139,15 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Button Tag="{Binding Id}" Foreground="{DynamicResource Text}" Cursor="Hand" ToolTip="{Binding Name}" Width="150" Margin="0,0,12,0" VerticalAlignment="Top">
+                <Button Tag="{Binding Id}" Foreground="{DynamicResource Text}" Cursor="Hand" ToolTip="{Binding Name}" Width="146" Margin="0,0,12,0" VerticalAlignment="Top">
                   <Button.Template>
                     <ControlTemplate TargetType="Button">
                       <StackPanel Background="Transparent">
-                        <Grid Height="225">
+                        <Grid Height="195">
                           <Border CornerRadius="8" Background="{DynamicResource Track}"/>
                           <Border CornerRadius="8">
                             <Border.Background>
-                              <ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill"/>
+                              <ImageBrush ImageSource="{Binding Cover}" Stretch="Fill"/>
                             </Border.Background>
                           </Border>
                           <Border Visibility="{Binding DoneVisibility}" Width="24" Height="24" CornerRadius="12"
@@ -155,8 +155,8 @@
                             <TextBlock Text="✓" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                           </Border>
                         </Grid>
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,8,0,0"/>
-                        <TextBlock Text="{Binding PlayedText}" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="19" LineStackingStrategy="BlockLineHeight" MaxHeight="38" TextAlignment="Center" Margin="0,8,0,0"/>
+                        <TextBlock Text="{Binding PlayedText}" TextAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="12"/>
                       </StackPanel>
                     </ControlTemplate>
                   </Button.Template>
@@ -404,7 +404,7 @@
       <DockPanel Margin="22">
         <Button x:Name="BackButton" DockPanel.Dock="Top" Style="{StaticResource Flat}" Content="✕" ToolTip="{DynamicResource LOCPH_Close}"
                 Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" Padding="10,4" HorizontalAlignment="Right" Margin="0,0,0,12"/>
-        <Border x:Name="DetailCover" DockPanel.Dock="Left" Width="200" Height="300" CornerRadius="8" VerticalAlignment="Top" Margin="0,0,22,0"/>
+        <Border x:Name="DetailCover" DockPanel.Dock="Left" Width="180" Height="240" CornerRadius="8" VerticalAlignment="Top" Margin="0,0,22,0"/>
         <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <StackPanel Margin="0,0,8,0">
             <TextBlock x:Name="DetailTitle" FontSize="28" FontWeight="Bold" TextWrapping="Wrap"/>
