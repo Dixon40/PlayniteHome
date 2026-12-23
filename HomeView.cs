@@ -123,6 +123,18 @@ namespace PlayniteHome
                     Run(() => ShowAchievements(id));
                 }
             }));
+            // Am Anfang oder Ende der Erfolgsliste scrollt das Mausrad die ganze Detailansicht weiter
+            Find<ScrollViewer>("DetailAchScroll").PreviewMouseWheel += (x, e) =>
+            {
+                var inner = (ScrollViewer)x;
+                if (e.Delta > 0 ? inner.VerticalOffset <= 0 : inner.VerticalOffset >= inner.ScrollableHeight)
+                {
+                    var outer = Find<ScrollViewer>("DetailScroll");
+                    outer.ScrollToVerticalOffset(outer.VerticalOffset - e.Delta / 3.0);
+                    e.Handled = true;
+                }
+            };
+            Find<Grid>("DetailColumns").SizeChanged += (x, e) => ArrangeDetailColumns();
             Find<Button>("HltbOpenButton").Click += (x, e) => Run(() => OpenUrl(hltbUrl));
             Find<Button>("AchCloseButton").Click += (x, e) => CloseDetails();
             Find<Border>("AchShade").MouseLeftButtonUp += (x, e) => CloseDetails();
@@ -161,6 +173,22 @@ namespace PlayniteHome
                 openSettings();
                 ApplySettings();
             });
+            Find<Button>("UpdateButton").Click += (x, e) => Run(() =>
+            {
+                // Die Einstellungen starten dann direkt im Tab Info
+                HomeSettings.OpenInfoTab = true;
+                try
+                {
+                    openSettings();
+                }
+                finally
+                {
+                    HomeSettings.OpenInfoTab = false;
+                }
+
+                ApplySettings();
+            });
+            CheckUpdateButton();
             ApplyTheme();
 
             slideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds)) };
@@ -572,6 +600,7 @@ namespace PlayniteHome
                 (game.LastActivity != null ? "   ·   " + Loc.F("LOCPH_LastPlayed", Loc.Date(game.LastActivity.Value)) : "");
             Find<TextBlock>("DetailDescription").Text = PlainText(game.Description);
             ShowDetailHltb(game);
+            ShowDetailAchievements(id);
             Find<Button>("DetailPlayButton").Content = game.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install");
 
             var cover = LoadImage(game.CoverImage, 450);
@@ -604,15 +633,7 @@ namespace PlayniteHome
             Find<TextBlock>("AchSummary").Text = Loc.F("LOCPH_AchSummary", list.Count(u => u.Unlocked), list.Count);
             Find<ItemsControl>("AchList").ItemsSource = list
                 .OrderByDescending(u => u.Unlocked).ThenByDescending(u => u.Time)
-                .Select(u => new UnlockCard
-                {
-                    Name = u.Name,
-                    Description = u.Description,
-                    Date = !u.Unlocked ? Loc.T("LOCPH_Locked") : u.Time == null ? Loc.T("LOCPH_UnlockedNoDate") : Loc.Date(u.Time.Value),
-                    Percent = u.Percent == null ? "" : u.Percent.Value.ToString("0.0", Loc.Culture) + " %",
-                    Opacity = u.Unlocked ? 1.0 : 0.5,
-                    Icon = LoadIcon(u.IconPath)
-                }).ToList();
+                .Select(u => ToCard(u)).ToList();
 
             Find<ScrollViewer>("AchScroll").ScrollToTop();
             Find<FrameworkElement>("AchOverlay").Visibility = Visibility.Visible;
@@ -686,6 +707,25 @@ namespace PlayniteHome
             {
                 LogManager.GetLogger().Warn(ex, "Start wie aus der Bibliothek nicht moeglich");
                 api.StartGame(game.Id);
+            }
+        }
+
+        private async void CheckUpdateButton()
+        {
+            var installed = HomeSettings.InstalledVersion();
+            if (installed == null)
+            {
+                return;
+            }
+
+            try
+            {
+                var info = await System.Threading.Tasks.Task.Run(() => UpdateService.Check(installed, false));
+                Find<Button>("UpdateButton").Visibility = info.Url != null ? Visibility.Visible : Visibility.Collapsed;
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Playnite Home: Update-Pruefung fehlgeschlagen");
             }
         }
 
@@ -851,6 +891,58 @@ namespace PlayniteHome
             ShowHeroHltb(game);
 
             Find<TextBlock>("Dots").Text = string.Join("  ", slides.Select((s, i) => i == index ? "▬" : "●"));
+        }
+
+        private UnlockCard ToCard(Unlock u)
+        {
+            return new UnlockCard
+            {
+                Name = u.Name,
+                Description = u.Description,
+                Date = !u.Unlocked ? Loc.T("LOCPH_Locked") : u.Time == null ? Loc.T("LOCPH_UnlockedNoDate") : Loc.Date(u.Time.Value),
+                Percent = u.Percent == null ? "" : u.Percent.Value.ToString("0.0", Loc.Culture) + " %",
+                Opacity = u.Unlocked ? 1.0 : 0.5,
+                Icon = LoadIcon(u.IconPath)
+            };
+        }
+
+        // Erfolgsliste neben der Beschreibung: freigeschaltete zuerst
+        private void ShowDetailAchievements(Guid id)
+        {
+            var panel = Find<FrameworkElement>("DetailAch");
+            var list = !settings.Options.DetailAchievements || unlocks == null
+                ? null : unlocks.Where(u => u.GameId == id).ToList();
+            if (list == null || list.Count == 0)
+            {
+                panel.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var count = Math.Max(1, Math.Min(20, settings.Options.DetailAchievementCount));
+            var done = list.Count(u => u.Unlocked);
+            panel.Visibility = Visibility.Visible;
+            Find<TextBlock>("DetailAchCount").Text = done + " / " + list.Count;
+            var bar = Find<ProgressBar>("DetailAchBar");
+            bar.Maximum = list.Count;
+            bar.Value = done;
+            Find<ItemsControl>("DetailAchList").ItemsSource = list
+                .OrderByDescending(u => u.Unlocked).ThenByDescending(u => u.Time)
+                .Select(u => ToCard(u)).ToList();
+
+            // Die Einstellung legt fest, wie viele Zeilen (je 40 px) ohne Scrollen sichtbar sind
+            var scroll = Find<ScrollViewer>("DetailAchScroll");
+            scroll.MaxHeight = count * 40;
+            scroll.ScrollToTop();
+        }
+
+        // Ist das Overlay schmal, steht die Liste unter der Beschreibung statt daneben
+        private void ArrangeDetailColumns()
+        {
+            var narrow = Find<Grid>("DetailColumns").ActualWidth < 500;
+            var panel = Find<Border>("DetailAch");
+            Grid.SetRow(panel, narrow ? 1 : 0);
+            Grid.SetColumn(panel, narrow ? 0 : 1);
+            panel.Margin = narrow ? new Thickness(0, 18, 0, 0) : new Thickness(18, 0, 0, 0);
         }
 
         private void LoadAchievements(List<Game> games)

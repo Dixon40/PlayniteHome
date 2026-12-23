@@ -60,6 +60,8 @@
 
       <DockPanel Grid.ColumnSpan="2" Margin="0,0,0,16">
         <Button x:Name="ConfigButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="⋯" ToolTip="{DynamicResource LOCPH_Settings}" FontSize="20" Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" Padding="12,0,12,5"/>
+        <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_UpdateButton}" Visibility="Collapsed"
+                Background="#4CC2FF" Foreground="Black" FontWeight="SemiBold" Padding="14,6" Margin="0,0,8,0"/>
         <TextBlock Text="{DynamicResource LOCPH_Home}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
       </DockPanel>
 
@@ -384,7 +386,7 @@
 
   <Grid x:Name="Overlay" Visibility="Collapsed">
     <Border x:Name="OverlayShade" Background="#99000000"/>
-    <Border Background="{DynamicResource OverlayBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Margin="40" MaxWidth="860" MaxHeight="620"
+    <Border Background="{DynamicResource OverlayBg}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1" CornerRadius="12" Margin="40" MaxWidth="1100" MaxHeight="680"
             HorizontalAlignment="Stretch" VerticalAlignment="Center">
       <Grid x:Name="DetailArea">
         <Control x:Name="DetailSky" Visibility="Collapsed" IsHitTestVisible="False" Focusable="False" IsTabStop="False"/>
@@ -440,7 +442,46 @@
               <Button x:Name="HltbOpenButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_HltbOpen}" FontSize="12"
                       Background="Transparent" Foreground="{DynamicResource Accent}" Padding="0,6,0,0" HorizontalAlignment="Left"/>
             </StackPanel>
-            <TextBlock x:Name="DetailDescription" TextWrapping="Wrap"/>
+            <Grid x:Name="DetailColumns">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+              </Grid.RowDefinitions>
+              <TextBlock x:Name="DetailDescription" TextWrapping="Wrap"/>
+              <Border x:Name="DetailAch" Grid.Column="1" Style="{StaticResource Card}" Width="270" Padding="14" Margin="18,0,0,0"
+                      VerticalAlignment="Top" Visibility="Collapsed">
+                <StackPanel>
+                  <DockPanel>
+                    <TextBlock x:Name="DetailAchCount" DockPanel.Dock="Right" Foreground="{DynamicResource Muted}"/>
+                    <TextBlock Text="{DynamicResource LOCPH_DetailAch}" FontSize="14" FontWeight="SemiBold"/>
+                  </DockPanel>
+                  <ProgressBar x:Name="DetailAchBar" Height="5" Margin="0,8,0,6" Foreground="#2F9FE0" Background="{DynamicResource Track}" BorderThickness="0"/>
+                  <ScrollViewer x:Name="DetailAchScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <ItemsControl x:Name="DetailAchList" Focusable="False" Margin="0,0,6,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <DockPanel Margin="0,6,0,0" Opacity="{Binding Opacity}" Background="Transparent" ToolTip="{Binding Description}">
+                          <Grid DockPanel.Dock="Left" Width="34" Height="34" Margin="0,0,10,0">
+                            <Border CornerRadius="5" Background="{DynamicResource IconBg}"/>
+                            <TextBlock Text="&#xE734;" FontFamily="Segoe MDL2 Assets" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Image Source="{Binding Icon}"/>
+                          </Grid>
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Date}" FontSize="11" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+                          </StackPanel>
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  </ScrollViewer>
+                </StackPanel>
+              </Border>
+            </Grid>
           </StackPanel>
         </ScrollViewer>
       </DockPanel>
