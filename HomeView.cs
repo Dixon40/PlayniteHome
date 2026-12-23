@@ -64,6 +64,10 @@ namespace PlayniteHome
         private readonly Action closeHost;
         private PanelResizer detailResizer;
         private PanelResizer achResizer;
+        private const double RecentPage = 972;   // sechs Cover
+        private const double RecentItem = 162;   // Cover samt Abstand
+        private double recentOffset;
+        private int recentTotal;
         private string hltbUrl;
         private int nextRequest;
         private DispatcherTimer freeTimer;
@@ -167,6 +171,15 @@ namespace PlayniteHome
             Find<Button>("DetailPlayButton").Click += (x, e) => Run(() => StartOrInstall(detailId));
             Find<Button>("DetailLibraryButton").Click += (x, e) => Run(() => OpenInLibrary(detailId));
 
+            // Die Pfeile sind so hoch wie die Cover (225 bei 960 Breite, vom Viewbox skaliert)
+            Find<Viewbox>("RecentBox").SizeChanged += (x, e) =>
+            {
+                var height = 225 * e.NewSize.Width / (RecentPage - 12);
+                Find<Button>("RecentLeft").Height = height;
+                Find<Button>("RecentRight").Height = height;
+            };
+            Find<Button>("RecentLeft").Click += (x, e) => Run(() => ScrollRecent(-RecentPage));
+            Find<Button>("RecentRight").Click += (x, e) => Run(() => ScrollRecent(RecentPage));
             Find<Button>("ConfigButton").Click += (x, e) => Run(() =>
             {
                 // Blockiert, bis das Einstellungsfenster wieder geschlossen ist
@@ -448,7 +461,7 @@ namespace PlayniteHome
 
             var showSide = settings.Options.SideSections.Any(x => x.Visible);
             Find<ColumnDefinition>("SideColumn").Width = new GridLength(showSide ? 320 : 0);
-            left.Margin = new Thickness(0, 0, showSide ? 24 : 0, 0);
+            left.Margin = new Thickness(0, 0, showSide ? 44 : 0, 0);
             right.Visibility = showSide ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -732,8 +745,10 @@ namespace PlayniteHome
         private void Refresh()
         {
             var games = api.Database.Games.Where(g => !g.Hidden).ToList();
-            var recent = games.Where(g => g.LastActivity != null)
-                              .OrderByDescending(g => g.LastActivity).Take(6).ToList();
+            var played = games.Where(g => g.LastActivity != null)
+                              .OrderByDescending(g => g.LastActivity).ToList();
+            var recent = played.Take(6).ToList(); // fuer das Banner
+            var covers = played.Take(Math.Max(5, Math.Min(50, settings.Options.RecentCount))).ToList();
 
             LoadAchievements(games);
 
@@ -768,7 +783,10 @@ namespace PlayniteHome
                 Show(0);
             }
 
-            Find<ItemsControl>("RecentList").ItemsSource = recent.Select(g => new GameCard
+            recentTotal = covers.Count;
+            recentOffset = 0;
+            ScrollRecent(0);
+            Find<ItemsControl>("RecentList").ItemsSource = covers.Select(g => new GameCard
             {
                 Id = g.Id,
                 Name = g.Name,
@@ -795,6 +813,31 @@ namespace PlayniteHome
             Find<ColumnDefinition>("DoneColumn").Width = new GridLength(done, GridUnitType.Star);
             Find<ColumnDefinition>("RunningColumn").Width = new GridLength(running, GridUnitType.Star);
             Find<ColumnDefinition>("OpenColumn").Width = new GridLength(Math.Max(open, games.Count == 0 ? 1 : 0), GridUnitType.Star);
+        }
+
+        private void ScrollRecent(double distance)
+        {
+            var max = Math.Max(0, recentTotal * RecentItem - 12 - (RecentPage - 12));
+            recentOffset = Math.Max(0, Math.Min(max, recentOffset + distance));
+
+            var shift = (TranslateTransform)Find<ItemsControl>("RecentList").RenderTransform;
+            if (distance == 0)
+            {
+                shift.BeginAnimation(TranslateTransform.XProperty, null);
+                shift.X = -recentOffset;
+            }
+            else
+            {
+                shift.BeginAnimation(TranslateTransform.XProperty,
+                    new DoubleAnimation(-recentOffset, TimeSpan.FromMilliseconds(350))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+                    });
+            }
+
+            // Die Pfeile liegen im Seitenrand; Hidden haelt die Cover buendig an ihrem Platz
+            Find<Button>("RecentLeft").Visibility = recentOffset > 0 ? Visibility.Visible : Visibility.Hidden;
+            Find<Button>("RecentRight").Visibility = recentOffset < max ? Visibility.Visible : Visibility.Hidden;
         }
 
         private void MoveSlide(int direction)
