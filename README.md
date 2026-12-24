@@ -21,7 +21,7 @@
 
 ## Deutsch
 
-Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) um eine Startseite. Sie zeigt, was du zuletzt gespielt hast, wie es um deine Bibliothek steht und welche Spiele es gerade kostenlos gibt.
+Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) um eine Startseite. Sie zeigt, was du zuletzt gespielt hast, wie es um deine Bibliothek steht und welche Spiele es gerade kostenlos gibt und vieles mehr.
 
 ### Funktionen
 
@@ -94,7 +94,7 @@ Fehler und Ideen gerne als [Issue](https://github.com/Dixon40/PlayniteHome/issue
 
 ## English
 
-Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar. It shows what you played last, how your library is doing and which games are currently free.
+Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar. It shows what you played last, how your library is doing and which games are currently free and much more.
 
 ### Features
 
