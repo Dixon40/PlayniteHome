@@ -336,6 +336,11 @@ namespace PlayniteHome
 
         private void ApplyTheme()
         {
+            if (settings.Options.OwnBackground && ApplyOwnBackground())
+            {
+                return;
+            }
+
             if (settings.Options.UseThemeBackground)
             {
                 ApplyPlayniteTheme();
@@ -352,6 +357,29 @@ namespace PlayniteHome
             foreach (var entry in settings.Options.DarkMode ? DarkColors : LightColors)
             {
                 view.Resources[entry.Key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(entry.Value));
+            }
+        }
+
+        // Eigener Hintergrund nur fuer Playnite Home, unabhaengig vom Playnite-Theme
+        private bool ApplyOwnBackground()
+        {
+            try
+            {
+                var options = settings.Options;
+                HomeBackground.Show(Find<Control>("SkyLayer"), options, true);
+                HomeBackground.Show(Find<Control>("DetailSky"), options, options.ThemeOverlays);
+                HomeBackground.Show(Find<Control>("AchSky"), options, options.ThemeOverlays);
+                foreach (var entry in HomeBackground.Colors(options))
+                {
+                    view.Resources[entry.Key] = new SolidColorBrush(entry.Value);
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "Eigener Hintergrund nicht verfuegbar");
+                return false;
             }
         }
 

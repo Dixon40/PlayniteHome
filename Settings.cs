@@ -93,6 +93,11 @@ namespace PlayniteHome
             SlideCount = 5;
             RememberOverlays = true;
             GamePassCount = 8;
+            OwnBackground = true;
+            OwnStyle = 1;
+            OwnColor = HomeBackground.DefaultColor;
+            OwnStrength = 100;
+            OwnSpeed = 100;
         }
 
         public int SlideSeconds { get; set; }
@@ -141,11 +146,41 @@ namespace PlayniteHome
         public bool UseThemeBackground { get; set; }
         public bool ThemeOverlays { get; set; }
 
+        // Eigener Hintergrund, den nur Playnite Home zeigt
+        public bool OwnBackground { get; set; }
+        public int OwnStyle { get; set; }
+        public string OwnColor { get; set; }
+        public int OwnStrength { get; set; }
+        public int OwnSpeed { get; set; }
+
+        // Auswahl im Einstellungsfenster: 0 hell, 1 dunkel, 2 Playnite-Theme, 3 eigener
+        [Playnite.SDK.Data.DontSerialize]
+        public int BackgroundMode
+        {
+            get { return OwnBackground ? 3 : UseThemeBackground ? 2 : DarkMode ? 1 : 0; }
+            set
+            {
+                if (value < 0)
+                {
+                    return;
+                }
+
+                OwnBackground = value == 3;
+                UseThemeBackground = value == 2;
+                DarkMode = value == 1;
+            }
+        }
+
         public HomeOptions Copy()
         {
             var copy = new HomeOptions { SlideSeconds = SlideSeconds, TransitionMs = TransitionMs, Fade = Fade, DarkMode = DarkMode,
                 UseThemeBackground = UseThemeBackground,
                 ThemeOverlays = ThemeOverlays,
+                OwnBackground = OwnBackground,
+                OwnStyle = OwnStyle,
+                OwnColor = OwnColor,
+                OwnStrength = OwnStrength,
+                OwnSpeed = OwnSpeed,
                 UnlockCount = UnlockCount,
                 StartWithHome = StartWithHome,
                 OpenAsOverlay = OpenAsOverlay,
@@ -180,6 +215,12 @@ namespace PlayniteHome
             options = plugin.LoadPluginSettings<HomeOptions>() ?? new HomeOptions();
             options.EnsureSections();
             ImportOldTheme();
+
+            // Einstellungen von vor 0.34 kennen Crossbar nicht: Wer dort Theme oder Dunkel gewaehlt hat, behaelt das
+            if (options.UseThemeBackground || options.DarkMode)
+            {
+                options.OwnBackground = false;
+            }
         }
 
         // Bis Version 0.8 stand der Hell/Dunkel-Modus in theme.txt
@@ -495,6 +536,20 @@ namespace PlayniteHome
             }
 
             var url = button == null ? null : button.Tag as string;
+            if (settings != null && url != null && url.StartsWith("color:", StringComparison.Ordinal))
+            {
+                var color = url == "color:pick"
+                    ? HomeBackground.PickColor(settings.Options.OwnColor)
+                    : url.Substring("color:".Length);
+                if (color != null)
+                {
+                    settings.Options.OwnColor = color;
+                    ShowPreview((UserControl)sender);
+                }
+
+                return;
+            }
+
             if (url != null && url.StartsWith("https://", StringComparison.Ordinal))
             {
                 OpenLink(url);
@@ -517,6 +572,84 @@ namespace PlayniteHome
             }
         }
 
+        // Vorschau im Tab "Hintergrund"
+        private static void ShowPreview(UserControl view)
+        {
+            var settings = view.DataContext as HomeSettings;
+            if (settings == null)
+            {
+                return;
+            }
+
+            try
+            {
+                HomeBackground.Show((Control)view.FindName("Preview"), settings.Options, settings.Options.OwnBackground);
+            }
+            catch (Exception ex)
+            {
+                LogManager.GetLogger().Warn(ex, "Vorschau nicht verfuegbar");
+            }
+        }
+
+        private static void ConnectPreview(UserControl view)
+        {
+            var queued = false;
+            Action refresh = () =>
+            {
+                if (queued)
+                {
+                    return;
+                }
+
+                // Erst wenn die Bindungen ihre Werte uebernommen haben
+                queued = true;
+                view.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+                {
+                    queued = false;
+                    ShowPreview(view);
+                }));
+            };
+            view.AddHandler(RangeBase.ValueChangedEvent, new RoutedPropertyChangedEventHandler<double>((s, e) =>
+            {
+                if (e.OriginalSource is Slider)
+                {
+                    refresh();
+                }
+            }));
+            view.AddHandler(Selector.SelectionChangedEvent, new SelectionChangedEventHandler((s, e) =>
+            {
+                if (e.OriginalSource is ComboBox)
+                {
+                    refresh();
+                }
+            }));
+
+            // "Standard" tauscht alle Optionen auf einmal aus
+            HomeSettings connected = null;
+            System.ComponentModel.PropertyChangedEventHandler changed = (s, e) => refresh();
+            view.Loaded += (s, e) =>
+            {
+                if (connected == null)
+                {
+                    connected = view.DataContext as HomeSettings;
+                    if (connected != null)
+                    {
+                        connected.PropertyChanged += changed;
+                    }
+                }
+
+                refresh();
+            };
+            view.Unloaded += (s, e) =>
+            {
+                if (connected != null)
+                {
+                    connected.PropertyChanged -= changed;
+                    connected = null;
+                }
+            };
+        }
+
         // Setzt der Update-Button der Startseite
         internal static bool OpenInfoTab;
 
@@ -526,6 +659,9 @@ namespace PlayniteHome
 <UserControl xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
              xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'>
   <UserControl.Resources>
+    <ControlTemplate x:Key='Swatch' TargetType='Button'>
+      <Border Background='{TemplateBinding Background}' BorderBrush='#90FFFFFF' BorderThickness='1' CornerRadius='6'/>
+    </ControlTemplate>
     <DataTemplate x:Key='Section'>
       <DockPanel Margin='0,2'>
         <Button DockPanel.Dock='Right' Tag='down' Width='34' Height='28' Padding='0' Margin='4,0,0,0' ToolTip='{DynamicResource LOCPH_MoveDown}'>
@@ -561,32 +697,6 @@ namespace PlayniteHome
     <TabItem Header='{DynamicResource LOCPH_TabAppearance}'>
       <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
   <StackPanel Margin='10,14,24,24' MaxWidth='460' HorizontalAlignment='Left'>
-    <TextBlock Text='{DynamicResource LOCPH_SetAppearance}' FontWeight='Bold' Margin='0,0,0,10'/>
-    <CheckBox x:Name='ThemeBox' Content='{Binding ThemeLabel, Mode=OneWay}' IsChecked='{Binding Options.UseThemeBackground}' Margin='0,0,0,8'/>
-    <StackPanel Margin='20,0,0,8'>
-      <StackPanel.Style>
-        <Style TargetType='StackPanel'>
-          <Style.Triggers>
-            <DataTrigger Binding='{Binding IsChecked, ElementName=ThemeBox}' Value='False'>
-              <Setter Property='IsEnabled' Value='False'/>
-            </DataTrigger>
-          </Style.Triggers>
-        </Style>
-      </StackPanel.Style>
-      <CheckBox Content='{DynamicResource LOCPH_SetThemeOverlays}' IsChecked='{Binding Options.ThemeOverlays}'/>
-    </StackPanel>
-    <StackPanel Margin='0,0,0,22'>
-      <StackPanel.Style>
-        <Style TargetType='StackPanel'>
-          <Style.Triggers>
-            <DataTrigger Binding='{Binding IsChecked, ElementName=ThemeBox}' Value='True'>
-              <Setter Property='IsEnabled' Value='False'/>
-            </DataTrigger>
-          </Style.Triggers>
-        </Style>
-      </StackPanel.Style>
-      <CheckBox Content='{DynamicResource LOCPH_SetDark}' IsChecked='{Binding Options.DarkMode}'/>
-    </StackPanel>
     <DockPanel>
       <TextBlock DockPanel.Dock='Right' Text='{Binding Options.RecentCount}'/>
       <TextBlock Text='{DynamicResource LOCPH_SetCoverCount}' FontWeight='Bold'/>
@@ -613,6 +723,93 @@ namespace PlayniteHome
     <Slider Width='460' Minimum='100' Maximum='3000' TickFrequency='100' IsSnapToTickEnabled='True'
             Value='{Binding Options.TransitionMs}' Margin='0,4,0,16'/>
     <CheckBox Content='{DynamicResource LOCPH_SetFade}' IsChecked='{Binding Options.Fade}'/>
+  </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+    <TabItem Header='{DynamicResource LOCPH_TabBackground}'>
+      <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
+  <StackPanel Margin='10,14,24,24' MaxWidth='460' HorizontalAlignment='Left'>
+    <DockPanel Margin='0,0,0,18'>
+      <Grid DockPanel.Dock='Left' Width='18' Height='18' Margin='0,0,8,0' VerticalAlignment='Center'>
+        <Ellipse Fill='#2F7FD1'/>
+        <Path Data='M8,4 H10 V6 H8 Z M8,7.5 H10 V14 H8 Z' Fill='White'/>
+      </Grid>
+      <TextBlock Text='{DynamicResource LOCPH_BgInfo}' TextWrapping='Wrap' VerticalAlignment='Center'/>
+    </DockPanel>
+    <TextBlock Text='{DynamicResource LOCPH_BgSource}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <ComboBox x:Name='ModeBox' Width='460' SelectedIndex='{Binding Options.BackgroundMode}' Margin='0,0,0,14'>
+      <ComboBoxItem Content='{DynamicResource LOCPH_BgLight}'/>
+      <ComboBoxItem Content='{DynamicResource LOCPH_SetDark}'/>
+      <ComboBoxItem Content='{Binding ThemeLabel, Mode=OneWay}'/>
+      <ComboBoxItem Content='{DynamicResource LOCPH_BgOwn}'/>
+    </ComboBox>
+    <StackPanel Margin='0,0,0,18'>
+      <StackPanel.Style>
+        <Style TargetType='StackPanel'>
+          <Setter Property='Visibility' Value='Collapsed'/>
+          <Style.Triggers>
+            <DataTrigger Binding='{Binding SelectedIndex, ElementName=ModeBox}' Value='2'>
+              <Setter Property='Visibility' Value='Visible'/>
+            </DataTrigger>
+            <DataTrigger Binding='{Binding SelectedIndex, ElementName=ModeBox}' Value='3'>
+              <Setter Property='Visibility' Value='Visible'/>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </StackPanel.Style>
+      <CheckBox Content='{DynamicResource LOCPH_SetThemeOverlays}' IsChecked='{Binding Options.ThemeOverlays}'/>
+    </StackPanel>
+    <StackPanel Margin='0'>
+      <StackPanel.Style>
+        <Style TargetType='StackPanel'>
+          <Setter Property='Visibility' Value='Collapsed'/>
+          <Style.Triggers>
+            <DataTrigger Binding='{Binding SelectedIndex, ElementName=ModeBox}' Value='3'>
+              <Setter Property='Visibility' Value='Visible'/>
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </StackPanel.Style>
+      <TextBlock Text='{DynamicResource LOCPH_BgPreview}' FontWeight='Bold' Margin='0,0,0,8'/>
+      <Border Width='460' Height='190' BorderThickness='1' BorderBrush='#60808080' HorizontalAlignment='Left' Margin='0,0,0,18'>
+        <Control x:Name='Preview' Focusable='False' IsTabStop='False' IsHitTestVisible='False'/>
+      </Border>
+      <TextBlock Text='{DynamicResource LOCPH_BgAnimation}' Margin='0,0,0,6'/>
+      <ComboBox SelectedIndex='{Binding Options.OwnStyle}' Margin='0,0,0,16'>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle0}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle1}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle2}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle3}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle4}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle5}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle6}'/>
+      </ComboBox>
+      <TextBlock Text='{DynamicResource LOCPH_BgColor}' Margin='0,0,0,8'/>
+      <WrapPanel>
+        <Button Tag='color:#3D2F5A' ToolTip='#3D2F5A' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#3D2F5A'/>
+        <Button Tag='color:#1F3A6B' ToolTip='#1F3A6B' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#1F3A6B'/>
+        <Button Tag='color:#0F4C5C' ToolTip='#0F4C5C' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#0F4C5C'/>
+        <Button Tag='color:#1E5138' ToolTip='#1E5138' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#1E5138'/>
+        <Button Tag='color:#6B2737' ToolTip='#6B2737' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#6B2737'/>
+        <Button Tag='color:#7A4419' ToolTip='#7A4419' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#7A4419'/>
+        <Button Tag='color:#5A2D66' ToolTip='#5A2D66' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#5A2D66'/>
+        <Button Tag='color:#2B2F36' ToolTip='#2B2F36' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#2B2F36'/>
+        <Button Tag='color:#101014' ToolTip='#101014' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#101014'/>
+      </WrapPanel>
+      <Button Content='{DynamicResource LOCPH_BgPick}' Tag='color:pick' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,18'/>
+      <DockPanel>
+        <TextBlock DockPanel.Dock='Right' Text='{Binding Options.OwnStrength, StringFormat={}{0} %}'/>
+        <TextBlock Text='{DynamicResource LOCPH_BgStrength}'/>
+      </DockPanel>
+      <Slider Width='460' Minimum='10' Maximum='100' TickFrequency='5' IsSnapToTickEnabled='True'
+              Value='{Binding Options.OwnStrength}' Margin='0,4,0,16'/>
+      <DockPanel>
+        <TextBlock DockPanel.Dock='Right' Text='{Binding Options.OwnSpeed, StringFormat={}{0} %}'/>
+        <TextBlock Text='{DynamicResource LOCPH_BgSpeed}'/>
+      </DockPanel>
+      <Slider Width='460' Minimum='25' Maximum='300' TickFrequency='5' IsSnapToTickEnabled='True'
+              Value='{Binding Options.OwnSpeed}' Margin='0,4,0,16'/>
+    </StackPanel>
   </StackPanel>
       </ScrollViewer>
     </TabItem>
@@ -661,6 +858,7 @@ namespace PlayniteHome
     <Button Content='{DynamicResource LOCPH_InfoForkButton}' Tag='https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoSources}' FontWeight='Bold' Margin='0,0,0,10'/>
     <TextBlock Text='GamerPower.com · Microsoft / Xbox' TextWrapping='Wrap'/>
+    <TextBlock Text='{DynamicResource LOCPH_BgCredit}' TextWrapping='Wrap' Margin='0,6,0,0'/>
   </StackPanel>
       </ScrollViewer>
     </TabItem>
@@ -671,10 +869,11 @@ namespace PlayniteHome
             if (OpenInfoTab)
             {
                 OpenInfoTab = false;
-                ((TabControl)view.FindName("Tabs")).SelectedIndex = 3;
+                ((TabControl)view.FindName("Tabs")).SelectedIndex = 4;
             }
 
             view.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(Move));
+            ConnectPreview(view);
             return view;
         }
     }

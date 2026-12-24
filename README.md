@@ -40,6 +40,7 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 **Anpassung**
 - Bereiche ein- und ausblenden und innerhalb ihrer Spalte sortieren
 - Heller Modus, dunkler Modus oder Hintergrund und Farben deines Playnite-Themes.
+- **Crossbar als Standard-Hintergrund**, animiert und nur für Playnite Home: sechs Animationen, freie Farbe, Stärke und Geschwindigkeit, mit jedem Playnite-Theme
 - Animierte Themes (Experimental) z.b Crossbar (https://github.com/danitesler/playnite-extensions) thx.danitesler werden auch unterstützt
 - Erfolgsliste in der Detailansicht \*
 - Einstellungen in Tabs und Update-Prüfung mit Installation per Klick
@@ -112,6 +113,7 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 **Customization**
 - Show, hide and reorder sections within their column
 - Light mode, dark mode, or the background and colors of your Playnite theme
+- **Crossbar as the default background**, animated and for Playnite Home only: six animations, any color, strength and speed, with any Playnite theme
 - Animated themes (experimental)—for example, Crossbar (https://github.com/danitesler/playnite-extensions) thanks to danitesler—are also supported.
 - Achievement list in the detail view \*
 - Tabbed settings and update check with one-click install
@@ -163,6 +165,7 @@ Please open an [issue](https://github.com/Dixon40/PlayniteHome/issues) for bugs 
 
 - Kostenlose Spiele / Free games: [GamerPower.com](https://www.gamerpower.com/)
 - PC Game Pass: Microsoft / Xbox
+- Animierte Hintergründe / Animated backgrounds: [Crossbar](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Crossbar) von / by danitesler, MIT ([THIRD-PARTY.txt](THIRD-PARTY.txt))
 
 Keine Verbindung zu Playnite, Microsoft, Xbox, Valve, Epic, GOG oder GamerPower.<br>
 <em>Not affiliated with Playnite, Microsoft, Xbox, Valve, Epic, GOG or GamerPower.</em>

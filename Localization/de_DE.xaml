@@ -55,7 +55,7 @@
     <sys:String x:Key="LOCPH_SectionLibrary" xml:space="preserve">Bibliothek in Zahlen</sys:String>
     <sys:String x:Key="LOCPH_SectionChart" xml:space="preserve">Erfolge-Diagramm</sys:String>
     <sys:String x:Key="LOCPH_SectionUnlocks" xml:space="preserve">Zuletzt freigeschaltet</sys:String>
-    <sys:String x:Key="LOCPH_ThemeBackground" xml:space="preserve">Theme Hintergrund nutzen ({0})</sys:String>
+    <sys:String x:Key="LOCPH_ThemeBackground" xml:space="preserve">Hintergrund des Playnite-Themes ({0})</sys:String>
     <sys:String x:Key="LOCPH_Confirm" xml:space="preserve">Bestätigen</sys:String>
     <sys:String x:Key="LOCPH_Cancel" xml:space="preserve">Abbrechen</sys:String>
     <sys:String x:Key="LOCPH_ConfirmDefaults" xml:space="preserve">Alle Einstellungen von Playnite Home auf Standard zurücksetzen?</sys:String>
@@ -129,4 +129,23 @@
     <sys:String x:Key="LOCPH_UpdateInstallFailed" xml:space="preserve">Update nicht installiert: {0}</sys:String>
     <sys:String x:Key="LOCPH_UpdateButton" xml:space="preserve">⬆ Update verfügbar</sys:String>
     <sys:String x:Key="LOCPH_SetCoverCount" xml:space="preserve">Anzahl Cover</sys:String>
+    <sys:String x:Key="LOCPH_TabBackground" xml:space="preserve">Hintergrund</sys:String>
+    <sys:String x:Key="LOCPH_BgSource" xml:space="preserve">Hintergrund von Playnite Home</sys:String>
+    <sys:String x:Key="LOCPH_BgLight" xml:space="preserve">Heller Modus</sys:String>
+    <sys:String x:Key="LOCPH_BgOwn" xml:space="preserve">Crossbar (Standard-Theme)</sys:String>
+    <sys:String x:Key="LOCPH_BgPreview" xml:space="preserve">Vorschau</sys:String>
+    <sys:String x:Key="LOCPH_BgAnimation" xml:space="preserve">Animation</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle0" xml:space="preserve">Ohne Animation</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle1" xml:space="preserve">Wellen</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle2" xml:space="preserve">Seide</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle3" xml:space="preserve">Dünung</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle4" xml:space="preserve">Lichtschein</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle5" xml:space="preserve">Schimmer</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle6" xml:space="preserve">Höhenlinien</sys:String>
+    <sys:String x:Key="LOCPH_BgColor" xml:space="preserve">Farbe</sys:String>
+    <sys:String x:Key="LOCPH_BgPick" xml:space="preserve">Andere Farbe wählen …</sys:String>
+    <sys:String x:Key="LOCPH_BgStrength" xml:space="preserve">Stärke der Animation</sys:String>
+    <sys:String x:Key="LOCPH_BgSpeed" xml:space="preserve">Geschwindigkeit</sys:String>
+    <sys:String x:Key="LOCPH_BgCredit" xml:space="preserve">Animierte Hintergründe: Crossbar von danitesler (MIT-Lizenz)</sys:String>
+    <sys:String x:Key="LOCPH_BgInfo" xml:space="preserve">Alle Einstellungen wirken sich nur auf PlayniteHome aus</sys:String>
 </ResourceDictionary>

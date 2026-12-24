@@ -16,10 +16,22 @@ if not exist out mkdir out
   /reference:"%FW%\WPF\PresentationCore.dll" ^
   /reference:"%FW%\WPF\WindowsBase.dll" ^
   /reference:"%FW%\System.Xaml.dll" ^
+  /reference:"%FW%\System.Drawing.dll" ^
+  /reference:"%FW%\System.Windows.Forms.dll" ^
   /resource:HomeView.xaml,HomeView.xaml ^
-  HomePlugin.cs HomeView.cs Achievements.cs Giveaways.cs Settings.cs OverlayWindow.cs Hltb.cs Updates.cs
+  /resource:Background.xaml,Background.xaml ^
+  /resource:Backgrounds\wave-a.png,Background.wave-a.png ^
+  /resource:Backgrounds\wave-b.png,Background.wave-b.png ^
+  /resource:Backgrounds\sparkle.png,Background.sparkle.png ^
+  /resource:Backgrounds\silk.png,Background.silk.png ^
+  /resource:Backgrounds\swell.png,Background.swell.png ^
+  /resource:Backgrounds\bloom.png,Background.bloom.png ^
+  /resource:Backgrounds\sheen.png,Background.sheen.png ^
+  /resource:Backgrounds\contour.png,Background.contour.png ^
+  HomePlugin.cs HomeView.cs Achievements.cs Giveaways.cs Settings.cs OverlayWindow.cs Hltb.cs Updates.cs HomeBackground.cs
 if errorlevel 1 goto failed
 copy /y extension.yaml out\ >nul
+copy /y THIRD-PARTY.txt out\ >nul
 xcopy /y /i Localization out\Localization >nul
 if errorlevel 1 goto failed
 if exist PlayniteHome.pext del PlayniteHome.pext
