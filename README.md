@@ -13,6 +13,10 @@
   <a href="#english">English</a>
 </p>
 
+<p align="center">
+  <img src="branding/screenshot.png" alt="Playnite Home screenshot" width="900">
+</p>
+
 ---
 
 ## Deutsch
