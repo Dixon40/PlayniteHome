@@ -11,7 +11,7 @@ body:
     attributes:
       label: "Playnite Home Version"
       description: "Einstellungen → Info / Settings → Info"
-      placeholder: "0.36.1"
+      placeholder: "0.36.2"
     validations:
       required: true
   - type: input

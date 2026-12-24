@@ -28,7 +28,18 @@ namespace PlayniteHome
 
         public static CultureInfo Culture
         {
-            get { return new CultureInfo(T("LOCPH_Culture")); }
+            get
+            {
+                // Beim Beenden von Playnite (z. B. Neustart nach Update) koennen die Texte schon entladen sein
+                try
+                {
+                    return new CultureInfo(T("LOCPH_Culture"));
+                }
+                catch (ArgumentException)
+                {
+                    return CultureInfo.CurrentCulture;
+                }
+            }
         }
 
         public static string Date(DateTime date)

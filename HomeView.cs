@@ -1001,8 +1001,19 @@ namespace PlayniteHome
             }
             else
             {
-                oldShift.BeginAnimation(TranslateTransform.XProperty,
-                    new DoubleAnimation(0, -direction * width, duration) { EasingFunction = ease });
+                var slideOut = new DoubleAnimation(0, -direction * width, duration) { EasingFunction = ease };
+                // Sonst bleibt bei skalierter Anzeige ein schmaler Streifen des alten Bildes am Rand stehen
+                slideOut.Completed += (x, e) =>
+                {
+                    if (old.Source == snapshot)
+                    {
+                        old.Source = null;
+                    }
+                };
+                oldShift.BeginAnimation(TranslateTransform.XProperty, slideOut);
+                // Das alte Bild blendet beim Hinausschieben aus, damit am Rand nichts haengen bleibt
+                old.BeginAnimation(UIElement.OpacityProperty,
+                    new DoubleAnimation(1, 0, duration) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
                 newShift.BeginAnimation(TranslateTransform.XProperty,
                     new DoubleAnimation(direction * width, 0, duration) { EasingFunction = ease });
             }
