@@ -68,8 +68,12 @@ body:
       label: "Screenshots"
       description: "Bilder hier hineinziehen / Drag images here"
   - type: textarea
-    id: logs
+    id: home-log
     attributes:
-      label: "Log"
-      description: "Passende Zeilen aus extensions.log oder playnite.log (meist in %AppData%\\Playnite). Persönliche Angaben wie den Benutzernamen vorher entfernen. / Relevant lines from extensions.log or playnite.log. Remove personal details such as your user name first."
-      render: text
+      label: "Playnite Home Log"
+      description: "Ab Version 0.36.0: Einstellungen → Info → Logdatei öffnen. Zeilen einfügen oder Datei hierher ziehen. / From version 0.36.0: Settings → Info → Open log file. Paste lines or drag the file here."
+  - type: textarea
+    id: playnite-log
+    attributes:
+      label: "Playnite Log"
+      description: "playnite.log und extensions.log (meist in %AppData%\\Playnite). Hilft, wenn ein anderes Add-on die Ursache ist. Dateien hierher ziehen und vorher den Benutzernamen entfernen. / playnite.log and extensions.log. Helps if another add-on is the cause. Drag the files here and remove your user name first."
