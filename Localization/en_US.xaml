@@ -55,7 +55,7 @@
     <sys:String x:Key="LOCPH_SectionLibrary" xml:space="preserve">Library in numbers</sys:String>
     <sys:String x:Key="LOCPH_SectionChart" xml:space="preserve">Achievement chart</sys:String>
     <sys:String x:Key="LOCPH_SectionUnlocks" xml:space="preserve">Recently unlocked</sys:String>
-    <sys:String x:Key="LOCPH_ThemeBackground" xml:space="preserve">Use theme background ({0})</sys:String>
+    <sys:String x:Key="LOCPH_ThemeBackground" xml:space="preserve">Playnite theme background ({0})</sys:String>
     <sys:String x:Key="LOCPH_Confirm" xml:space="preserve">Confirm</sys:String>
     <sys:String x:Key="LOCPH_Cancel" xml:space="preserve">Cancel</sys:String>
     <sys:String x:Key="LOCPH_ConfirmDefaults" xml:space="preserve">Reset all Playnite Home settings to their defaults?</sys:String>
@@ -129,4 +129,23 @@
     <sys:String x:Key="LOCPH_UpdateInstallFailed" xml:space="preserve">Update not installed: {0}</sys:String>
     <sys:String x:Key="LOCPH_UpdateButton" xml:space="preserve">⬆ Update available</sys:String>
     <sys:String x:Key="LOCPH_SetCoverCount" xml:space="preserve">Number of covers</sys:String>
+    <sys:String x:Key="LOCPH_TabBackground" xml:space="preserve">Background</sys:String>
+    <sys:String x:Key="LOCPH_BgSource" xml:space="preserve">Playnite Home background</sys:String>
+    <sys:String x:Key="LOCPH_BgLight" xml:space="preserve">Light mode</sys:String>
+    <sys:String x:Key="LOCPH_BgOwn" xml:space="preserve">Crossbar (default theme)</sys:String>
+    <sys:String x:Key="LOCPH_BgPreview" xml:space="preserve">Preview</sys:String>
+    <sys:String x:Key="LOCPH_BgAnimation" xml:space="preserve">Animation</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle0" xml:space="preserve">No animation</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle1" xml:space="preserve">Wave</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle2" xml:space="preserve">Silk</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle3" xml:space="preserve">Swell</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle4" xml:space="preserve">Glow</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle5" xml:space="preserve">Sheen</sys:String>
+    <sys:String x:Key="LOCPH_BgStyle6" xml:space="preserve">Contour</sys:String>
+    <sys:String x:Key="LOCPH_BgColor" xml:space="preserve">Color</sys:String>
+    <sys:String x:Key="LOCPH_BgPick" xml:space="preserve">Choose another color …</sys:String>
+    <sys:String x:Key="LOCPH_BgStrength" xml:space="preserve">Animation strength</sys:String>
+    <sys:String x:Key="LOCPH_BgSpeed" xml:space="preserve">Speed</sys:String>
+    <sys:String x:Key="LOCPH_BgCredit" xml:space="preserve">Animated backgrounds: Crossbar by danitesler (MIT license)</sys:String>
+    <sys:String x:Key="LOCPH_BgInfo" xml:space="preserve">All settings only affect PlayniteHome</sys:String>
 </ResourceDictionary>
