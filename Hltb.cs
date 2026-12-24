@@ -77,7 +77,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                LogManager.GetLogger().Warn(ex, "HowLongToBeat Daten nicht lesbar: " + path);
+                Log.Warn(ex, "HowLongToBeat Daten nicht lesbar: " + path);
                 return null;
             }
         }

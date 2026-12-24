@@ -250,7 +250,7 @@ namespace PlayniteHome
             }
             catch (IOException ex)
             {
-                LogManager.GetLogger().Warn(ex, "Alte Einstellung nicht uebernommen");
+                Log.Warn(ex, "Alte Einstellung nicht uebernommen");
             }
         }
 
@@ -273,7 +273,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                LogManager.GetLogger().Warn(ex, "Version nicht lesbar");
+                Log.Warn(ex, "Version nicht lesbar");
                 return null;
             }
         }
@@ -325,13 +325,14 @@ namespace PlayniteHome
             {
                 var info = await System.Threading.Tasks.Task.Run(() => UpdateService.Check(installed, true));
                 SetUpdate(info, false);
+                Log.Info("Update-Pruefung: neueste Version " + info.Latest);
                 UpdateStatus = info.Url != null
                     ? Loc.F("LOCPH_UpdateAvailable", info.Latest)
                     : Loc.T("LOCPH_UpdateNone");
             }
             catch (Exception ex)
             {
-                LogManager.GetLogger().Warn(ex, "Update-Pruefung fehlgeschlagen");
+                Log.Warn(ex, "Update-Pruefung fehlgeschlagen");
                 SetUpdate(null, false);
                 UpdateStatus = Loc.T("LOCPH_UpdateFailed");
             }
@@ -351,11 +352,12 @@ namespace PlayniteHome
             {
                 var path = await System.Threading.Tasks.Task.Run(() => UpdateService.Download(info));
                 UpdateService.Install(plugin.PlayniteApi, path);
+                Log.Info("Update " + info.Latest + " an Playnite uebergeben");
                 UpdateStatus = Loc.F("LOCPH_UpdateAvailable", info.Latest);
             }
             catch (Exception ex)
             {
-                LogManager.GetLogger().Error(ex, "Update nicht installiert");
+                Log.Error(ex, "Update nicht installiert");
                 UpdateStatus = Loc.F("LOCPH_UpdateInstallFailed", ex.Message);
             }
 
@@ -419,7 +421,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                LogManager.GetLogger().Warn(ex, "Theme-Name nicht lesbar");
+                Log.Warn(ex, "Theme-Name nicht lesbar");
             }
 
             return id;
@@ -487,6 +489,7 @@ namespace PlayniteHome
         public void EndEdit()
         {
             plugin.SavePluginSettings(options);
+            Log.Info("Einstellungen gespeichert");
 
             // EndEdit wird auch ohne Einstellungsfenster genutzt, dann gibt es kein backup
             var needsRestart = backup != null && backup.OpenAsOverlay != options.OpenAsOverlay;
@@ -524,7 +527,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                LogManager.GetLogger().Error(ex, "Neustart nicht moeglich");
+                Log.Error(ex, "Neustart nicht moeglich");
                 plugin.PlayniteApi.Dialogs.ShowMessage(Loc.T("LOCPH_RestartManually"), "Playnite Home");
             }
         }
@@ -543,7 +546,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                LogManager.GetLogger().Warn(ex, "Link nicht geoeffnet: " + url);
+                Log.Warn(ex, "Link nicht geoeffnet: " + url);
             }
         }
 
@@ -577,6 +580,12 @@ namespace PlayniteHome
                     ShowPreview((UserControl)sender);
                 }
 
+                return;
+            }
+
+            if ("log".Equals(url))
+            {
+                Log.Open();
                 return;
             }
 
@@ -631,7 +640,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                LogManager.GetLogger().Warn(ex, "Vorschau nicht verfuegbar");
+                Log.Warn(ex, "Vorschau nicht verfuegbar");
             }
         }
 
@@ -913,7 +922,8 @@ namespace PlayniteHome
     <Button Content='{DynamicResource LOCPH_UpdateInstall}' Tag='update' Visibility='{Binding UpdateVisibility, Mode=OneWay}'
             IsEnabled='{Binding UpdateIdle, Mode=OneWay}' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,14'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoAbout}' TextWrapping='Wrap' Margin='0,0,0,14'/>
-    <Button Content='{DynamicResource LOCPH_InfoGitHub}' Tag='https://github.com/Dixon40/PlayniteHome' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>
+    <Button Content='{DynamicResource LOCPH_InfoGitHub}' Tag='https://github.com/Dixon40/PlayniteHome' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,10'/>
+    <Button Content='{DynamicResource LOCPH_InfoLog}' Tag='log' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoAddons}' FontWeight='Bold' Margin='0,0,0,10'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoAchievements}' TextWrapping='Wrap' Margin='0,0,0,10'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoFork}' TextWrapping='Wrap' Margin='0,0,0,8'/>
