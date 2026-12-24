@@ -1,0 +1,24 @@
+name: "Wunsch / Feature request"
+description: "Idee für eine neue Funktion / Idea for a new feature"
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Was wünschst du dir? / What would you like?"
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: "Wofür brauchst du das? / What would you use it for?"
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: "Beispielbilder / Examples"
+  - type: input
+    id: home-version
+    attributes:
+      label: "Playnite Home Version"
+      placeholder: "0.35.0"

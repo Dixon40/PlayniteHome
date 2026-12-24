@@ -1,0 +1,75 @@
+name: "Fehler melden / Bug report"
+description: "Etwas funktioniert nicht / Something is not working"
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Bitte auf Deutsch oder Englisch ausfüllen. / Please answer in German or English."
+  - type: input
+    id: home-version
+    attributes:
+      label: "Playnite Home Version"
+      description: "Einstellungen → Info / Settings → Info"
+      placeholder: "0.35.0"
+    validations:
+      required: true
+  - type: input
+    id: playnite-version
+    attributes:
+      label: "Playnite Version"
+      description: "Playnite-Menü → Über Playnite / Playnite menu → About Playnite"
+      placeholder: "10.x"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: "Windows Version"
+      placeholder: "Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: "Playnite Theme"
+      placeholder: "Default"
+  - type: dropdown
+    id: language
+    attributes:
+      label: "Sprache in Playnite / Playnite language"
+      options:
+        - Deutsch
+        - English
+        - "Andere / Other"
+  - type: textarea
+    id: description
+    attributes:
+      label: "Was passiert? / What happens?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Schritte zum Nachstellen / Steps to reproduce"
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Was hast du erwartet? / What did you expect?"
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: "Screenshots"
+      description: "Bilder hier hineinziehen / Drag images here"
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Log"
+      description: "Passende Zeilen aus extensions.log oder playnite.log (meist in %AppData%\\Playnite). Persönliche Angaben wie den Benutzernamen vorher entfernen. / Relevant lines from extensions.log or playnite.log. Remove personal details such as your user name first."
+      render: text
