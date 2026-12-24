@@ -14,8 +14,6 @@ namespace PlayniteHome
 {
     public class HomePlugin : GenericPlugin
     {
-        private static readonly ILogger logger = LogManager.GetLogger();
-
         public override Guid Id
         {
             get { return new Guid("7c1f9a52-3b0e-4f4d-9a61-2d8e5c4b7a10"); }
@@ -24,6 +22,7 @@ namespace PlayniteHome
         public HomePlugin(IPlayniteAPI api) : base(api)
         {
             Properties = new GenericPluginProperties { HasSettings = true };
+            Log.Init(GetPluginUserDataPath());
         }
 
         private SidebarItem homeItem;
@@ -49,6 +48,10 @@ namespace PlayniteHome
 
         public override void OnApplicationStarted(OnApplicationStartedEventArgs args)
         {
+            Log.Info("Start: Playnite Home " + HomeSettings.InstalledVersion() +
+                ", Playnite " + PlayniteApi.ApplicationInfo.ApplicationVersion +
+                ", " + Environment.OSVersion.VersionString +
+                ", Sprache " + Loc.T("LOCPH_Culture"));
             Application.Current.Dispatcher.BeginInvoke(
                 DispatcherPriority.ApplicationIdle, new Action(() =>
                 {
@@ -94,11 +97,11 @@ namespace PlayniteHome
                     }
                 }
 
-                logger.Warn("Home-Eintrag in der Seitenleiste nicht gefunden.");
+                Log.Warn("Home-Eintrag in der Seitenleiste nicht gefunden.");
             }
             catch (Exception ex)
             {
-                logger.Warn(ex, "Home konnte nicht nach oben verschoben werden.");
+                Log.Warn(ex, "Home konnte nicht nach oben verschoben werden.");
             }
         }
 
@@ -131,11 +134,12 @@ namespace PlayniteHome
                 }, close).Create(), Settings);
                 overlayWindow.Closed += (s, e) => overlayWindow = null;
                 overlayWindow.Show();
+                Log.Info("Home als Overlay geoeffnet");
             }
             catch (Exception ex)
             {
                 overlayWindow = null;
-                logger.Error(ex, "Home-Overlay konnte nicht geoeffnet werden.");
+                Log.Error(ex, "Home-Overlay konnte nicht geoeffnet werden.");
                 PlayniteApi.Dialogs.ShowErrorMessage(ex.Message, "Playnite Home");
             }
         }

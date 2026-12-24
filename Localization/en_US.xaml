@@ -115,6 +115,7 @@
     <sys:String x:Key="LOCPH_InfoVersion" xml:space="preserve">Version {0}</sys:String>
     <sys:String x:Key="LOCPH_InfoAbout" xml:space="preserve">A home page for Playnite in desktop mode.</sys:String>
     <sys:String x:Key="LOCPH_InfoGitHub" xml:space="preserve">Project on GitHub</sys:String>
+    <sys:String x:Key="LOCPH_InfoLog" xml:space="preserve">Open log file</sys:String>
     <sys:String x:Key="LOCPH_InfoAddons" xml:space="preserve">Optional add-ons</sys:String>
     <sys:String x:Key="LOCPH_InfoAchievements" xml:space="preserve">Playnite Achievements: for the achievement sections.</sys:String>
     <sys:String x:Key="LOCPH_InfoFork" xml:space="preserve">HowLongToBeat: for playtimes. Please use the fork, the original currently does not work reliably.</sys:String>

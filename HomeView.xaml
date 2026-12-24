@@ -62,7 +62,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Button Tag="{Binding Id}" Foreground="{DynamicResource Text}" Cursor="Hand" ToolTip="{Binding Name}" Width="146" Margin="0,0,12,0" VerticalAlignment="Top">
+                <Button Style="{x:Null}" Tag="{Binding Id}" Foreground="{DynamicResource Text}" Cursor="Hand" Width="146" MinWidth="0" MaxWidth="146" Margin="0,0,12,0" VerticalAlignment="Top">
                   <Button.Template>
                     <ControlTemplate TargetType="Button">
                       <StackPanel Background="Transparent">

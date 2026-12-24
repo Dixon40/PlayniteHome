@@ -55,7 +55,6 @@ namespace PlayniteHome
 
     internal class HomeView
     {
-        private static readonly ILogger logger = LogManager.GetLogger();
         private static readonly string[] DoneNames =
             { "completed", "beaten", "abgeschlossen", "durchgespielt", "beendet" };
 
@@ -357,7 +356,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                logger.Error(ex, "Eigener Hintergrund nicht verfuegbar");
+                Log.Error(ex, "Eigener Hintergrund nicht verfuegbar");
                 return false;
             }
         }
@@ -538,6 +537,7 @@ namespace PlayniteHome
             try
             {
                 var games = await GamePassService.LoadAsync(Loc.T("LOCPH_Culture"));
+                Log.Info("PC Game Pass geladen: " + games.Count + " Spiele");
                 Find<ItemsControl>("GpList").ItemsSource = games.Take(Math.Max(1, settings.Options.GamePassCount))
                     .Select(g => new GiveawayCard
                     {
@@ -552,7 +552,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                logger.Warn(ex, "Playnite Home: PC Game Pass nicht abrufbar");
+                Log.Warn(ex, "Playnite Home: PC Game Pass nicht abrufbar");
                 status.Text = Loc.F("LOCPH_Failed", ex.Message);
             }
             finally
@@ -574,6 +574,7 @@ namespace PlayniteHome
             try
             {
                 var games = await GiveawayService.LoadAsync();
+                Log.Info("Kostenlose Spiele geladen: " + games.Count);
                 Find<ItemsControl>("FreeList").ItemsSource = games.Take(12).Select(g => new GiveawayCard
                 {
                     Title = g.title,
@@ -587,7 +588,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                logger.Warn(ex, "Playnite Home: kostenlose Spiele nicht abrufbar");
+                Log.Warn(ex, "Playnite Home: kostenlose Spiele nicht abrufbar");
                 status.Text = Loc.F("LOCPH_Failed", ex.Message);
             }
             finally
@@ -613,7 +614,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                logger.Error(ex, "Playnite Home");
+                Log.Error(ex, "Playnite Home");
                 api.Dialogs.ShowErrorMessage(ex.Message, "Playnite Home");
             }
         }
@@ -720,6 +721,7 @@ namespace PlayniteHome
             }
             else
             {
+                Log.Info("Installation angefragt: " + game.Name);
                 api.InstallGame(id);
             }
 
@@ -730,6 +732,7 @@ namespace PlayniteHome
         // wuerde das Fenster nach Spielende versteckt bleiben. Darum wie die Bibliothek starten.
         private void StartFromUI(Playnite.SDK.Models.Game game)
         {
+            Log.Info("Spielstart: " + game.Name);
             try
             {
                 var type = Type.GetType("Playnite.PlayniteApplication, Playnite", true);
@@ -741,7 +744,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                LogManager.GetLogger().Warn(ex, "Start wie aus der Bibliothek nicht moeglich");
+                Log.Warn(ex, "Start wie aus der Bibliothek nicht moeglich");
                 api.StartGame(game.Id);
             }
         }
@@ -761,7 +764,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                logger.Warn(ex, "Playnite Home: Update-Pruefung fehlgeschlagen");
+                Log.Warn(ex, "Playnite Home: Update-Pruefung fehlgeschlagen");
             }
         }
 
@@ -853,7 +856,7 @@ namespace PlayniteHome
                 }
                 catch (Exception ex)
                 {
-                    logger.Warn(ex, "Playnite Home: Reihe " + option.Key + " nicht ladbar");
+                    Log.Warn(ex, "Playnite Home: Reihe " + option.Key + " nicht ladbar");
                 }
             }
 
@@ -895,7 +898,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                logger.Warn(ex, "Playnite Home: Cover nicht ladbar");
+                Log.Warn(ex, "Playnite Home: Cover nicht ladbar");
             }
         }
 
@@ -1113,7 +1116,7 @@ namespace PlayniteHome
             catch (Exception ex)
             {
                 unlocks = null;
-                logger.Error(ex, "Playnite Home: Erfolge nicht lesbar");
+                Log.Error(ex, "Playnite Home: Erfolge nicht lesbar");
                 status.Text = Loc.F("LOCPH_AchError", ex.Message);
             }
 
@@ -1236,7 +1239,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                logger.Warn(ex, "Symbol nicht lesbar: " + path);
+                Log.Warn(ex, "Symbol nicht lesbar: " + path);
                 return null;
             }
         }
@@ -1267,7 +1270,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                logger.Warn(ex, "Bild nicht lesbar: " + databasePath);
+                Log.Warn(ex, "Bild nicht lesbar: " + databasePath);
                 return null;
             }
         }
@@ -1362,7 +1365,7 @@ namespace PlayniteHome
             }
             catch (Exception ex)
             {
-                logger.Warn(ex, "Playnite Home: Als Naechstes nicht ladbar");
+                Log.Warn(ex, "Playnite Home: Als Naechstes nicht ladbar");
             }
         }
 

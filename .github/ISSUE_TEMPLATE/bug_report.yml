@@ -11,7 +11,7 @@ body:
     attributes:
       label: "Playnite Home Version"
       description: "Einstellungen → Info / Settings → Info"
-      placeholder: "0.35.0"
+      placeholder: "0.36.1"
     validations:
       required: true
   - type: input
@@ -71,7 +71,7 @@ body:
     id: home-log
     attributes:
       label: "Playnite Home Log"
-      description: "Ab Version 0.36.0: Einstellungen → Info → Logdatei öffnen. Zeilen einfügen oder Datei hierher ziehen. / From version 0.36.0: Settings → Info → Open log file. Paste lines or drag the file here."
+      description: "Ab Version 0.36.1: Einstellungen → Info → Logdatei öffnen. Zeilen einfügen oder Datei hierher ziehen. / From version 0.36.1: Settings → Info → Open log file. Paste lines or drag the file here."
   - type: textarea
     id: playnite-log
     attributes:

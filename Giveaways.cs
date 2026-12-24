@@ -140,7 +140,7 @@ namespace PlayniteHome
                     }
 
                     // Lieber deutsche Titel als gar keine Liste; die Ursache steht in extensions.log
-                    LogManager.GetLogger().Warn(ex, "Game Pass Abfrage in " + culture + " fehlgeschlagen");
+                    Log.Warn(ex, "Game Pass Abfrage in " + culture + " fehlgeschlagen");
                     return Load(FallbackLanguage, culture);
                 }
             });
