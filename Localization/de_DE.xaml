@@ -48,7 +48,7 @@
     <sys:String x:Key="LOCPH_SetLeft" xml:space="preserve">Linke Spalte</sys:String>
     <sys:String x:Key="LOCPH_SetRight" xml:space="preserve">Rechte Spalte</sys:String>
     <sys:String x:Key="LOCPH_SectionBanner" xml:space="preserve">Großes Banner</sys:String>
-    <sys:String x:Key="LOCPH_SectionRecent" xml:space="preserve">Zuletzt gespielt</sys:String>
+    <sys:String x:Key="LOCPH_SectionRecent" xml:space="preserve">Cover-Reihen</sys:String>
     <sys:String x:Key="LOCPH_SectionGamePass" xml:space="preserve">Neu im PC Game Pass</sys:String>
     <sys:String x:Key="LOCPH_SectionFree" xml:space="preserve">Gerade kostenlos</sys:String>
     <sys:String x:Key="LOCPH_SectionStats" xml:space="preserve">Spielzeit-Statistik</sys:String>
@@ -129,6 +129,21 @@
     <sys:String x:Key="LOCPH_UpdateInstallFailed" xml:space="preserve">Update nicht installiert: {0}</sys:String>
     <sys:String x:Key="LOCPH_UpdateButton" xml:space="preserve">⬆ Update verfügbar</sys:String>
     <sys:String x:Key="LOCPH_SetCoverCount" xml:space="preserve">Anzahl Cover</sys:String>
+    <sys:String x:Key="LOCPH_SetRows" xml:space="preserve">Cover-Reihen</sys:String>
+    <sys:String x:Key="LOCPH_RowRecent" xml:space="preserve">Zuletzt gespielt</sys:String>
+    <sys:String x:Key="LOCPH_RowFavorites" xml:space="preserve">Favoriten</sys:String>
+    <sys:String x:Key="LOCPH_RowAdded" xml:space="preserve">Neu hinzugefügt</sys:String>
+    <sys:String x:Key="LOCPH_RowNotPlayed" xml:space="preserve">Nicht gespielt</sys:String>
+    <sys:String x:Key="LOCPH_RowPreset1" xml:space="preserve">Filterpreset 1</sys:String>
+    <sys:String x:Key="LOCPH_RowPreset2" xml:space="preserve">Filterpreset 2</sys:String>
+    <sys:String x:Key="LOCPH_SortLastPlayed" xml:space="preserve">Zuletzt gespielt</sys:String>
+    <sys:String x:Key="LOCPH_SortAdded" xml:space="preserve">Zuletzt hinzugefügt</sys:String>
+    <sys:String x:Key="LOCPH_SortName" xml:space="preserve">Name</sys:String>
+    <sys:String x:Key="LOCPH_SortPlaytime" xml:space="preserve">Spielzeit</sys:String>
+    <sys:String x:Key="LOCPH_SortRandom" xml:space="preserve">Zufällig</sys:String>
+    <sys:String x:Key="LOCPH_PresetNone" xml:space="preserve">– kein Preset –</sys:String>
+    <sys:String x:Key="LOCPH_RowsCollapse" xml:space="preserve">Nur eine Reihe zeigen</sys:String>
+    <sys:String x:Key="LOCPH_RowsExpand" xml:space="preserve">Alle Reihen zeigen</sys:String>
     <sys:String x:Key="LOCPH_TabBackground" xml:space="preserve">Hintergrund</sys:String>
     <sys:String x:Key="LOCPH_BgSource" xml:space="preserve">Hintergrund von Playnite Home</sys:String>
     <sys:String x:Key="LOCPH_BgLight" xml:space="preserve">Heller Modus</sys:String>

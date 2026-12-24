@@ -48,7 +48,7 @@
     <sys:String x:Key="LOCPH_SetLeft" xml:space="preserve">Left column</sys:String>
     <sys:String x:Key="LOCPH_SetRight" xml:space="preserve">Right column</sys:String>
     <sys:String x:Key="LOCPH_SectionBanner" xml:space="preserve">Large banner</sys:String>
-    <sys:String x:Key="LOCPH_SectionRecent" xml:space="preserve">Recently played</sys:String>
+    <sys:String x:Key="LOCPH_SectionRecent" xml:space="preserve">Cover rows</sys:String>
     <sys:String x:Key="LOCPH_SectionGamePass" xml:space="preserve">New on PC Game Pass</sys:String>
     <sys:String x:Key="LOCPH_SectionFree" xml:space="preserve">Free right now</sys:String>
     <sys:String x:Key="LOCPH_SectionStats" xml:space="preserve">Playtime statistics</sys:String>
@@ -129,6 +129,21 @@
     <sys:String x:Key="LOCPH_UpdateInstallFailed" xml:space="preserve">Update not installed: {0}</sys:String>
     <sys:String x:Key="LOCPH_UpdateButton" xml:space="preserve">⬆ Update available</sys:String>
     <sys:String x:Key="LOCPH_SetCoverCount" xml:space="preserve">Number of covers</sys:String>
+    <sys:String x:Key="LOCPH_SetRows" xml:space="preserve">Cover rows</sys:String>
+    <sys:String x:Key="LOCPH_RowRecent" xml:space="preserve">Recently played</sys:String>
+    <sys:String x:Key="LOCPH_RowFavorites" xml:space="preserve">Favorites</sys:String>
+    <sys:String x:Key="LOCPH_RowAdded" xml:space="preserve">Recently added</sys:String>
+    <sys:String x:Key="LOCPH_RowNotPlayed" xml:space="preserve">Not played</sys:String>
+    <sys:String x:Key="LOCPH_RowPreset1" xml:space="preserve">Filter preset 1</sys:String>
+    <sys:String x:Key="LOCPH_RowPreset2" xml:space="preserve">Filter preset 2</sys:String>
+    <sys:String x:Key="LOCPH_SortLastPlayed" xml:space="preserve">Last played</sys:String>
+    <sys:String x:Key="LOCPH_SortAdded" xml:space="preserve">Date added</sys:String>
+    <sys:String x:Key="LOCPH_SortName" xml:space="preserve">Name</sys:String>
+    <sys:String x:Key="LOCPH_SortPlaytime" xml:space="preserve">Playtime</sys:String>
+    <sys:String x:Key="LOCPH_SortRandom" xml:space="preserve">Random</sys:String>
+    <sys:String x:Key="LOCPH_PresetNone" xml:space="preserve">– no preset –</sys:String>
+    <sys:String x:Key="LOCPH_RowsCollapse" xml:space="preserve">Show a single row</sys:String>
+    <sys:String x:Key="LOCPH_RowsExpand" xml:space="preserve">Show all rows</sys:String>
     <sys:String x:Key="LOCPH_TabBackground" xml:space="preserve">Background</sys:String>
     <sys:String x:Key="LOCPH_BgSource" xml:space="preserve">Playnite Home background</sys:String>
     <sys:String x:Key="LOCPH_BgLight" xml:space="preserve">Light mode</sys:String>
