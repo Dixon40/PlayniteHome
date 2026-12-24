@@ -43,6 +43,56 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <DataTemplate x:Key="CoverRow">
+      <StackPanel Margin="0,0,0,14">
+        <TextBlock FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10"/>
+        <DockPanel Margin="-44,0,-44,0">
+          <Button DockPanel.Dock="Left" Style="{StaticResource Flat}" Content="‹" FontSize="22" Width="14" Padding="0,0,0,4" Visibility="Hidden"
+                  Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" VerticalAlignment="Top" Margin="26,0,4,0"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="›" FontSize="22" Width="14" Padding="0,0,0,4" Visibility="Hidden"
+                  Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" VerticalAlignment="Top" Margin="4,0,26,0"/>
+        <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top">
+          <Grid Width="1094">
+          <StackPanel Orientation="Horizontal" ClipToBounds="True">
+          <ItemsControl Focusable="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Tag="{Binding Id}" Foreground="{DynamicResource Text}" Cursor="Hand" ToolTip="{Binding Name}" Width="146" Margin="0,0,12,0" VerticalAlignment="Top">
+                  <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                      <StackPanel Background="Transparent">
+                        <Grid Height="195">
+                          <Border CornerRadius="8" Background="{DynamicResource Track}"/>
+                          <Border CornerRadius="8">
+                            <Border.Background>
+                              <ImageBrush ImageSource="{Binding Cover}" Stretch="Fill"/>
+                            </Border.Background>
+                          </Border>
+                          <Border Visibility="{Binding DoneVisibility}" Width="24" Height="24" CornerRadius="12"
+                                  Background="#4CC2FF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
+                            <TextBlock Text="✓" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                          </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="19" LineStackingStrategy="BlockLineHeight" MaxHeight="38" TextAlignment="Center" Margin="0,8,0,0"/>
+                        <TextBlock Text="{Binding PlayedText}" TextAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="12"/>
+                      </StackPanel>
+                    </ControlTemplate>
+                  </Button.Template>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          </StackPanel>
+          </Grid>
+        </Viewbox>
+        </DockPanel>
+      </StackPanel>
+    </DataTemplate>
   </UserControl.Resources>
 
   <Grid>
@@ -117,57 +167,14 @@
         </StackPanel>
 
         <StackPanel x:Name="Sec_Recent" Margin="0,0,0,22">
-        <Grid Margin="0,0,0,10">
-          <TextBlock Text="{DynamicResource LOCPH_Recent}" FontSize="17" FontWeight="SemiBold"/>
-          <Button x:Name="LibraryButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_ToLibrary}"
-                  Background="Transparent" Foreground="{DynamicResource Accent}" Padding="4" HorizontalAlignment="Right"/>
-        </Grid>
-        <DockPanel x:Name="RecentDock" Margin="-44,0,-44,0">
-          <Button x:Name="RecentLeft" DockPanel.Dock="Left" Style="{StaticResource Flat}" Content="‹" FontSize="22" Width="14" Padding="0,0,0,4" Visibility="Hidden"
-                  Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" VerticalAlignment="Top" Margin="26,0,4,0"/>
-          <Button x:Name="RecentRight" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="›" FontSize="22" Width="14" Padding="0,0,0,4" Visibility="Hidden"
-                  Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" VerticalAlignment="Top" Margin="4,0,26,0"/>
-        <Viewbox x:Name="RecentBox" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top">
-          <Grid x:Name="RecentGrid" Width="1094">
-          <StackPanel Orientation="Horizontal" ClipToBounds="True">
-          <ItemsControl x:Name="RecentList" Focusable="False">
-            <ItemsControl.RenderTransform><TranslateTransform/></ItemsControl.RenderTransform>
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal"/>
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <Button Tag="{Binding Id}" Foreground="{DynamicResource Text}" Cursor="Hand" ToolTip="{Binding Name}" Width="146" Margin="0,0,12,0" VerticalAlignment="Top">
-                  <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                      <StackPanel Background="Transparent">
-                        <Grid Height="195">
-                          <Border CornerRadius="8" Background="{DynamicResource Track}"/>
-                          <Border CornerRadius="8">
-                            <Border.Background>
-                              <ImageBrush ImageSource="{Binding Cover}" Stretch="Fill"/>
-                            </Border.Background>
-                          </Border>
-                          <Border Visibility="{Binding DoneVisibility}" Width="24" Height="24" CornerRadius="12"
-                                  Background="#4CC2FF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
-                            <TextBlock Text="✓" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                          </Border>
-                        </Grid>
-                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="19" LineStackingStrategy="BlockLineHeight" MaxHeight="38" TextAlignment="Center" Margin="0,8,0,0"/>
-                        <TextBlock Text="{Binding PlayedText}" TextAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="12"/>
-                      </StackPanel>
-                    </ControlTemplate>
-                  </Button.Template>
-                </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          </StackPanel>
-          </Grid>
-        </Viewbox>
+        <DockPanel Margin="0,0,0,10">
+          <Button x:Name="LibraryButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_ToLibrary}" VerticalAlignment="Top"
+                  Background="Transparent" Foreground="{DynamicResource Accent}" Padding="4"/>
+          <Button x:Name="RowsToggle" DockPanel.Dock="Left" Style="{StaticResource Flat}" Content="▲" FontSize="11" VerticalAlignment="Top"
+                  Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" Padding="10,7" Margin="0,0,10,0"/>
+          <WrapPanel x:Name="RowTabs" Visibility="Collapsed"/>
         </DockPanel>
+        <StackPanel x:Name="RowHost"/>
 
         </StackPanel>
 

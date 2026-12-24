@@ -64,10 +64,8 @@ namespace PlayniteHome
         private readonly Action closeHost;
         private PanelResizer detailResizer;
         private PanelResizer achResizer;
-        private const double RecentItem = 158;   // Cover 146 x 195 (3:4) samt Abstand
-        private int recentPerPage = 7;           // richtet sich nach der Breite
-        private double recentOffset;
-        private int recentTotal;
+        private readonly List<CoverRowView> rows = new List<CoverRowView>();
+        private readonly Dictionary<string, ImageSource> coverCache = new Dictionary<string, ImageSource>();
         private string hltbUrl;
         private int nextRequest;
         private DispatcherTimer freeTimer;
@@ -171,31 +169,12 @@ namespace PlayniteHome
             Find<Button>("DetailPlayButton").Click += (x, e) => Run(() => StartOrInstall(detailId));
             Find<Button>("DetailLibraryButton").Click += (x, e) => Run(() => OpenInLibrary(detailId));
 
-            // So viele Cover wie passen, damit sie bei jeder Fensterbreite etwa 146 x 195 gross bleiben
-            Find<DockPanel>("RecentDock").SizeChanged += (x, e) =>
+            Find<Button>("RowsToggle").Click += (x, e) => Run(() =>
             {
-                var width = e.NewSize.Width - 88; // ohne die Pfeile im Seitenrand
-                if (!e.WidthChanged || width <= 0)
-                {
-                    return;
-                }
-
-                var perPage = Math.Max(3, (int)Math.Round((width + 12) / RecentItem));
-                var virtualWidth = perPage * RecentItem - 12;
-                Find<Grid>("RecentGrid").Width = virtualWidth;
-                var height = 195 * width / virtualWidth;
-                Find<Button>("RecentLeft").Height = height;
-                Find<Button>("RecentRight").Height = height;
-                if (perPage != recentPerPage)
-                {
-                    recentPerPage = perPage;
-                    recentOffset = 0;
-                }
-
-                ScrollRecent(0);
-            };
-            Find<Button>("RecentLeft").Click += (x, e) => Run(() => ScrollRecent(-recentPerPage * RecentItem));
-            Find<Button>("RecentRight").Click += (x, e) => Run(() => ScrollRecent(recentPerPage * RecentItem));
+                settings.Options.RowsCollapsed = !settings.Options.RowsCollapsed;
+                settings.EndEdit(); // speichert den Zustand
+                ShowRows();
+            });
             Find<Button>("ConfigButton").Click += (x, e) => Run(() =>
             {
                 // Blockiert, bis das Einstellungsfenster wieder geschlossen ist
@@ -792,7 +771,6 @@ namespace PlayniteHome
             var played = games.Where(g => g.LastActivity != null)
                               .OrderByDescending(g => g.LastActivity).ToList();
             var recent = played.Take(6).ToList(); // fuer das Banner
-            var covers = played.Take(Math.Max(5, Math.Min(50, settings.Options.RecentCount))).ToList();
 
             LoadAchievements(games);
 
@@ -827,17 +805,7 @@ namespace PlayniteHome
                 Show(0);
             }
 
-            recentTotal = covers.Count;
-            recentOffset = 0;
-            ScrollRecent(0);
-            Find<ItemsControl>("RecentList").ItemsSource = covers.Select(g => new GameCard
-            {
-                Id = g.Id,
-                Name = g.Name,
-                PlayedText = Loc.F("LOCPH_Played", FormatTime(g.Playtime)),
-                Cover = LoadImage(g.CoverImage, 450),
-                DoneVisibility = IsDone(g) ? Visibility.Visible : Visibility.Collapsed
-            }).ToList();
+            BuildRows(games);
 
             LoadNextUp(games);
 
@@ -859,29 +827,127 @@ namespace PlayniteHome
             Find<ColumnDefinition>("OpenColumn").Width = new GridLength(Math.Max(open, games.Count == 0 ? 1 : 0), GridUnitType.Star);
         }
 
-        private void ScrollRecent(double distance)
+        private void BuildRows(List<Game> games)
         {
-            var max = Math.Max(0, (recentTotal - recentPerPage) * RecentItem);
-            recentOffset = Math.Max(0, Math.Min(max, recentOffset + distance));
+            var host = Find<StackPanel>("RowHost");
+            var template = (DataTemplate)view.Resources["CoverRow"];
+            var count = Math.Max(5, Math.Min(50, settings.Options.RecentCount));
+            host.Children.Clear();
+            rows.Clear();
 
-            var shift = (TranslateTransform)Find<ItemsControl>("RecentList").RenderTransform;
-            if (distance == 0)
+            foreach (var option in settings.Options.CoverRows.Where(r => r.Visible))
             {
-                shift.BeginAnimation(TranslateTransform.XProperty, null);
-                shift.X = -recentOffset;
-            }
-            else
-            {
-                shift.BeginAnimation(TranslateTransform.XProperty,
-                    new DoubleAnimation(-recentOffset, TimeSpan.FromMilliseconds(350))
+                try
+                {
+                    string title;
+                    var list = CoverSource.Games(api, games, option, count, out title);
+                    if (list == null || list.Count == 0)
                     {
-                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
-                    });
+                        continue;
+                    }
+
+                    var row = new CoverRowView(template, option.Key, title, list.Count);
+                    rows.Add(row);
+                    host.Children.Add(row.Root);
+                    FillRow(row, list);
+                }
+                catch (Exception ex)
+                {
+                    logger.Warn(ex, "Playnite Home: Reihe " + option.Key + " nicht ladbar");
+                }
             }
 
-            // Die Pfeile liegen im Seitenrand; Hidden haelt die Cover buendig an ihrem Platz
-            Find<Button>("RecentLeft").Visibility = recentOffset > 0 ? Visibility.Visible : Visibility.Hidden;
-            Find<Button>("RecentRight").Visibility = recentOffset < max ? Visibility.Visible : Visibility.Hidden;
+            ShowRows();
+        }
+
+        // Texte sofort, die Cover werden im Hintergrund geladen
+        private async void FillRow(CoverRowView row, List<Game> games)
+        {
+            try
+            {
+                var cards = games.Select(g => new GameCard
+                {
+                    Id = g.Id,
+                    Name = g.Name,
+                    PlayedText = Loc.F("LOCPH_Played", FormatTime(g.Playtime)),
+                    DoneVisibility = IsDone(g) ? Visibility.Visible : Visibility.Collapsed
+                }).ToList();
+                row.List.ItemsSource = cards;
+
+                var paths = games.Select(g => g.CoverImage).ToList();
+                var missing = paths.Where(p => !string.IsNullOrEmpty(p) && !coverCache.ContainsKey(p)).Distinct().ToList();
+                var loaded = await System.Threading.Tasks.Task.Run(() => missing.Select(p => new { Path = p, Image = LoadImage(p, 360) }).ToList());
+                foreach (var item in loaded)
+                {
+                    coverCache[item.Path] = item.Image;
+                }
+
+                for (var i = 0; i < cards.Count; i++)
+                {
+                    ImageSource image;
+                    if (!string.IsNullOrEmpty(paths[i]) && coverCache.TryGetValue(paths[i], out image))
+                    {
+                        cards[i].Cover = image;
+                    }
+                }
+
+                row.List.ItemsSource = cards.ToList();
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Playnite Home: Cover nicht ladbar");
+            }
+        }
+
+        // Alle Reihen untereinander oder eine Reihe mit Tableiste
+        private void ShowRows()
+        {
+            var collapsed = settings.Options.RowsCollapsed;
+            var selected = rows.FirstOrDefault(r => r.Key == settings.Options.SelectedRow) ?? rows.FirstOrDefault();
+            var tabs = Find<WrapPanel>("RowTabs");
+            tabs.Children.Clear();
+            tabs.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
+            Find<Button>("RowsToggle").Content = collapsed ? "▼" : "▲";
+            Find<Button>("RowsToggle").ToolTip = Loc.T(collapsed ? "LOCPH_RowsExpand" : "LOCPH_RowsCollapse");
+            Find<Button>("RowsToggle").Visibility = rows.Count > 1 || collapsed ? Visibility.Visible : Visibility.Collapsed;
+
+            foreach (var row in rows)
+            {
+                row.Root.Visibility = !collapsed || row == selected ? Visibility.Visible : Visibility.Collapsed;
+                row.Header.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+                if (!collapsed)
+                {
+                    continue;
+                }
+
+                var key = row.Key;
+                var tab = new Button
+                {
+                    Style = (Style)view.Resources["Flat"],
+                    Content = row.Title,
+                    Padding = new Thickness(14, 5, 14, 6),
+                    Margin = new Thickness(0, 0, 6, 4)
+                };
+                if (row == selected)
+                {
+                    tab.Background = new SolidColorBrush(Color.FromRgb(0x4C, 0xC2, 0xFF));
+                    tab.Foreground = Brushes.Black;
+                    tab.FontWeight = FontWeights.SemiBold;
+                }
+                else
+                {
+                    tab.SetResourceReference(Control.BackgroundProperty, "ButtonBg");
+                    tab.SetResourceReference(Control.ForegroundProperty, "Text");
+                }
+
+                tab.Click += (x, e) => Run(() =>
+                {
+                    settings.Options.SelectedRow = key;
+                    settings.EndEdit();
+                    ShowRows();
+                });
+                tabs.Children.Add(tab);
+            }
         }
 
         private void MoveSlide(int direction)

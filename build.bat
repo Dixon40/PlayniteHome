@@ -28,7 +28,7 @@ if not exist out mkdir out
   /resource:Backgrounds\bloom.png,Background.bloom.png ^
   /resource:Backgrounds\sheen.png,Background.sheen.png ^
   /resource:Backgrounds\contour.png,Background.contour.png ^
-  HomePlugin.cs HomeView.cs Achievements.cs Giveaways.cs Settings.cs OverlayWindow.cs Hltb.cs Updates.cs HomeBackground.cs
+  HomePlugin.cs HomeView.cs Achievements.cs Giveaways.cs Settings.cs OverlayWindow.cs Hltb.cs Updates.cs CoverRows.cs HomeBackground.cs
 if errorlevel 1 goto failed
 copy /y extension.yaml out\ >nul
 copy /y THIRD-PARTY.txt out\ >nul

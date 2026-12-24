@@ -84,6 +84,8 @@ namespace PlayniteHome
     {
         public HomeOptions()
         {
+            RowsCollapsed = true; // nur eine Cover-Reihe mit Tabs
+            StartWithHome = true;
             SlideSeconds = 5;
             TransitionMs = 600;
             UnlockCount = 5;
@@ -109,9 +111,14 @@ namespace PlayniteHome
         public int SlideCount { get; set; }
         public ObservableCollection<SectionOption> MainSections { get; set; }
         public ObservableCollection<SectionOption> SideSections { get; set; }
+        public ObservableCollection<CoverRowOption> CoverRows { get; set; }
+        public bool RowsCollapsed { get; set; }
+        public string SelectedRow { get; set; }
 
         public void EnsureSections()
         {
+            CoverRows = CoverRowOption.Normalize(CoverRows);
+
             // Wer schon eine gespeicherte Reihenfolge hat, bekommt Game Pass direkt ueber "Gerade kostenlos"
             if (MainSections != null && MainSections.All(x => x.Key != "GamePass"))
             {
@@ -197,6 +204,9 @@ namespace PlayniteHome
             copy.HomeRect = HomeRect;
             copy.MainSections = MainSections;
             copy.SideSections = SideSections;
+            copy.CoverRows = CoverRows;
+            copy.RowsCollapsed = RowsCollapsed;
+            copy.SelectedRow = SelectedRow;
             copy.EnsureSections(); // legt eigene Kopien der Listen an
             return copy;
         }
@@ -350,6 +360,26 @@ namespace PlayniteHome
             }
 
             SetUpdate(info, false);
+        }
+
+        public List<Choice> SortChoices
+        {
+            get
+            {
+                return new[] { "LastPlayed", "Added", "Name", "Playtime", "Random" }
+                    .Select(k => new Choice { Value = k, Text = Loc.T("LOCPH_Sort" + k) }).ToList();
+            }
+        }
+
+        public List<Choice> PresetChoices
+        {
+            get
+            {
+                var list = new List<Choice> { new Choice { Value = Guid.Empty, Text = Loc.T("LOCPH_PresetNone") } };
+                list.AddRange(plugin.PlayniteApi.Database.FilterPresets.OrderBy(p => p.Name)
+                    .Select(p => new Choice { Value = p.Id, Text = p.Name }));
+                return list;
+            }
         }
 
         public string ThemeLabel
@@ -556,6 +586,20 @@ namespace PlayniteHome
                 return;
             }
 
+            var row = button == null ? null : button.DataContext as CoverRowOption;
+            if (row != null && settings != null)
+            {
+                var rowList = settings.Options.CoverRows;
+                var old = rowList.IndexOf(row);
+                var next = old + ("up".Equals(button.Tag) ? -1 : 1);
+                if (old >= 0 && next >= 0 && next < rowList.Count)
+                {
+                    rowList.Move(old, next);
+                }
+
+                return;
+            }
+
             if (section == null || settings == null)
             {
                 return;
@@ -697,6 +741,24 @@ namespace PlayniteHome
     <TabItem Header='{DynamicResource LOCPH_TabAppearance}'>
       <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
   <StackPanel Margin='10,14,24,24' MaxWidth='460' HorizontalAlignment='Left'>
+    <TextBlock Text='{DynamicResource LOCPH_SetRows}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <ItemsControl ItemsSource='{Binding Options.CoverRows}' Focusable='False' Margin='0,0,0,14'>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Margin='0,0,0,10'>
+            <DockPanel>
+              <Button DockPanel.Dock='Right' Tag='down' Content='▼' Width='30' Margin='4,0,0,0'/>
+              <Button DockPanel.Dock='Right' Tag='up' Content='▲' Width='30' Margin='8,0,0,0'/>
+              <ComboBox DockPanel.Dock='Right' Width='180' SelectedValuePath='Value' DisplayMemberPath='Text' SelectedValue='{Binding Sort}'
+                        ItemsSource='{Binding DataContext.SortChoices, Mode=OneWay, RelativeSource={RelativeSource AncestorType=UserControl}}'/>
+              <CheckBox IsChecked='{Binding Visible}' Content='{Binding Title, Mode=OneWay}' VerticalAlignment='Center'/>
+            </DockPanel>
+            <ComboBox Visibility='{Binding PresetVisibility, Mode=OneWay}' Margin='22,4,0,0' SelectedValuePath='Value' DisplayMemberPath='Text' SelectedValue='{Binding PresetId}'
+                      ItemsSource='{Binding DataContext.PresetChoices, Mode=OneWay, RelativeSource={RelativeSource AncestorType=UserControl}}'/>
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
     <DockPanel>
       <TextBlock DockPanel.Dock='Right' Text='{Binding Options.RecentCount}'/>
       <TextBlock Text='{DynamicResource LOCPH_SetCoverCount}' FontWeight='Bold'/>
