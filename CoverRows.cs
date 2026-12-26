@@ -1,3 +1,5 @@
+using System.Windows.Media.Effects;
+using System.Windows.Input;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -147,6 +149,10 @@ namespace PlayniteHome
         private readonly Button right;
         private readonly Grid grid;
         private readonly TranslateTransform shift = new TranslateTransform();
+        public int Hover; // 0 aus, 1 vergroessern, 2 anheben, 3 Bildzoom
+        public bool PlayOnHover;
+
+        private Button hovered;
         private int perPage = 7; // richtet sich nach der Breite
         private double offset;
         private int total;
@@ -168,6 +174,8 @@ namespace PlayniteHome
             grid = (Grid)((Viewbox)dock.Children[2]).Child;
             List = (ItemsControl)((StackPanel)grid.Children[0]).Children[0];
             List.RenderTransform = shift;
+            List.AddHandler(UIElement.MouseMoveEvent, new MouseEventHandler((x, e) => SetHover(CardAt(e.OriginalSource))));
+            List.MouseLeave += (x, e) => SetHover(null);
 
             left.Click += (x, e) => Scroll(-perPage * Item);
             right.Click += (x, e) => Scroll(perPage * Item);
@@ -186,8 +194,9 @@ namespace PlayniteHome
 
             var fits = Math.Max(3, (int)Math.Round((width + 12) / Item));
             var virtualWidth = fits * Item - 12;
-            grid.Width = virtualWidth;
-            left.Height = right.Height = 195 * width / virtualWidth;
+            // Je 6 Einheiten Luft links und rechts, damit vergroesserte Cover nicht abgeschnitten werden
+            grid.Width = virtualWidth + 12;
+            left.Height = right.Height = 195 * (width + 12) / (virtualWidth + 12);
             if (fits != perPage)
             {
                 perPage = fits;
@@ -195,6 +204,110 @@ namespace PlayniteHome
             }
 
             Scroll(0);
+        }
+
+        // Die Karte unter der Maus; der Spielen-Knopf darauf gehoert zur selben Karte
+        private static Button CardAt(object source)
+        {
+            var node = source as DependencyObject;
+            Button found = null;
+            while (node != null && !(node is ItemsControl))
+            {
+                var button = node as Button;
+                if (button != null && button.Name != "CoverPlay")
+                {
+                    found = button;
+                }
+
+                node = node is Visual ? VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node);
+            }
+
+            return found;
+        }
+
+        private void SetHover(Button card)
+        {
+            if (card == hovered)
+            {
+                return;
+            }
+
+            if (hovered != null)
+            {
+                Animate(hovered, false);
+            }
+
+            hovered = card;
+            if (hovered != null)
+            {
+                Animate(hovered, true);
+            }
+        }
+
+        private void Animate(Button card, bool on)
+        {
+            var box = card.Template.FindName("CoverBox", card) as Grid;
+            var image = card.Template.FindName("CoverImage", card) as Border;
+            var frame = card.Template.FindName("HoverFrame", card) as Border;
+            var play = card.Template.FindName("CoverPlay", card) as Button;
+            if (box == null || image == null || frame == null || play == null)
+            {
+                return;
+            }
+
+            play.Visibility = on && PlayOnHover ? Visibility.Visible : Visibility.Collapsed;
+
+            if (Hover == 1 || Hover == 2)
+            {
+                var group = box.RenderTransform as TransformGroup;
+                if (group == null || group.IsFrozen)
+                {
+                    group = new TransformGroup();
+                    group.Children.Add(new ScaleTransform(1, 1));
+                    group.Children.Add(new TranslateTransform());
+                    box.RenderTransform = group;
+                }
+
+                var scale = on ? (Hover == 1 ? 1.06 : 1.03) : 1;
+                group.Children[0].BeginAnimation(ScaleTransform.ScaleXProperty, To(scale));
+                group.Children[0].BeginAnimation(ScaleTransform.ScaleYProperty, To(scale));
+                if (Hover == 2)
+                {
+                    group.Children[1].BeginAnimation(TranslateTransform.YProperty, To(on ? -8 : 0));
+                    frame.BeginAnimation(UIElement.OpacityProperty, To(on ? 1 : 0));
+                    box.Effect = on
+                        ? new DropShadowEffect { BlurRadius = 18, ShadowDepth = 8, Direction = 270, Opacity = 0.5, Color = Colors.Black }
+                        : null;
+                }
+            }
+            else if (Hover == 3 && image.Background != null)
+            {
+                var brush = image.Background as ImageBrush;
+                if (brush == null)
+                {
+                    return;
+                }
+
+                var zoom = brush.IsFrozen ? null : brush.RelativeTransform as ScaleTransform;
+                if (zoom == null)
+                {
+                    brush = brush.Clone();
+                    zoom = new ScaleTransform(1, 1, 0.5, 0.5);
+                    brush.RelativeTransform = zoom;
+                    image.Background = brush;
+                }
+
+                zoom.BeginAnimation(ScaleTransform.ScaleXProperty, To(on ? 1.12 : 1));
+                zoom.BeginAnimation(ScaleTransform.ScaleYProperty, To(on ? 1.12 : 1));
+            }
+        }
+
+        private static DoubleAnimation To(double value)
+        {
+            return new DoubleAnimation(value, TimeSpan.FromMilliseconds(180))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
         }
 
         private void Scroll(double distance)

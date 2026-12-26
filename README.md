@@ -30,7 +30,8 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 - **Cover-Reihen** für Zuletzt gespielt, Favoriten, Neu hinzugefügt, Nicht gespielt (zufällig) und zwei Filterpresets, per Tabs umschaltbar oder untereinander, per Pfeil blätterbar (5 bis 50 Cover, Standard 20)
 - **Spielzeiten von HowLongToBeat** in Details und Banner sowie **Als Nächstes** (siehe Hinweis unten)
 - **Neu im PC Game Pass** (deutscher Markt)
-- **Gerade kostenlos** bei Steam, Epic Games Store und GOG
+- **Gerade kostenlos** bei Steam, Epic Games Store, GOG und IndieGala (ohne reine Handyspiele)
+- **Cover-Effekte** beim Überfahren mit der Maus (Vergrößern, Anheben, Bildzoom), auf Wunsch mit Spielen/Installieren-Knopf
 - Spiele direkt von der Startseite aus starten oder installieren
 
 **Statistik und Erfolge**
@@ -103,7 +104,8 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 - **Cover rows** for recently played, favorites, recently added, not played (random) and two filter presets, switchable via tabs or stacked, scrollable with arrows (5 to 50 covers, default 20)
 - **HowLongToBeat playtimes** in details and banner, plus **Next up** (see note below)
 - **New on PC Game Pass** (German market)
-- **Currently free** on Steam, Epic Games Store and GOG
+- **Currently free** on Steam, Epic Games Store, GOG and IndieGala (mobile-only games excluded)
+- **Cover hover effects** (enlarge, lift, image zoom) with an optional play/install button
 - Launch or install games straight from the home page
 
 **Statistics and achievements**

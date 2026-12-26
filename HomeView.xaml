@@ -51,10 +51,10 @@
                   Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" VerticalAlignment="Top" Margin="26,0,4,0"/>
           <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="›" FontSize="22" Width="14" Padding="0,0,0,4" Visibility="Hidden"
                   Background="{DynamicResource ButtonBg}" Foreground="{DynamicResource Text}" VerticalAlignment="Top" Margin="4,0,26,0"/>
-        <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top">
-          <Grid Width="1094">
+        <Viewbox Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top" Margin="-6,-12,-6,0">
+          <Grid Width="1106">
           <StackPanel Orientation="Horizontal" ClipToBounds="True">
-          <ItemsControl Focusable="False">
+          <ItemsControl Focusable="False" Margin="6,12,0,0">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate>
                 <StackPanel Orientation="Horizontal"/>
@@ -66,9 +66,9 @@
                   <Button.Template>
                     <ControlTemplate TargetType="Button">
                       <StackPanel Background="Transparent">
-                        <Grid Height="195">
+                        <Grid x:Name="CoverBox" Height="195" RenderTransformOrigin="0.5,0.5">
                           <Border CornerRadius="8" Background="{DynamicResource Track}"/>
-                          <Border CornerRadius="8">
+                          <Border x:Name="CoverImage" CornerRadius="8">
                             <Border.Background>
                               <ImageBrush ImageSource="{Binding Cover}" Stretch="Fill"/>
                             </Border.Background>
@@ -77,6 +77,17 @@
                                   Background="#4CC2FF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
                             <TextBlock Text="✓" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                           </Border>
+                          <Border x:Name="HoverFrame" CornerRadius="8" BorderThickness="2" BorderBrush="{DynamicResource Accent}" Opacity="0" IsHitTestVisible="False"/>
+                          <Button x:Name="CoverPlay" Style="{x:Null}" Tag="{Binding Id}" Content="{Binding PlayText}" Visibility="Collapsed" Focusable="False"
+                                  Cursor="Hand" MinWidth="0" MinHeight="0" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12">
+                            <Button.Template>
+                              <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="6" Background="#4CC2FF" Padding="12,6">
+                                  <TextBlock Text="{TemplateBinding Content}" Foreground="Black" FontWeight="SemiBold" FontSize="12"/>
+                                </Border>
+                              </ControlTemplate>
+                            </Button.Template>
+                          </Button>
                         </Grid>
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="19" LineStackingStrategy="BlockLineHeight" MaxHeight="38" TextAlignment="Center" Margin="0,8,0,0"/>
                         <TextBlock Text="{Binding PlayedText}" TextAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="12"/>

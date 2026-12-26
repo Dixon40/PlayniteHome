@@ -21,4 +21,4 @@ body:
     id: home-version
     attributes:
       label: "Playnite Home Version"
-      placeholder: "0.36.2"
+      placeholder: "0.37.0"

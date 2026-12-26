@@ -17,6 +17,8 @@ namespace PlayniteHome
         public string platforms { get; set; }
         public string end_date { get; set; }
         public string open_giveaway_url { get; set; }
+        public string description { get; set; }
+        public string instructions { get; set; }
     }
 
     public class GiveawayCard
@@ -32,7 +34,7 @@ namespace PlayniteHome
     internal static class GiveawayService
     {
         private const string Url =
-            "https://www.gamerpower.com/api/filter?platform=steam.epic-games-store.gog&type=game&sort-by=date";
+            "https://www.gamerpower.com/api/filter?platform=steam.epic-games-store.gog.drm-free&type=game&sort-by=date";
 
         public static Task<List<Giveaway>> LoadAsync()
         {
@@ -51,14 +53,49 @@ namespace PlayniteHome
                         return new List<Giveaway>();
                     }
 
-                    return Serialization.FromJson<List<Giveaway>>(json);
+                    return Serialization.FromJson<List<Giveaway>>(json)
+                        .Where(x => !IsMobile(x) && (IsKnownShop(x) || IsIndieGala(x)))
+                        .ToList();
                 }
             });
         }
 
-        public static string Shops(string platforms)
+        private static bool Contains(string text, string part)
         {
-            var text = platforms ?? "";
+            return text != null && text.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        // Reine Handyspiele, z. B. die Mobile-Aktionen im Epic Games Store
+        private static bool IsMobile(Giveaway x)
+        {
+            if (Contains(x.title, "(Android") || Contains(x.title, "(iOS") || Contains(x.title, "(Mobile"))
+            {
+                return true;
+            }
+
+            return (Contains(x.platforms, "Android") || Contains(x.platforms, "iOS")) && !Contains(x.platforms, "PC");
+        }
+
+        private static bool IsKnownShop(Giveaway x)
+        {
+            return Contains(x.platforms, "Steam") || Contains(x.platforms, "Epic Games Store") || Contains(x.platforms, "GOG");
+        }
+
+        // GamerPower fuehrt IndieGala nicht als Plattform, sondern unter DRM-Free mit dem Namen im Text
+        private static bool IsIndieGala(Giveaway x)
+        {
+            return Contains(x.title, "IndieGala") || Contains(x.description, "IndieGala") ||
+                Contains(x.instructions, "IndieGala");
+        }
+
+        public static string Shops(Giveaway x)
+        {
+            if (IsIndieGala(x))
+            {
+                return "IndieGala";
+            }
+
+            var text = x.platforms ?? "";
             var shops = new[] { "Steam", "Epic Games Store", "GOG" }
                 .Where(s => text.IndexOf(s, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
             return shops.Count > 0 ? string.Join(", ", shops) : text;
