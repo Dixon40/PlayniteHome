@@ -164,4 +164,10 @@
     <sys:String x:Key="LOCPH_BgSpeed" xml:space="preserve">Speed</sys:String>
     <sys:String x:Key="LOCPH_BgCredit" xml:space="preserve">Animated backgrounds: Crossbar by danitesler (MIT license)</sys:String>
     <sys:String x:Key="LOCPH_BgInfo" xml:space="preserve">All settings only affect PlayniteHome</sys:String>
+    <sys:String x:Key="LOCPH_SetHover" xml:space="preserve">Cover hover effect</sys:String>
+    <sys:String x:Key="LOCPH_Hover0" xml:space="preserve">Off</sys:String>
+    <sys:String x:Key="LOCPH_Hover1" xml:space="preserve">Enlarge</sys:String>
+    <sys:String x:Key="LOCPH_Hover2" xml:space="preserve">Lift</sys:String>
+    <sys:String x:Key="LOCPH_Hover3" xml:space="preserve">Image zoom</sys:String>
+    <sys:String x:Key="LOCPH_SetHoverPlay" xml:space="preserve">Show play/install button on the cover</sys:String>
 </ResourceDictionary>

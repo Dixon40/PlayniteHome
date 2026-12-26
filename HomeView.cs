@@ -33,6 +33,7 @@ namespace PlayniteHome
         public string PlayedText { get; set; }
         public ImageSource Cover { get; set; }
         public Visibility DoneVisibility { get; set; }
+        public string PlayText { get; set; }
     }
 
     public class UnlockCard
@@ -147,7 +148,15 @@ namespace PlayniteHome
                 if (button != null && button.Tag is Guid)
                 {
                     var id = (Guid)button.Tag;
-                    Run(() => ShowDetails(id));
+                    if (button.Name == "CoverPlay")
+                    {
+                        e.Handled = true;
+                        Run(() => StartOrInstall(id));
+                    }
+                    else
+                    {
+                        Run(() => ShowDetails(id));
+                    }
                 }
             }));
 
@@ -578,7 +587,7 @@ namespace PlayniteHome
                 Find<ItemsControl>("FreeList").ItemsSource = games.Take(12).Select(g => new GiveawayCard
                 {
                     Title = g.title,
-                    Shop = GiveawayService.Shops(g.platforms),
+                    Shop = GiveawayService.Shops(g),
                     Until = GiveawayService.Until(g.end_date),
                     Url = g.open_giveaway_url,
                     Image = g.thumbnail
@@ -852,6 +861,8 @@ namespace PlayniteHome
                     var row = new CoverRowView(template, option.Key, title, list.Count);
                     rows.Add(row);
                     host.Children.Add(row.Root);
+                    row.Hover = settings.Options.CoverHover;
+                    row.PlayOnHover = settings.Options.CoverPlayButton;
                     FillRow(row, list);
                 }
                 catch (Exception ex)
@@ -873,6 +884,7 @@ namespace PlayniteHome
                     Id = g.Id,
                     Name = g.Name,
                     PlayedText = Loc.F("LOCPH_Played", FormatTime(g.Playtime)),
+                    PlayText = g.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install"),
                     DoneVisibility = IsDone(g) ? Visibility.Visible : Visibility.Collapsed
                 }).ToList();
                 row.List.ItemsSource = cards;

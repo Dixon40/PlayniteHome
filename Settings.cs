@@ -96,6 +96,7 @@ namespace PlayniteHome
         public HomeOptions()
         {
             RowsCollapsed = true; // nur eine Cover-Reihe mit Tabs
+            CoverHover = 2; // anheben
             StartWithHome = true;
             SlideSeconds = 5;
             TransitionMs = 600;
@@ -124,6 +125,8 @@ namespace PlayniteHome
         public ObservableCollection<SectionOption> SideSections { get; set; }
         public ObservableCollection<CoverRowOption> CoverRows { get; set; }
         public bool RowsCollapsed { get; set; }
+        public int CoverHover { get; set; }
+        public bool CoverPlayButton { get; set; }
         public string SelectedRow { get; set; }
 
         public void EnsureSections()
@@ -217,6 +220,8 @@ namespace PlayniteHome
             copy.SideSections = SideSections;
             copy.CoverRows = CoverRows;
             copy.RowsCollapsed = RowsCollapsed;
+            copy.CoverHover = CoverHover;
+            copy.CoverPlayButton = CoverPlayButton;
             copy.SelectedRow = SelectedRow;
             copy.EnsureSections(); // legt eigene Kopien der Listen an
             return copy;
@@ -784,7 +789,15 @@ namespace PlayniteHome
       <TextBlock Text='{DynamicResource LOCPH_SetCoverCount}' FontWeight='Bold'/>
     </DockPanel>
     <Slider Width='460' Minimum='5' Maximum='50' TickFrequency='1' IsSnapToTickEnabled='True'
-            Value='{Binding Options.RecentCount}' Margin='0,4,0,22'/>
+            Value='{Binding Options.RecentCount}' Margin='0,4,0,14'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetHover}' FontWeight='Bold' Margin='0,0,0,6'/>
+    <ComboBox SelectedIndex='{Binding Options.CoverHover}' Margin='0,0,0,8'>
+      <ComboBoxItem Content='{DynamicResource LOCPH_Hover0}'/>
+      <ComboBoxItem Content='{DynamicResource LOCPH_Hover1}'/>
+      <ComboBoxItem Content='{DynamicResource LOCPH_Hover2}'/>
+      <ComboBoxItem Content='{DynamicResource LOCPH_Hover3}'/>
+    </ComboBox>
+    <CheckBox Content='{DynamicResource LOCPH_SetHoverPlay}' IsChecked='{Binding Options.CoverPlayButton}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetBanner}' FontWeight='Bold' Margin='0,0,0,14'/>
     <DockPanel>
       <TextBlock DockPanel.Dock='Right' Text='{Binding Options.SlideCount}'/>
