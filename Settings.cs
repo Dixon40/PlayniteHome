@@ -112,6 +112,14 @@ namespace PlayniteHome
             OwnColor = HomeBackground.DefaultColor;
             OwnStrength = 100;
             OwnSpeed = 100;
+            ImageDarken = 35;
+            ImageSaturation = 100;
+            ImageVignette = 40;
+            ImageMotion = 1;
+            ImageColor = HomeBackground.DefaultColor;
+            ImageStrength = 100;
+            ImageSpeed = 100;
+            ShowWhatsNew = true;
         }
 
         public int SlideSeconds { get; set; }
@@ -174,11 +182,32 @@ namespace PlayniteHome
         public int OwnStrength { get; set; }
         public int OwnSpeed { get; set; }
 
-        // Auswahl im Einstellungsfenster: 0 hell, 1 dunkel, 2 Playnite-Theme, 3 eigener
+        // Eigenes Bild statt Farbflaeche
+        public bool ImageBackground { get; set; }
+        public string ImageFile { get; set; }
+        public int ImageBlur { get; set; }
+        public int ImageDarken { get; set; }
+        public int ImageSaturation { get; set; }
+        public int ImageTint { get; set; }
+        public int ImageVignette { get; set; }
+        public int ImageMotion { get; set; }
+        public int Particles { get; set; }
+
+        // Das eigene Bild hat eigene Animations- und Farbwerte
+        public int ImageStyle { get; set; }
+        public int ImageParticles { get; set; }
+        public string ImageColor { get; set; }
+        public int ImageStrength { get; set; }
+        public int ImageSpeed { get; set; }
+
+        public bool ShowWhatsNew { get; set; }
+        public string LastSeenVersion { get; set; }
+
+        // Auswahl im Einstellungsfenster: 0 hell, 1 dunkel, 2 Playnite-Theme, 3 eigener, 4 Bild
         [Playnite.SDK.Data.DontSerialize]
         public int BackgroundMode
         {
-            get { return OwnBackground ? 3 : UseThemeBackground ? 2 : DarkMode ? 1 : 0; }
+            get { return OwnBackground ? (ImageBackground ? 4 : 3) : UseThemeBackground ? 2 : DarkMode ? 1 : 0; }
             set
             {
                 if (value < 0)
@@ -186,7 +215,8 @@ namespace PlayniteHome
                     return;
                 }
 
-                OwnBackground = value == 3;
+                OwnBackground = value >= 3;
+                ImageBackground = value == 4;
                 UseThemeBackground = value == 2;
                 DarkMode = value == 1;
             }
@@ -221,6 +251,22 @@ namespace PlayniteHome
             copy.CoverRows = CoverRows;
             copy.RowsCollapsed = RowsCollapsed;
             copy.CoverHover = CoverHover;
+            copy.ImageBackground = ImageBackground;
+            copy.ImageFile = ImageFile;
+            copy.ImageBlur = ImageBlur;
+            copy.ImageDarken = ImageDarken;
+            copy.ImageSaturation = ImageSaturation;
+            copy.ImageTint = ImageTint;
+            copy.ImageVignette = ImageVignette;
+            copy.ImageMotion = ImageMotion;
+            copy.Particles = Particles;
+            copy.ImageStyle = ImageStyle;
+            copy.ImageParticles = ImageParticles;
+            copy.ImageColor = ImageColor;
+            copy.ImageStrength = ImageStrength;
+            copy.ImageSpeed = ImageSpeed;
+            copy.ShowWhatsNew = ShowWhatsNew;
+            copy.LastSeenVersion = LastSeenVersion;
             copy.CoverPlayButton = CoverPlayButton;
             copy.SelectedRow = SelectedRow;
             copy.EnsureSections(); // legt eigene Kopien der Listen an
@@ -487,6 +533,8 @@ namespace PlayniteHome
         {
             var defaults = new HomeOptions();
             defaults.EnsureSections();
+            // Sonst kaeme "Was ist neu" nach dem Zuruecksetzen noch einmal
+            defaults.LastSeenVersion = options.LastSeenVersion;
             Options = defaults;
         }
 
@@ -506,6 +554,7 @@ namespace PlayniteHome
         {
             plugin.SavePluginSettings(options);
             Log.Info("Einstellungen gespeichert");
+            PlayniteHome.ImageBackground.Cleanup(options.ImageFile);
 
             // EndEdit wird auch ohne Einstellungsfenster genutzt, dann gibt es kein backup
             var needsRestart = backup != null && backup.OpenAsOverlay != options.OpenAsOverlay;
@@ -585,17 +634,41 @@ namespace PlayniteHome
             }
 
             var url = button == null ? null : button.Tag as string;
-            if (settings != null && url != null && url.StartsWith("color:", StringComparison.Ordinal))
+            if (settings != null && "image".Equals(url))
             {
-                var color = url == "color:pick"
-                    ? HomeBackground.PickColor(settings.Options.OwnColor)
-                    : url.Substring("color:".Length);
-                if (color != null)
+                if (settings.PickImage())
                 {
-                    settings.Options.OwnColor = color;
                     ShowPreview((UserControl)sender);
                 }
 
+                return;
+            }
+
+            if (settings != null && url != null && url.StartsWith("color:", StringComparison.Ordinal))
+            {
+                var color = url == "color:pick"
+                    ? HomeBackground.PickColor(settings.Options.ImageBackground ? settings.Options.ImageColor : settings.Options.OwnColor)
+                    : url.Substring("color:".Length);
+                if (color != null)
+                {
+                    if (settings.Options.ImageBackground)
+                    {
+                        settings.Options.ImageColor = color;
+                    }
+                    else
+                    {
+                        settings.Options.OwnColor = color;
+                    }
+
+                    ShowPreview((UserControl)sender);
+                }
+
+                return;
+            }
+
+            if ("whatsnew".Equals(url))
+            {
+                WhatsNew.ShowAll(Window.GetWindow((DependencyObject)sender));
                 return;
             }
 
@@ -638,6 +711,27 @@ namespace PlayniteHome
             if (from >= 0 && to >= 0 && to < list.Count)
             {
                 list.Move(from, to);
+            }
+        }
+
+        private bool PickImage()
+        {
+            var file = plugin.PlayniteApi.Dialogs.SelectFile("JPG, PNG, BMP|*.jpg;*.jpeg;*.png;*.bmp");
+            if (string.IsNullOrEmpty(file))
+            {
+                return false;
+            }
+
+            try
+            {
+                options.ImageFile = PlayniteHome.ImageBackground.Import(file);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn(ex, "Bild nicht uebernommen");
+                plugin.PlayniteApi.Dialogs.ShowErrorMessage(Loc.T("LOCPH_ImageError"), "Playnite Home");
+                return false;
             }
         }
 
@@ -837,6 +931,7 @@ namespace PlayniteHome
       <ComboBoxItem Content='{DynamicResource LOCPH_SetDark}'/>
       <ComboBoxItem Content='{Binding ThemeLabel, Mode=OneWay}'/>
       <ComboBoxItem Content='{DynamicResource LOCPH_BgOwn}'/>
+      <ComboBoxItem Content='{DynamicResource LOCPH_BgImage}'/>
     </ComboBox>
     <StackPanel Margin='0,0,0,18'>
       <StackPanel.Style>
@@ -847,6 +942,9 @@ namespace PlayniteHome
               <Setter Property='Visibility' Value='Visible'/>
             </DataTrigger>
             <DataTrigger Binding='{Binding SelectedIndex, ElementName=ModeBox}' Value='3'>
+              <Setter Property='Visibility' Value='Visible'/>
+            </DataTrigger>
+            <DataTrigger Binding='{Binding SelectedIndex, ElementName=ModeBox}' Value='4'>
               <Setter Property='Visibility' Value='Visible'/>
             </DataTrigger>
           </Style.Triggers>
@@ -862,6 +960,9 @@ namespace PlayniteHome
             <DataTrigger Binding='{Binding SelectedIndex, ElementName=ModeBox}' Value='3'>
               <Setter Property='Visibility' Value='Visible'/>
             </DataTrigger>
+            <DataTrigger Binding='{Binding SelectedIndex, ElementName=ModeBox}' Value='4'>
+              <Setter Property='Visibility' Value='Visible'/>
+            </DataTrigger>
           </Style.Triggers>
         </Style>
       </StackPanel.Style>
@@ -869,6 +970,73 @@ namespace PlayniteHome
       <Border Width='460' Height='190' BorderThickness='1' BorderBrush='#60808080' HorizontalAlignment='Left' Margin='0,0,0,18'>
         <Control x:Name='Preview' Focusable='False' IsTabStop='False' IsHitTestVisible='False'/>
       </Border>
+      <StackPanel>
+        <StackPanel.Style>
+          <Style TargetType='StackPanel'>
+            <Setter Property='Visibility' Value='Collapsed'/>
+            <Style.Triggers>
+              <DataTrigger Binding='{Binding SelectedIndex, ElementName=ModeBox}' Value='4'>
+                <Setter Property='Visibility' Value='Visible'/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </StackPanel.Style>
+        <Button Content='{DynamicResource LOCPH_ImagePick}' Tag='image' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,14'/>
+      <TextBlock Text='{DynamicResource LOCPH_ImageMotion}' Margin='0,0,0,6'/>
+      <ComboBox SelectedIndex='{Binding Options.ImageMotion}' Margin='0,0,0,16'>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Motion0}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Motion1}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Motion2}'/>
+      </ComboBox>
+        <DockPanel>
+          <TextBlock DockPanel.Dock='Right' Text='{Binding Options.ImageBlur, StringFormat={}{0}}'/>
+          <TextBlock Text='{DynamicResource LOCPH_ImageBlur}'/>
+        </DockPanel>
+        <Slider Width='460' Minimum='0' Maximum='40' TickFrequency='1' IsSnapToTickEnabled='True'
+                Value='{Binding Options.ImageBlur}' Margin='0,4,0,12'/>
+        <DockPanel>
+          <TextBlock DockPanel.Dock='Right' Text='{Binding Options.ImageDarken, StringFormat={}{0} %}'/>
+          <TextBlock Text='{DynamicResource LOCPH_ImageDarken}'/>
+        </DockPanel>
+        <Slider Width='460' Minimum='0' Maximum='90' TickFrequency='1' IsSnapToTickEnabled='True'
+                Value='{Binding Options.ImageDarken}' Margin='0,4,0,12'/>
+        <DockPanel>
+          <TextBlock DockPanel.Dock='Right' Text='{Binding Options.ImageSaturation, StringFormat={}{0} %}'/>
+          <TextBlock Text='{DynamicResource LOCPH_ImageSaturation}'/>
+        </DockPanel>
+        <Slider Width='460' Minimum='0' Maximum='200' TickFrequency='1' IsSnapToTickEnabled='True'
+                Value='{Binding Options.ImageSaturation}' Margin='0,4,0,12'/>
+        <DockPanel>
+          <TextBlock DockPanel.Dock='Right' Text='{Binding Options.ImageTint, StringFormat={}{0} %}'/>
+          <TextBlock Text='{DynamicResource LOCPH_ImageTint}'/>
+        </DockPanel>
+        <Slider Width='460' Minimum='0' Maximum='80' TickFrequency='1' IsSnapToTickEnabled='True'
+                Value='{Binding Options.ImageTint}' Margin='0,4,0,12'/>
+        <DockPanel>
+          <TextBlock DockPanel.Dock='Right' Text='{Binding Options.ImageVignette, StringFormat={}{0} %}'/>
+          <TextBlock Text='{DynamicResource LOCPH_ImageVignette}'/>
+        </DockPanel>
+        <Slider Width='460' Minimum='0' Maximum='100' TickFrequency='1' IsSnapToTickEnabled='True'
+                Value='{Binding Options.ImageVignette}' Margin='0,4,0,12'/>
+      </StackPanel>
+      <StackPanel>
+        <StackPanel.Style>
+          <Style TargetType='StackPanel'>
+            <Setter Property='Visibility' Value='Collapsed'/>
+            <Style.Triggers>
+              <DataTrigger Binding='{Binding SelectedIndex, ElementName=ModeBox}' Value='3'>
+                <Setter Property='Visibility' Value='Visible'/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </StackPanel.Style>
+      <TextBlock Text='{DynamicResource LOCPH_Particles}' Margin='0,0,0,6'/>
+      <ComboBox SelectedIndex='{Binding Options.Particles}' Margin='0,0,0,16'>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Particle0}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Particle1}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Particle2}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Particle3}'/>
+      </ComboBox>
       <TextBlock Text='{DynamicResource LOCPH_BgAnimation}' Margin='0,0,0,6'/>
       <ComboBox SelectedIndex='{Binding Options.OwnStyle}' Margin='0,0,0,16'>
         <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle0}'/>
@@ -904,6 +1072,61 @@ namespace PlayniteHome
       </DockPanel>
       <Slider Width='460' Minimum='25' Maximum='300' TickFrequency='5' IsSnapToTickEnabled='True'
               Value='{Binding Options.OwnSpeed}' Margin='0,4,0,16'/>
+      </StackPanel>
+      <StackPanel>
+        <StackPanel.Style>
+          <Style TargetType='StackPanel'>
+            <Setter Property='Visibility' Value='Collapsed'/>
+            <Style.Triggers>
+              <DataTrigger Binding='{Binding SelectedIndex, ElementName=ModeBox}' Value='4'>
+                <Setter Property='Visibility' Value='Visible'/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </StackPanel.Style>
+      <TextBlock Text='{DynamicResource LOCPH_Particles}' Margin='0,0,0,6'/>
+      <ComboBox SelectedIndex='{Binding Options.ImageParticles}' Margin='0,0,0,16'>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Particle0}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Particle1}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Particle2}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_Particle3}'/>
+      </ComboBox>
+      <TextBlock Text='{DynamicResource LOCPH_BgAnimation}' Margin='0,0,0,6'/>
+      <ComboBox SelectedIndex='{Binding Options.ImageStyle}' Margin='0,0,0,16'>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle0}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle1}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle2}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle3}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle4}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle5}'/>
+        <ComboBoxItem Content='{DynamicResource LOCPH_BgStyle6}'/>
+      </ComboBox>
+      <TextBlock Text='{DynamicResource LOCPH_BgColor}' Margin='0,0,0,8'/>
+      <WrapPanel>
+        <Button Tag='color:#3D2F5A' ToolTip='#3D2F5A' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#3D2F5A'/>
+        <Button Tag='color:#1F3A6B' ToolTip='#1F3A6B' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#1F3A6B'/>
+        <Button Tag='color:#0F4C5C' ToolTip='#0F4C5C' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#0F4C5C'/>
+        <Button Tag='color:#1E5138' ToolTip='#1E5138' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#1E5138'/>
+        <Button Tag='color:#6B2737' ToolTip='#6B2737' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#6B2737'/>
+        <Button Tag='color:#7A4419' ToolTip='#7A4419' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#7A4419'/>
+        <Button Tag='color:#5A2D66' ToolTip='#5A2D66' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#5A2D66'/>
+        <Button Tag='color:#2B2F36' ToolTip='#2B2F36' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#2B2F36'/>
+        <Button Tag='color:#101014' ToolTip='#101014' Width='40' Height='30' Margin='0,0,8,8' Cursor='Hand' Template='{StaticResource Swatch}' Background='#101014'/>
+      </WrapPanel>
+      <Button Content='{DynamicResource LOCPH_BgPick}' Tag='color:pick' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,18'/>
+      <DockPanel>
+        <TextBlock DockPanel.Dock='Right' Text='{Binding Options.ImageStrength, StringFormat={}{0} %}'/>
+        <TextBlock Text='{DynamicResource LOCPH_BgStrength}'/>
+      </DockPanel>
+      <Slider Width='460' Minimum='10' Maximum='100' TickFrequency='5' IsSnapToTickEnabled='True'
+              Value='{Binding Options.ImageStrength}' Margin='0,4,0,16'/>
+      <DockPanel>
+        <TextBlock DockPanel.Dock='Right' Text='{Binding Options.ImageSpeed, StringFormat={}{0} %}'/>
+        <TextBlock Text='{DynamicResource LOCPH_BgSpeed}'/>
+      </DockPanel>
+      <Slider Width='460' Minimum='25' Maximum='300' TickFrequency='5' IsSnapToTickEnabled='True'
+              Value='{Binding Options.ImageSpeed}' Margin='0,4,0,16'/>
+      </StackPanel>
     </StackPanel>
   </StackPanel>
       </ScrollViewer>
@@ -947,7 +1170,9 @@ namespace PlayniteHome
             IsEnabled='{Binding UpdateIdle, Mode=OneWay}' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,14'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoAbout}' TextWrapping='Wrap' Margin='0,0,0,14'/>
     <Button Content='{DynamicResource LOCPH_InfoGitHub}' Tag='https://github.com/Dixon40/PlayniteHome' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,10'/>
-    <Button Content='{DynamicResource LOCPH_InfoLog}' Tag='log' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>
+    <Button Content='{DynamicResource LOCPH_InfoLog}' Tag='log' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,10'/>
+    <Button Content='{DynamicResource LOCPH_WhatsNew}' Tag='whatsnew' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetWhatsNew}' IsChecked='{Binding Options.ShowWhatsNew}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoAddons}' FontWeight='Bold' Margin='0,0,0,10'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoAchievements}' TextWrapping='Wrap' Margin='0,0,0,10'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoFork}' TextWrapping='Wrap' Margin='0,0,0,8'/>

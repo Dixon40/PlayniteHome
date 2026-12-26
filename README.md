@@ -32,6 +32,8 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 - **Neu im PC Game Pass** (deutscher Markt)
 - **Gerade kostenlos** bei Steam, Epic Games Store, GOG und IndieGala (ohne reine Handyspiele)
 - **Cover-Effekte** beim Überfahren mit der Maus (Vergrößern, Anheben, Bildzoom), auf Wunsch mit Spielen/Installieren-Knopf
+- **Eigenes Bild als Hintergrund** mit Zoom, Schwenk, Unschärfe, Abdunkeln, Sättigung, Farbton, Vignette und Partikeln (Schnee, Sterne, Bokeh)
+- **Was ist neu** nach jedem Update, jederzeit auch im Tab „Info“
 - Spiele direkt von der Startseite aus starten oder installieren
 
 **Statistik und Erfolge**
@@ -106,6 +108,8 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 - **New on PC Game Pass** (German market)
 - **Currently free** on Steam, Epic Games Store, GOG and IndieGala (mobile-only games excluded)
 - **Cover hover effects** (enlarge, lift, image zoom) with an optional play/install button
+- **Your own image as background** with zoom, pan, blur, darken, saturation, tint, vignette and particles (snow, stars, bokeh)
+- **What's new** after every update, also available any time in the "Info" tab
 - Launch or install games straight from the home page
 
 **Statistics and achievements**

@@ -170,4 +170,26 @@
     <sys:String x:Key="LOCPH_Hover2" xml:space="preserve">Anheben</sys:String>
     <sys:String x:Key="LOCPH_Hover3" xml:space="preserve">Bildzoom</sys:String>
     <sys:String x:Key="LOCPH_SetHoverPlay" xml:space="preserve">Spielen/Installieren-Knopf auf dem Cover anzeigen</sys:String>
+    <sys:String x:Key="LOCPH_BgImage" xml:space="preserve">Eigenes Bild</sys:String>
+    <sys:String x:Key="LOCPH_ImagePick" xml:space="preserve">Bild auswählen…</sys:String>
+    <sys:String x:Key="LOCPH_ImageError" xml:space="preserve">Die Datei konnte nicht als Bild gelesen werden.</sys:String>
+    <sys:String x:Key="LOCPH_ImageMotion" xml:space="preserve">Bewegung</sys:String>
+    <sys:String x:Key="LOCPH_Motion0" xml:space="preserve">Keine</sys:String>
+    <sys:String x:Key="LOCPH_Motion1" xml:space="preserve">Langsamer Zoom</sys:String>
+    <sys:String x:Key="LOCPH_Motion2" xml:space="preserve">Langsamer Schwenk</sys:String>
+    <sys:String x:Key="LOCPH_ImageBlur" xml:space="preserve">Unschärfe</sys:String>
+    <sys:String x:Key="LOCPH_ImageDarken" xml:space="preserve">Abdunkeln</sys:String>
+    <sys:String x:Key="LOCPH_ImageSaturation" xml:space="preserve">Sättigung</sys:String>
+    <sys:String x:Key="LOCPH_ImageTint" xml:space="preserve">Farbton (Farbe unten wählen)</sys:String>
+    <sys:String x:Key="LOCPH_ImageVignette" xml:space="preserve">Vignette</sys:String>
+    <sys:String x:Key="LOCPH_Particles" xml:space="preserve">Partikel</sys:String>
+    <sys:String x:Key="LOCPH_Particle0" xml:space="preserve">Keine</sys:String>
+    <sys:String x:Key="LOCPH_Particle1" xml:space="preserve">Schnee</sys:String>
+    <sys:String x:Key="LOCPH_Particle2" xml:space="preserve">Funkelnde Sterne</sys:String>
+    <sys:String x:Key="LOCPH_Particle3" xml:space="preserve">Bokeh-Lichter</sys:String>
+    <sys:String x:Key="LOCPH_WhatsNew" xml:space="preserve">Was ist neu</sys:String>
+    <sys:String x:Key="LOCPH_WhatsNewNew" xml:space="preserve">Neu</sys:String>
+    <sys:String x:Key="LOCPH_WhatsNewFixed" xml:space="preserve">Behoben</sys:String>
+    <sys:String x:Key="LOCPH_WhatsNewGitHub" xml:space="preserve">Auf GitHub ansehen</sys:String>
+    <sys:String x:Key="LOCPH_SetWhatsNew" xml:space="preserve">Nach einem Update automatisch anzeigen</sys:String>
 </ResourceDictionary>

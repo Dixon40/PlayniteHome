@@ -170,4 +170,26 @@
     <sys:String x:Key="LOCPH_Hover2" xml:space="preserve">Lift</sys:String>
     <sys:String x:Key="LOCPH_Hover3" xml:space="preserve">Image zoom</sys:String>
     <sys:String x:Key="LOCPH_SetHoverPlay" xml:space="preserve">Show play/install button on the cover</sys:String>
+    <sys:String x:Key="LOCPH_BgImage" xml:space="preserve">Own image</sys:String>
+    <sys:String x:Key="LOCPH_ImagePick" xml:space="preserve">Choose image…</sys:String>
+    <sys:String x:Key="LOCPH_ImageError" xml:space="preserve">The file could not be read as an image.</sys:String>
+    <sys:String x:Key="LOCPH_ImageMotion" xml:space="preserve">Motion</sys:String>
+    <sys:String x:Key="LOCPH_Motion0" xml:space="preserve">None</sys:String>
+    <sys:String x:Key="LOCPH_Motion1" xml:space="preserve">Slow zoom</sys:String>
+    <sys:String x:Key="LOCPH_Motion2" xml:space="preserve">Slow pan</sys:String>
+    <sys:String x:Key="LOCPH_ImageBlur" xml:space="preserve">Blur</sys:String>
+    <sys:String x:Key="LOCPH_ImageDarken" xml:space="preserve">Darken</sys:String>
+    <sys:String x:Key="LOCPH_ImageSaturation" xml:space="preserve">Saturation</sys:String>
+    <sys:String x:Key="LOCPH_ImageTint" xml:space="preserve">Tint (choose color below)</sys:String>
+    <sys:String x:Key="LOCPH_ImageVignette" xml:space="preserve">Vignette</sys:String>
+    <sys:String x:Key="LOCPH_Particles" xml:space="preserve">Particles</sys:String>
+    <sys:String x:Key="LOCPH_Particle0" xml:space="preserve">None</sys:String>
+    <sys:String x:Key="LOCPH_Particle1" xml:space="preserve">Snow</sys:String>
+    <sys:String x:Key="LOCPH_Particle2" xml:space="preserve">Twinkling stars</sys:String>
+    <sys:String x:Key="LOCPH_Particle3" xml:space="preserve">Bokeh lights</sys:String>
+    <sys:String x:Key="LOCPH_WhatsNew" xml:space="preserve">What's new</sys:String>
+    <sys:String x:Key="LOCPH_WhatsNewNew" xml:space="preserve">New</sys:String>
+    <sys:String x:Key="LOCPH_WhatsNewFixed" xml:space="preserve">Fixed</sys:String>
+    <sys:String x:Key="LOCPH_WhatsNewGitHub" xml:space="preserve">View on GitHub</sys:String>
+    <sys:String x:Key="LOCPH_SetWhatsNew" xml:space="preserve">Show automatically after an update</sys:String>
 </ResourceDictionary>
