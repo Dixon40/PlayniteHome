@@ -31,21 +31,46 @@ namespace PlayniteHome
 
             var resources = CreateResources(options);
             sky.Resources = resources;
-            sky.Template = (ControlTemplate)resources["PhSkyTemplate"];
+            if (options.ImageBackground)
+            {
+                var speed = Limit(options.ImageSpeed, 25, 300) / 100.0;
+                sky.Template = ImageBackground.Template(options, resources, Parse(options.ImageColor), speed);
+            }
+            else
+            {
+                sky.Template = WithParticles(options, resources);
+            }
+
             sky.Visibility = Visibility.Visible;
+        }
+
+        // Partikel ueber den Farbhintergrund legen
+        private static ControlTemplate WithParticles(HomeOptions options, ResourceDictionary resources)
+        {
+            var original = (ControlTemplate)resources["PhSkyTemplate"];
+            var particles = ImageBackground.Particles(options.Particles, Limit(options.OwnSpeed, 25, 300) / 100.0);
+            if (particles.Length == 0)
+            {
+                return original;
+            }
+
+            resources["PhPlainSky"] = original;
+            return (ControlTemplate)XamlReader.Parse(
+                "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Control'>" +
+                "<Grid><Control Template='{DynamicResource PhPlainSky}' Focusable='False'/>" + particles + "</Grid></ControlTemplate>");
         }
 
         private static ResourceDictionary CreateResources(HomeOptions options)
         {
-            var speed = Limit(options.OwnSpeed, 25, 300) / 100.0;
+            var speed = Limit(options.ImageBackground ? options.ImageSpeed : options.OwnSpeed, 25, 300) / 100.0;
             var resources = (ResourceDictionary)XamlReader.Parse(LoadXaml().Replace(
                 "SpeedRatio=\"1\"", "SpeedRatio=\"" + speed.ToString(CultureInfo.InvariantCulture) + "\""));
 
-            var color = Parse(options.OwnColor);
+            var color = Parse(options.ImageBackground ? options.ImageColor : options.OwnColor);
             resources["PhBaseBrush"] = new SolidColorBrush(color);
             resources["PhInkBrush"] = new SolidColorBrush(IsLight(color) ? Mix(color, Color.FromRgb(0, 0, 0), 0.55) : Color.FromRgb(255, 255, 255));
-            resources["PhStrength"] = Limit(options.OwnStrength, 10, 100) / 100.0;
-            resources["PhMotion"] = resources["PhMotion" + Limit(options.OwnStyle, 0, LastStyle)];
+            resources["PhStrength"] = Limit(options.ImageBackground ? options.ImageStrength : options.OwnStrength, 10, 100) / 100.0;
+            resources["PhMotion"] = resources["PhMotion" + Limit(options.ImageBackground ? options.ImageStyle : options.OwnStyle, 0, LastStyle)];
 
             // Kachelgroessen gehoeren zu den Abstaenden und Wegen in Background.xaml
             resources["PhWaveAMask"] = Tile("wave-a", 1520, 380);
@@ -68,7 +93,28 @@ namespace PlayniteHome
         // Farben fuer Text und Karten, passend zur gewaehlten Hintergrundfarbe
         public static Dictionary<string, Color> Colors(HomeOptions options)
         {
-            var color = Parse(options.OwnColor);
+            var color = Parse(options.ImageBackground ? options.ImageColor : options.OwnColor);
+            // Auf einem Bild ist helle Schrift auf dunklen, halbdurchsichtigen Karten am besten lesbar
+            if (options.ImageBackground)
+            {
+                var bright = Mix(color, System.Windows.Media.Colors.White, 0.75);
+                return new Dictionary<string, Color>
+                {
+                    { "PageBg", Color.FromRgb(16, 16, 20) },
+                    { "OverlayBg", Color.FromRgb(28, 28, 34) },
+                    { "Text", Color.FromRgb(245, 244, 250) },
+                    { "Muted", Color.FromRgb(205, 204, 214) },
+                    { "Accent", bright },
+                    { "Accent2", Color.FromArgb(160, bright.R, bright.G, bright.B) },
+                    { "Percent", bright },
+                    { "CardBg", Color.FromArgb(125, 0, 0, 0) },
+                    { "CardBorder", Color.FromArgb(45, 255, 255, 255) },
+                    { "ButtonBg", Color.FromArgb(150, 40, 40, 48) },
+                    { "Track", Color.FromArgb(75, 255, 255, 255) },
+                    { "IconBg", Color.FromArgb(45, 255, 255, 255) }
+                };
+            }
+
             var light = IsLight(color);
             var black = Color.FromRgb(0, 0, 0);
             var white = Color.FromRgb(255, 255, 255);

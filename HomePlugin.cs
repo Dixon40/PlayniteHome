@@ -23,6 +23,7 @@ namespace PlayniteHome
         {
             Properties = new GenericPluginProperties { HasSettings = true };
             Log.Init(GetPluginUserDataPath());
+            ImageBackground.Folder = GetPluginUserDataPath();
         }
 
         private SidebarItem homeItem;
@@ -61,6 +62,41 @@ namespace PlayniteHome
                         MoveHomeToTop();
                     }
                 }));
+            // Ganz zum Schluss, damit Home (auch als Overlay) schon offen ist
+            Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.SystemIdle, new Action(ShowWhatsNew));
+        }
+
+        private void ShowWhatsNew()
+        {
+            try
+            {
+                var installed = HomeSettings.InstalledVersion();
+                if (installed == null || PlayniteApi.ApplicationInfo.Mode != ApplicationMode.Desktop)
+                {
+                    return;
+                }
+
+                var options = Settings.Options;
+                if (options.LastSeenVersion == installed.ToString())
+                {
+                    return;
+                }
+
+                Version last;
+                Version.TryParse(options.LastSeenVersion, out last);
+
+                // Vor dem Anzeigen merken, damit das Fenster nie doppelt kommt
+                options.LastSeenVersion = installed.ToString();
+                SavePluginSettings(options);
+                if (options.ShowWhatsNew)
+                {
+                    WhatsNew.ShowAfterUpdate((Window)overlayWindow ?? Application.Current.MainWindow, last, installed);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warn(ex, "Was ist neu konnte nicht geprueft werden.");
+            }
         }
 
         // Das SDK hat keine Funktion fuer die Reihenfolge, deshalb wird die
