@@ -108,6 +108,7 @@ namespace PlayniteHome
             RememberOverlays = true;
             GamePassCount = 8;
             OwnBackground = true;
+            ThemeOverlays = true;
             OwnStyle = 1;
             OwnColor = HomeBackground.DefaultColor;
             OwnStrength = 100;
@@ -133,6 +134,10 @@ namespace PlayniteHome
         public ObservableCollection<SectionOption> SideSections { get; set; }
         public ObservableCollection<CoverRowOption> CoverRows { get; set; }
         public bool RowsCollapsed { get; set; }
+        public bool SuggestInstalledOnly { get; set; }
+        public bool InstallSortApplied { get; set; }
+        public bool OverlayBackgroundApplied { get; set; }
+        public bool SuggestQuick { get; set; } // Reiter "Spielzeit"
         public int CoverHover { get; set; }
         public bool CoverPlayButton { get; set; }
         public string SelectedRow { get; set; }
@@ -140,6 +145,24 @@ namespace PlayniteHome
         public void EnsureSections()
         {
             CoverRows = CoverRowOption.Normalize(CoverRows);
+
+            // Einmalig: "Installiert" nach Installationsdatum, auch wenn schon etwas anderes gespeichert ist
+            if (!InstallSortApplied)
+            {
+                foreach (var row in CoverRows.Where(r => r.Key == "Installed"))
+                {
+                    row.Sort = "InstallDate";
+                }
+
+                InstallSortApplied = true;
+            }
+
+            // Einmalig: Hintergrund auch in den Overlays, auch bei schon gespeicherten Einstellungen
+            if (!OverlayBackgroundApplied)
+            {
+                ThemeOverlays = true;
+                OverlayBackgroundApplied = true;
+            }
 
             // Wer schon eine gespeicherte Reihenfolge hat, bekommt Game Pass direkt ueber "Gerade kostenlos"
             if (MainSections != null && MainSections.All(x => x.Key != "GamePass"))
@@ -152,20 +175,34 @@ namespace PlayniteHome
             }
 
             MainSections = SectionOption.Normalize(MainSections, "Banner", "Recent", "GamePass", "Free");
-            // Wer schon eine gespeicherte Reihenfolge hat, bekommt "Als Naechstes" unter die Bibliothek
-            if (SideSections != null && SideSections.All(x => x.Key != "NextUp"))
+            // "Als Naechstes" steckt jetzt als Reiter in "Was spiele ich heute?" und gibt dessen Platz vor
+            if (SideSections != null && SideSections.All(x => x.Key != "Suggest"))
             {
-                var after = SideSections.ToList().FindIndex(x => x.Key == "Library");
-                SideSections.Insert(after + 1, new SectionOption { Key = "NextUp", Visible = true });
+                var list = SideSections.ToList();
+                var next = list.FindIndex(x => x.Key == "NextUp");
+                if (next < 0)
+                {
+                    next = list.FindIndex(x => x.Key == "Library") + 1;
+                }
+
+                SideSections.Insert(next, new SectionOption { Key = "Suggest", Visible = true });
             }
 
-            SideSections = SectionOption.Normalize(SideSections, "Stats", "Library", "NextUp", "Chart", "Unlocks");
+            // Der Wochenrueckblick kommt unter die Statistik
+            if (SideSections != null && SideSections.All(x => x.Key != "Week"))
+            {
+                var stats = SideSections.ToList().FindIndex(x => x.Key == "Stats");
+                SideSections.Insert(stats + 1, new SectionOption { Key = "Week", Visible = true });
+            }
+
+            SideSections = SectionOption.Normalize(SideSections, "Stats", "Week", "Library", "Suggest", "Chart", "Unlocks");
         }
         public int GamePassCount { get; set; }
         public bool GamePassCollapsed { get; set; }
         public bool RememberOverlays { get; set; }
         public PanelRect DetailRect { get; set; }
         public PanelRect AchievementRect { get; set; }
+        public PanelRect StatsRect { get; set; }
         public PanelRect HomeRect { get; set; }
         public bool Fade { get; set; }
         public bool FreeCollapsed { get; set; }
@@ -245,11 +282,16 @@ namespace PlayniteHome
             copy.GamePassCollapsed = GamePassCollapsed;
             copy.DetailRect = DetailRect; // werden nur ersetzt, nie veraendert
             copy.AchievementRect = AchievementRect;
+            copy.StatsRect = StatsRect;
             copy.HomeRect = HomeRect;
             copy.MainSections = MainSections;
             copy.SideSections = SideSections;
             copy.CoverRows = CoverRows;
             copy.RowsCollapsed = RowsCollapsed;
+            copy.SuggestInstalledOnly = SuggestInstalledOnly;
+            copy.InstallSortApplied = InstallSortApplied;
+            copy.OverlayBackgroundApplied = OverlayBackgroundApplied;
+            copy.SuggestQuick = SuggestQuick;
             copy.CoverHover = CoverHover;
             copy.ImageBackground = ImageBackground;
             copy.ImageFile = ImageFile;
@@ -337,6 +379,50 @@ namespace PlayniteHome
             {
                 Log.Warn(ex, "Version nicht lesbar");
                 return null;
+            }
+        }
+
+        // Addons im Tab Info: installiert? Daten vorhanden?
+        public string AchievementsState
+        {
+            get
+            {
+                return AddonState("e6aad2c9-6e06-4d8d-ac55-ac3b252b5f7b",
+                    () => File.Exists(Path.Combine(AchievementStore.DataFolder(plugin.PlayniteApi), "achievement_cache.db")));
+            }
+        }
+
+        public string ActivityState
+        {
+            get { return AddonState(ActivityStore.AddonId, () => HasJson(ActivityStore.Folder(plugin.PlayniteApi))); }
+        }
+
+        public string HltbState
+        {
+            get { return AddonState(HltbStore.AddonId, () => HasJson(HltbStore.Folder(plugin.PlayniteApi))); }
+        }
+
+        private static bool HasJson(string folder)
+        {
+            return Directory.Exists(folder) && Directory.EnumerateFiles(folder, "*.json").Any();
+        }
+
+        private string AddonState(string id, Func<bool> hasData)
+        {
+            try
+            {
+                var addon = new Guid(id);
+                if (!plugin.PlayniteApi.Addons.Plugins.Any(x => x is Playnite.SDK.Plugins.Plugin && ((Playnite.SDK.Plugins.Plugin)x).Id == addon))
+                {
+                    return Loc.T("LOCPH_AddonMissing");
+                }
+
+                return Loc.T(hasData() ? "LOCPH_AddonOk" : "LOCPH_AddonNoData");
+            }
+            catch (Exception ex)
+            {
+                Log.Warn(ex, "Addon nicht pruefbar: " + id);
+                return "";
             }
         }
 
@@ -430,7 +516,7 @@ namespace PlayniteHome
         {
             get
             {
-                return new[] { "LastPlayed", "Added", "Name", "Playtime", "Random" }
+                return new[] { "LastPlayed", "Added", "InstallDate", "Name", "Playtime", "Random" }
                     .Select(k => new Choice { Value = k, Text = Loc.T("LOCPH_Sort" + k) }).ToList();
             }
         }
@@ -1196,9 +1282,16 @@ namespace PlayniteHome
     <Button Content='{DynamicResource LOCPH_WhatsNew}' Tag='whatsnew' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetWhatsNew}' IsChecked='{Binding Options.ShowWhatsNew}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoAddons}' FontWeight='Bold' Margin='0,0,0,10'/>
-    <TextBlock Text='{DynamicResource LOCPH_InfoAchievements}' TextWrapping='Wrap' Margin='0,0,0,10'/>
-    <TextBlock Text='{DynamicResource LOCPH_InfoFork}' TextWrapping='Wrap' Margin='0,0,0,8'/>
-    <Button Content='{DynamicResource LOCPH_InfoForkButton}' Tag='https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoAchievements}' TextWrapping='Wrap' Margin='0,0,0,3'/>
+    <TextBlock Text='{Binding AchievementsState, Mode=OneWay}' FontWeight='SemiBold' TextWrapping='Wrap' Margin='0,0,0,7'/>
+    <Button Content='{DynamicResource LOCPH_InfoAchievementsButton}' Tag='https://github.com/justin-delano/PlayniteAchievements' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,16'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoActivity}' TextWrapping='Wrap' Margin='0,0,0,3'/>
+    <TextBlock Text='{Binding ActivityState, Mode=OneWay}' FontWeight='SemiBold' TextWrapping='Wrap' Margin='0,0,0,7'/>
+    <Button Content='{DynamicResource LOCPH_InfoActivityButton}' Tag='https://github.com/Lacro59/playnite-gameactivity-plugin' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,16'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoFork}' TextWrapping='Wrap' Margin='0,0,0,3'/>
+    <TextBlock Text='{Binding HltbState, Mode=OneWay}' FontWeight='SemiBold' TextWrapping='Wrap' Margin='0,0,0,7'/>
+    <Button Content='{DynamicResource LOCPH_InfoForkButton}' Tag='https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,10'/>
+    <Button Content='{DynamicResource LOCPH_InfoHltbButton}' Tag='https://github.com/Lacro59/playnite-howlongtobeat-plugin' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoSources}' FontWeight='Bold' Margin='0,0,0,10'/>
     <TextBlock Text='GamerPower.com · Microsoft / Xbox' TextWrapping='Wrap'/>
     <TextBlock Text='{DynamicResource LOCPH_BgCredit}' TextWrapping='Wrap' Margin='0,6,0,0'/>

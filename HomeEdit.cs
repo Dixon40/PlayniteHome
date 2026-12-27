@@ -503,7 +503,7 @@ namespace PlayniteHome
                         }, inPopup);
                     }
 
-                    var sorts = new[] { "LastPlayed", "Added", "Name", "Playtime", "Random" }
+                    var sorts = new[] { "LastPlayed", "Added", "InstallDate", "Name", "Playtime", "Random" }
                         .Select(x => new Choice { Value = x, Text = Loc.T("LOCPH_Sort" + x) }).ToList();
                     AddChoice(box, row.Key + ":sort", "LOCPH_EditSort", sorts, row.Sort,
                         value => row.Sort = (string)value, inPopup);
@@ -753,6 +753,10 @@ namespace PlayniteHome
                     {
                         AddRowControls(content, true);
                     }
+                }
+                else if (key == "Suggest")
+                {
+                    Option(content, "LOCPH_EditInstalledOnly", Switch(options.SuggestInstalledOnly, v => options.SuggestInstalledOnly = v, true));
                 }
                 else if (key == "GamePass")
                 {

@@ -37,10 +37,11 @@ namespace PlayniteHome
             get { return Key != null && Key.StartsWith("Preset", StringComparison.Ordinal); }
         }
 
-        private static readonly string[] Keys = { "Recent", "Favorites", "Added", "NotPlayed", "Preset1", "Preset2" };
+        private static readonly string[] Keys = { "Installed", "Recent", "Favorites", "Added", "NotPlayed", "Preset1", "Preset2" };
 
         private static string DefaultSort(string key)
         {
+            if (key == "Installed") return "InstallDate";
             if (key == "Recent") return "LastPlayed";
             if (key == "Added") return "Added";
             if (key == "NotPlayed") return "Random";
@@ -60,6 +61,12 @@ namespace PlayniteHome
                         Lines = Math.Max(1, Math.Min(6, item.Lines)),
                         Sort = item.Sort ?? DefaultSort(item.Key) });
                 }
+            }
+
+            // Neu: "Installiert" steht auch bei gespeicherter Reihenfolge zuerst ganz oben
+            if (result.All(x => x.Key != "Installed"))
+            {
+                result.Insert(0, new CoverRowOption { Key = "Installed", Visible = true, Sort = DefaultSort("Installed"), Lines = 1 });
             }
 
             foreach (var key in Keys.Where(k => result.All(x => x.Key != k)))
@@ -95,6 +102,10 @@ namespace PlayniteHome
                     // erst die zuletzt gespielten auswaehlen, dann diese sortieren
                     source = games.Where(g => g.LastActivity != null).OrderByDescending(g => g.LastActivity).Take(count);
                     break;
+                case "Installed":
+                    source = games.Where(g => g.IsInstalled);
+                    count = int.MaxValue; // alle startklaren Spiele, nicht nur die eingestellte Anzahl
+                    break;
                 case "Favorites":
                     source = games.Where(g => g.Favorite);
                     break;
@@ -117,10 +128,86 @@ namespace PlayniteHome
                     break;
             }
 
-            return Sort(source, row.Sort).Take(count).ToList();
+            return Sort(api, source, row.Sort).Take(count).ToList();
         }
 
-        private static IEnumerable<Game> Sort(IEnumerable<Game> games, string sort)
+        // Playnite merkt sich kein Installationsdatum. Zuerst zaehlt das selbst gemerkte (InstallDates),
+        // dann der Installationsordner, der Ordner der .exe und zuletzt das Hinzufuegen
+        private static DateTime InstallDate(IPlayniteAPI api, Game game)
+        {
+            var known = InstallDates.Get(game.Id);
+            if (known != null)
+            {
+                return known.Value;
+            }
+
+            try
+            {
+                // Bei ROMs sagen Datei- und Ordnerdatum nichts aus (bleiben beim Verschieben erhalten),
+                // dort zaehlt, wann das Spiel zu Playnite hinzugefuegt wurde
+                if (game.IsInstalled && (game.Roms == null || game.Roms.Count == 0))
+                {
+                    var found = FolderDate(api, game, game.InstallDirectory) ?? ActionDate(api, game);
+                    if (found != null)
+                    {
+                        return found.Value;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warn(ex, "Installationsdatum nicht lesbar: " + game.Name);
+            }
+
+            return game.Added ?? DateTime.MinValue;
+        }
+
+        private static DateTime? FolderDate(IPlayniteAPI api, Game game, string directory)
+        {
+            var folder = FullPath(api, game, directory, null);
+            return folder != null && System.IO.Directory.Exists(folder)
+                ? System.IO.Directory.GetCreationTime(folder)
+                : (DateTime?)null;
+        }
+
+        // Selbst hinzugefuegte Spiele: nur eine Aktion mit Pfad zur .exe
+        private static DateTime? ActionDate(IPlayniteAPI api, Game game)
+        {
+            foreach (var action in game.GameActions ?? Enumerable.Empty<GameAction>())
+            {
+                if (!action.IsPlayAction || action.Type != GameActionType.File)
+                {
+                    continue;
+                }
+
+                var file = FullPath(api, game, action.Path, action.WorkingDir);
+                if (file != null && System.IO.File.Exists(file))
+                {
+                    return System.IO.Directory.GetCreationTime(System.IO.Path.GetDirectoryName(file));
+                }
+            }
+
+            return null;
+        }
+
+        // Ersetzt Platzhalter wie {InstallDir}; null, wenn kein vollstaendiger Pfad entsteht
+        private static string FullPath(IPlayniteAPI api, Game game, string path, string baseFolder)
+        {
+            if (string.IsNullOrEmpty(path))
+            {
+                return null;
+            }
+
+            var full = api.ExpandGameVariables(game, path);
+            if (!System.IO.Path.IsPathRooted(full) && !string.IsNullOrEmpty(baseFolder))
+            {
+                full = System.IO.Path.Combine(api.ExpandGameVariables(game, baseFolder), full);
+            }
+
+            return System.IO.Path.IsPathRooted(full) ? full : null;
+        }
+
+        private static IEnumerable<Game> Sort(IPlayniteAPI api, IEnumerable<Game> games, string sort)
         {
             switch (sort)
             {
@@ -128,6 +215,8 @@ namespace PlayniteHome
                     return games.OrderByDescending(g => g.LastActivity);
                 case "Added":
                     return games.OrderByDescending(g => g.Added);
+                case "InstallDate":
+                    return games.OrderByDescending(g => InstallDate(api, g));
                 case "Playtime":
                     return games.OrderByDescending(g => g.Playtime);
                 case "Random":

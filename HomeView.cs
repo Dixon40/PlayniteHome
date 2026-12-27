@@ -167,10 +167,21 @@ namespace PlayniteHome
             Find<Border>("OverlayShade").MouseLeftButtonUp += (x, e) => CloseDetails();
             view.PreviewKeyDown += (x, e) =>
             {
-                if (e.Key == Key.Escape && (Find<FrameworkElement>("Overlay").Visibility == Visibility.Visible ||
-                    Find<FrameworkElement>("AchOverlay").Visibility == Visibility.Visible))
+                if (e.Key != Key.Escape)
+                {
+                    return;
+                }
+
+                // Zuerst die Details, danach die Statistik darunter
+                if (Find<FrameworkElement>("Overlay").Visibility == Visibility.Visible ||
+                    Find<FrameworkElement>("AchOverlay").Visibility == Visibility.Visible)
                 {
                     CloseDetails();
+                    e.Handled = true;
+                }
+                else if (StatsOpen)
+                {
+                    CloseStats();
                     e.Handled = true;
                 }
             };
@@ -207,6 +218,8 @@ namespace PlayniteHome
             CheckUpdateButton();
             ApplyTheme();
             InitEditMode();
+            InitSuggest();
+            InitStats();
 
             slideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds)) };
             slideTimer.Tick += (x, e) =>
@@ -214,7 +227,7 @@ namespace PlayniteHome
                 // Pause, solange die Maus auf dem Banner ist oder ein Overlay offen ist
                 if (!editing && IsSectionVisible("Banner") && !Find<FrameworkElement>("Hero").IsMouseOver &&
                     Find<FrameworkElement>("Overlay").Visibility != Visibility.Visible &&
-                    Find<FrameworkElement>("AchOverlay").Visibility != Visibility.Visible)
+                    Find<FrameworkElement>("AchOverlay").Visibility != Visibility.Visible && !StatsOpen)
                 {
                     Run(() => MoveSlide(1));
                 }
@@ -335,12 +348,14 @@ namespace PlayniteHome
                 ShowThemeAnimation("SkyLayer", true);
                 ShowThemeAnimation("DetailSky", settings.Options.ThemeOverlays);
                 ShowThemeAnimation("AchSky", settings.Options.ThemeOverlays);
+                ShowThemeAnimation("StatsSky", settings.Options.ThemeOverlays);
                 return;
             }
 
             ShowThemeAnimation("SkyLayer", false);
             ShowThemeAnimation("DetailSky", false);
             ShowThemeAnimation("AchSky", false);
+            ShowThemeAnimation("StatsSky", false);
 
             foreach (var entry in settings.Options.DarkMode ? DarkColors : LightColors)
             {
@@ -357,6 +372,7 @@ namespace PlayniteHome
                 HomeBackground.Show(Find<Control>("SkyLayer"), options, true);
                 HomeBackground.Show(Find<Control>("DetailSky"), options, options.ThemeOverlays);
                 HomeBackground.Show(Find<Control>("AchSky"), options, options.ThemeOverlays);
+                HomeBackground.Show(Find<Control>("StatsSky"), options, options.ThemeOverlays);
                 foreach (var entry in HomeBackground.Colors(options))
                 {
                     view.Resources[entry.Key] = new SolidColorBrush(entry.Value);
@@ -665,6 +681,10 @@ namespace PlayniteHome
         {
             Find<FrameworkElement>("Overlay").Visibility = Visibility.Collapsed;
             Find<FrameworkElement>("AchOverlay").Visibility = Visibility.Collapsed;
+            if (StatsOpen)
+            {
+                Find<Button>("StatsCloseButton").Focus();
+            }
         }
 
         private void ShowAchievements(Guid id)
@@ -703,6 +723,7 @@ namespace PlayniteHome
 
         private void OpenInLibrary(Guid id)
         {
+            CloseStats();
             api.MainView.SwitchToLibraryView();
             closeHost();
             // Die Detailansicht zeigt das ausgewaehlte Spiel immer an
@@ -781,6 +802,7 @@ namespace PlayniteHome
         private void Refresh()
         {
             var games = api.Database.Games.Where(g => !g.Hidden).ToList();
+            InstallDates.Sync(api.Database.Games, true); // auch ausgeblendete zaehlen
             var played = games.Where(g => g.LastActivity != null)
                               .OrderByDescending(g => g.LastActivity).ToList();
             var recent = played.Take(6).ToList(); // fuer das Banner
@@ -821,6 +843,9 @@ namespace PlayniteHome
             BuildRows(games);
 
             LoadNextUp(games);
+            LoadSuggestions(games);
+            LoadWeek(games);
+            ShowPodium(games);
 
             var done = games.Count(IsDone);
             var running = games.Count(g => !IsDone(g) && g.Playtime > 0);
@@ -832,8 +857,6 @@ namespace PlayniteHome
             Find<TextBlock>("DoneCount").Text = done.ToString();
             Find<TextBlock>("RunningCount").Text = running.ToString();
             Find<TextBlock>("OpenCount").Text = open.ToString();
-            Find<TextBlock>("LibraryCount").Text = games.Count.ToString();
-            Find<TextBlock>("InstalledCount").Text = games.Count(g => g.IsInstalled).ToString();
 
             Find<ColumnDefinition>("DoneColumn").Width = new GridLength(done, GridUnitType.Star);
             Find<ColumnDefinition>("RunningColumn").Width = new GridLength(running, GridUnitType.Star);
@@ -1356,16 +1379,17 @@ namespace PlayniteHome
         // Ungespielte Spiele, installierte zuerst, dann die kuerzeste Hauptstory
         private async void LoadNextUp(List<Game> games)
         {
-            if (!IsSectionVisible("NextUp"))
+            if (!IsSectionVisible("Suggest"))
             {
                 return;
             }
 
             var request = ++nextRequest;
+            var installedOnly = settings.Options.SuggestInstalledOnly;
             try
             {
                 var folder = HltbStore.Folder(api);
-                var candidates = games.Where(g => g.Playtime == 0 && !IsDone(g)).ToList();
+                var candidates = games.Where(g => g.Playtime == 0 && !IsDone(g) && (!installedOnly || g.IsInstalled)).ToList();
                 var picks = await System.Threading.Tasks.Task.Run(() => candidates
                     .Select(g => new { Game = g, Entry = HltbStore.Get(folder, g.Id) })
                     .Where(x => x.Entry != null && x.Entry.Main > 0)

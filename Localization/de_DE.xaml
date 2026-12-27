@@ -52,7 +52,7 @@
     <sys:String x:Key="LOCPH_SectionGamePass" xml:space="preserve">Neu im PC Game Pass</sys:String>
     <sys:String x:Key="LOCPH_SectionFree" xml:space="preserve">Gerade kostenlos</sys:String>
     <sys:String x:Key="LOCPH_SectionStats" xml:space="preserve">Spielzeit-Statistik</sys:String>
-    <sys:String x:Key="LOCPH_SectionLibrary" xml:space="preserve">Bibliothek in Zahlen</sys:String>
+    <sys:String x:Key="LOCPH_SectionLibrary" xml:space="preserve">Meistgespielt</sys:String>
     <sys:String x:Key="LOCPH_SectionChart" xml:space="preserve">Erfolge-Diagramm</sys:String>
     <sys:String x:Key="LOCPH_SectionUnlocks" xml:space="preserve">Zuletzt freigeschaltet</sys:String>
     <sys:String x:Key="LOCPH_ThemeBackground" xml:space="preserve">Hintergrund des Playnite-Themes ({0})</sys:String>
@@ -116,9 +116,9 @@
     <sys:String x:Key="LOCPH_InfoAbout" xml:space="preserve">Eine Startseite für Playnite im Desktop-Modus.</sys:String>
     <sys:String x:Key="LOCPH_InfoGitHub" xml:space="preserve">Projekt auf GitHub</sys:String>
     <sys:String x:Key="LOCPH_InfoLog" xml:space="preserve">Logdatei öffnen</sys:String>
-    <sys:String x:Key="LOCPH_InfoAddons" xml:space="preserve">Zusätzliche Addons</sys:String>
+    <sys:String x:Key="LOCPH_InfoAddons" xml:space="preserve">Addons</sys:String>
     <sys:String x:Key="LOCPH_InfoAchievements" xml:space="preserve">Playnite Achievements: für die Erfolge-Anzeigen.</sys:String>
-    <sys:String x:Key="LOCPH_InfoFork" xml:space="preserve">HowLongToBeat: für die Spielzeiten. Bitte den Fork verwenden, das Original funktioniert zurzeit nicht zuverlässig.</sys:String>
+    <sys:String x:Key="LOCPH_InfoFork" xml:space="preserve">HowLongToBeat: für die Spielzeiten. Das Original von Lacro59 funktioniert nicht bei allen. Falls keine Zeiten ankommen, den Fork verwenden.</sys:String>
     <sys:String x:Key="LOCPH_InfoForkButton" xml:space="preserve">Zum HowLongToBeat-Fork</sys:String>
     <sys:String x:Key="LOCPH_InfoSources" xml:space="preserve">Datenquellen</sys:String>
     <sys:String x:Key="LOCPH_UpdateChecking" xml:space="preserve">Suche nach Updates …</sys:String>
@@ -131,6 +131,7 @@
     <sys:String x:Key="LOCPH_UpdateButton" xml:space="preserve">⬆ Update verfügbar</sys:String>
     <sys:String x:Key="LOCPH_SetCoverCount" xml:space="preserve">Anzahl Cover</sys:String>
     <sys:String x:Key="LOCPH_SetRows" xml:space="preserve">Cover-Reihen</sys:String>
+    <sys:String x:Key="LOCPH_RowInstalled" xml:space="preserve">Installiert</sys:String>
     <sys:String x:Key="LOCPH_RowRecent" xml:space="preserve">Zuletzt gespielt</sys:String>
     <sys:String x:Key="LOCPH_RowFavorites" xml:space="preserve">Favoriten</sys:String>
     <sys:String x:Key="LOCPH_RowAdded" xml:space="preserve">Neu hinzugefügt</sys:String>
@@ -139,6 +140,7 @@
     <sys:String x:Key="LOCPH_RowPreset2" xml:space="preserve">Filterpreset 2</sys:String>
     <sys:String x:Key="LOCPH_SortLastPlayed" xml:space="preserve">Zuletzt gespielt</sys:String>
     <sys:String x:Key="LOCPH_SortAdded" xml:space="preserve">Zuletzt hinzugefügt</sys:String>
+    <sys:String x:Key="LOCPH_SortInstallDate" xml:space="preserve">Datum der Installation</sys:String>
     <sys:String x:Key="LOCPH_SortName" xml:space="preserve">Name</sys:String>
     <sys:String x:Key="LOCPH_SortPlaytime" xml:space="preserve">Spielzeit</sys:String>
     <sys:String x:Key="LOCPH_SortRandom" xml:space="preserve">Zufällig</sys:String>
@@ -220,4 +222,53 @@
     <sys:String x:Key="LOCPH_EditHover" xml:space="preserve">Cover-Effekt</sys:String>
     <sys:String x:Key="LOCPH_EditRowOptions" xml:space="preserve">Preset und Sortierung</sys:String>
     <sys:String x:Key="LOCPH_EditPickPreset" xml:space="preserve">Erst ein Preset auswählen</sys:String>
+    <sys:String x:Key="LOCPH_SectionSuggest" xml:space="preserve">Was spiele ich heute?</sys:String>
+    <sys:String x:Key="LOCPH_SuggestDice" xml:space="preserve">Anderes Spiel vorschlagen</sys:String>
+    <sys:String x:Key="LOCPH_SuggestBecause" xml:space="preserve">{0}, wie {1}</sys:String>
+    <sys:String x:Key="LOCPH_SuggestSeries" xml:space="preserve">Gleiche Reihe wie {0}</sys:String>
+    <sys:String x:Key="LOCPH_SuggestDeveloper" xml:space="preserve">Von {0}, wie {1}</sys:String>
+    <sys:String x:Key="LOCPH_SuggestStranger" xml:space="preserve">Passt zu nichts, was du gespielt hast. Versuch es doch mal!</sys:String>
+    <sys:String x:Key="LOCPH_SuggestDifferent" xml:space="preserve">Mal was ganz anderes. Versuch es doch mal!</sys:String>
+    <sys:String x:Key="LOCPH_SuggestRandom" xml:space="preserve">Zufällig aus deinem Backlog</sys:String>
+    <sys:String x:Key="LOCPH_SuggestNone" xml:space="preserve">Keine ungespielten Spiele gefunden.</sys:String>
+    <sys:String x:Key="LOCPH_SuggestNoneInstalled" xml:space="preserve">Keine ungespielten installierten Spiele gefunden.</sys:String>
+    <sys:String x:Key="LOCPH_EditInstalledOnly" xml:space="preserve">Nur installierte</sys:String>
+    <sys:String x:Key="LOCPH_SuggestTabFit" xml:space="preserve">Passend</sys:String>
+    <sys:String x:Key="LOCPH_SuggestTabQuick" xml:space="preserve">Spielzeit</sys:String>
+    <sys:String x:Key="LOCPH_SectionWeek" xml:space="preserve">Deine Woche</sys:String>
+    <sys:String x:Key="LOCPH_WeekRange" xml:space="preserve">{0:dd.MM.}–{1:dd.MM.}</sys:String>
+    <sys:String x:Key="LOCPH_WeekMore" xml:space="preserve">▲ {0} mehr als letzte Woche</sys:String>
+    <sys:String x:Key="LOCPH_WeekLess" xml:space="preserve">▼ {0} weniger als letzte Woche</sys:String>
+    <sys:String x:Key="LOCPH_WeekSame" xml:space="preserve">So viel wie letzte Woche</sys:String>
+    <sys:String x:Key="LOCPH_WeekTop" xml:space="preserve">Spiel der Woche</sys:String>
+    <sys:String x:Key="LOCPH_WeekSession" xml:space="preserve">{0} in {1} Sitzung</sys:String>
+    <sys:String x:Key="LOCPH_WeekSessions" xml:space="preserve">{0} in {1} Sitzungen</sys:String>
+    <sys:String x:Key="LOCPH_WeekStreak" xml:space="preserve">{0} Tage in Folge gespielt</sys:String>
+    <sys:String x:Key="LOCPH_WeekNoAddon" xml:space="preserve">Für diese Kachel braucht es das Addon GameActivity.</sys:String>
+    <sys:String x:Key="LOCPH_StatsTitle" xml:space="preserve">Statistik</sys:String>
+    <sys:String x:Key="LOCPH_StatsGames" xml:space="preserve">Spiele</sys:String>
+    <sys:String x:Key="LOCPH_StatsInstalled" xml:space="preserve">Installiert</sys:String>
+    <sys:String x:Key="LOCPH_StatsPlaytime" xml:space="preserve">Gesamtspielzeit</sys:String>
+    <sys:String x:Key="LOCPH_StatsNeverPlayed" xml:space="preserve">Nie gespielt</sys:String>
+    <sys:String x:Key="LOCPH_StatsGenres" xml:space="preserve">Genres</sys:String>
+    <sys:String x:Key="LOCPH_StatsByCount" xml:space="preserve">Anzahl</sys:String>
+    <sys:String x:Key="LOCPH_StatsByTime" xml:space="preserve">Spielzeit</sys:String>
+    <sys:String x:Key="LOCPH_StatsGenreNote" xml:space="preserve">Spiele mit mehreren Genres zählen in jedem davon.</sys:String>
+    <sys:String x:Key="LOCPH_StatsSources" xml:space="preserve">Verteilung</sys:String>
+    <sys:String x:Key="LOCPH_StatsStores" xml:space="preserve">Stores</sys:String>
+    <sys:String x:Key="LOCPH_StatsPlatforms" xml:space="preserve">Plattformen</sys:String>
+    <sys:String x:Key="LOCPH_StatsTop" xml:space="preserve">Meistgespielt</sys:String>
+    <sys:String x:Key="LOCPH_StatsMonths" xml:space="preserve">Stunden je Monat</sys:String>
+    <sys:String x:Key="LOCPH_StatsYears" xml:space="preserve">Erscheinungsjahre</sys:String>
+    <sys:String x:Key="LOCPH_StatsOlder" xml:space="preserve">älter</sys:String>
+    <sys:String x:Key="LOCPH_StatsOther" xml:space="preserve">Sonstige</sys:String>
+    <sys:String x:Key="LOCPH_StatsNoData" xml:space="preserve">Noch keine Daten.</sys:String>
+    <sys:String x:Key="LOCPH_StatsNoActivity" xml:space="preserve">Dafür braucht es das Addon GameActivity.</sys:String>
+    <sys:String x:Key="LOCPH_InfoActivity" xml:space="preserve">GameActivity: für „Deine Woche“ und „Stunden je Monat“ in der Statistik.</sys:String>
+    <sys:String x:Key="LOCPH_InfoAchievementsButton" xml:space="preserve">Zu Playnite Achievements</sys:String>
+    <sys:String x:Key="LOCPH_InfoActivityButton" xml:space="preserve">Zu GameActivity</sys:String>
+    <sys:String x:Key="LOCPH_AddonOk" xml:space="preserve">✓ Installiert, Daten gefunden</sys:String>
+    <sys:String x:Key="LOCPH_AddonNoData" xml:space="preserve">! Installiert, aber noch keine Daten. Im Addon einmal Daten laden bzw. ein Spiel spielen.</sys:String>
+    <sys:String x:Key="LOCPH_AddonMissing" xml:space="preserve">✗ Nicht installiert oder deaktiviert</sys:String>
+    <sys:String x:Key="LOCPH_InfoHltbButton" xml:space="preserve">Zum Original von Lacro59</sys:String>
 </ResourceDictionary>

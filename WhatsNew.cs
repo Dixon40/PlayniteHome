@@ -41,6 +41,23 @@ namespace PlayniteHome
         // Neueste Version zuerst. Bei jeder neuen Version hier ergaenzen.
         private static readonly Release[] Releases =
         {
+            new Release { Version = new Version(0, 41, 0), Changes = new[]
+            {
+                New("Statistik-Übersicht: Kennzahlen, Genres, Stores und Plattformen, Top 10, Stunden je Monat und Erscheinungsjahre",
+                    "Statistics overview: key figures, genres, stores and platforms, top 10, hours per month and release years"),
+                New("Kachel \"Meistgespielt\" mit Siegerpodest (ersetzt \"Bibliothek in Zahlen\")",
+                    "\"Most played\" tile with a podium (replaces \"Library in numbers\")"),
+                New("Kachel \"Was spiele ich heute?\" mit passenden Vorschlägen, Würfel und Reiter \"Spielzeit\" (ersetzt \"Als Nächstes\")",
+                    "\"What should I play?\" tile with matching suggestions, dice and a \"Playtime\" tab (replaces \"Next up\")"),
+                New("Kachel \"Deine Woche\": Spielzeit, Vergleich zur Vorwoche und Spiel der Woche (benötigt GameActivity)",
+                    "\"Your week\" tile: playtime, comparison with last week and game of the week (requires GameActivity)"),
+                New("Cover-Reihe \"Installiert\", sortiert nach Installationsdatum (von Playnite nicht unterstützt, eigener Abfrage-Code, experimentell)",
+                    "\"Installed\" cover row sorted by install date (not supported by Playnite, custom detection code, experimental)"),
+                New("Tab \"Info\" zeigt, welche Addons installiert sind und Daten liefern",
+                    "The \"Info\" tab shows which add-ons are installed and provide data"),
+                New("Hintergrund jetzt standardmäßig auch in den Overlays",
+                    "Background is now also used in the overlays by default")
+            } },
             new Release { Version = new Version(0, 40, 0), Teaser = true, Changes = new[]
             {
                 New("Bearbeitungsmodus direkt auf der Startseite (Stift-Knopf): Kacheln verschieben, ein- und ausblenden und einstellen",

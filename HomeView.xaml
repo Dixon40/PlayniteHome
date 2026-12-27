@@ -52,6 +52,24 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="RowButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource PhText}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Box" Background="Transparent" CornerRadius="5" Padding="4,3">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource PhButtonBg}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <DataTemplate x:Key="CoverRow">
       <StackPanel Margin="0,0,0,14">
         <TextBlock FontSize="17" FontWeight="SemiBold" Margin="0,0,0,10"/>
@@ -349,17 +367,53 @@
           </StackPanel>
         </Border>
         </StackPanel>
+        <StackPanel x:Name="Sec_Week">
+          <Border Style="{StaticResource Card}">
+            <StackPanel>
+              <DockPanel>
+                <TextBlock x:Name="WeekRange" DockPanel.Dock="Right" FontSize="12" Foreground="{DynamicResource PhMuted}" VerticalAlignment="Center"/>
+                <TextBlock Text="{DynamicResource LOCPH_SectionWeek}" FontSize="16" FontWeight="SemiBold"/>
+              </DockPanel>
+              <TextBlock x:Name="WeekStatus" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
+              <StackPanel x:Name="WeekBody">
+                <TextBlock x:Name="WeekTotal" FontSize="28" FontWeight="Bold" Margin="0,6,0,0"/>
+                <TextBlock x:Name="WeekChange" FontSize="12" TextWrapping="Wrap"/>
+                <UniformGrid x:Name="WeekChart" Rows="1" Height="60" Margin="0,12,0,4"/>
+                <UniformGrid x:Name="WeekDays" Rows="1"/>
+                <Button x:Name="WeekGame" Foreground="{DynamicResource PhText}" Cursor="Hand" Margin="0,12,0,0">
+                  <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                      <DockPanel Background="Transparent">
+                        <ContentPresenter/>
+                      </DockPanel>
+                    </ControlTemplate>
+                  </Button.Template>
+                  <DockPanel>
+                    <Border x:Name="WeekCover" DockPanel.Dock="Left" Width="80" Height="107" CornerRadius="6" Margin="0,0,12,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{DynamicResource LOCPH_WeekTop}" FontSize="12" Foreground="{DynamicResource PhMuted}"/>
+                      <TextBlock x:Name="WeekName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="155" HorizontalAlignment="Left"/>
+                      <TextBlock x:Name="WeekFacts" FontSize="12" Foreground="{DynamicResource PhMuted}"/>
+                    </StackPanel>
+                  </DockPanel>
+                </Button>
+                <TextBlock x:Name="WeekStreak" Margin="0,12,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
         <StackPanel x:Name="Sec_Library">
         <Border Style="{StaticResource Card}">
           <StackPanel>
             <DockPanel>
-              <TextBlock x:Name="LibraryCount" DockPanel.Dock="Right" FontWeight="Bold"/>
-              <TextBlock Text="{DynamicResource LOCPH_LibraryGames}"/>
+              <Button x:Name="StatsButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" ToolTip="{DynamicResource LOCPH_StatsTitle}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Padding="10,5">
+                <TextBlock Text="&#xE9D2;" FontFamily="Segoe MDL2 Assets" FontSize="13"/>
+              </Button>
+              <TextBlock Text="{DynamicResource LOCPH_StatsTop}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </DockPanel>
-            <DockPanel Margin="0,8,0,0">
-              <TextBlock x:Name="InstalledCount" DockPanel.Dock="Right" FontWeight="Bold"/>
-              <TextBlock Text="{DynamicResource LOCPH_Installed}"/>
-            </DockPanel>
+            <StackPanel x:Name="PodiumBody" Margin="0,10,0,0">
+              <UniformGrid x:Name="Podium" Rows="1"/>
+            </StackPanel>
           </StackPanel>
         </Border>
         </StackPanel>
@@ -379,10 +433,45 @@
             </StackPanel>
           </Border>
         </StackPanel>
-        <StackPanel x:Name="Sec_NextUp">
+        <StackPanel x:Name="Sec_Suggest">
           <Border Style="{StaticResource Card}">
             <StackPanel>
-              <TextBlock Text="{DynamicResource LOCPH_SectionNextUp}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6"/>
+              <DockPanel Margin="0,0,0,10">
+                <Button x:Name="SuggestDice" DockPanel.Dock="Right" Style="{StaticResource Flat}" ToolTip="{DynamicResource LOCPH_SuggestDice}"
+                        Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Padding="8,5">
+                  <!-- Wuerfel -->
+                  <Grid Width="16" Height="16">
+                    <Rectangle RadiusX="3" RadiusY="3" StrokeThickness="1.5" Stroke="{DynamicResource PhText}"/>
+                    <Ellipse Width="3" Height="3" Fill="{DynamicResource PhText}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="3.5,3.5,0,0"/>
+                    <Ellipse Width="3" Height="3" Fill="{DynamicResource PhText}"/>
+                    <Ellipse Width="3" Height="3" Fill="{DynamicResource PhText}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3.5,3.5"/>
+                  </Grid>
+                </Button>
+                <TextBlock Text="{DynamicResource LOCPH_SectionSuggest}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </DockPanel>
+              <UniformGrid Columns="2" Margin="0,0,0,12">
+                <Button x:Name="TabFit" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_SuggestTabFit}" Padding="8,5" Margin="0,0,2,0"/>
+                <Button x:Name="TabQuick" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_SuggestTabQuick}" Padding="8,5" Margin="2,0,0,0"/>
+              </UniformGrid>
+              <StackPanel x:Name="FitPanel">
+              <TextBlock x:Name="SuggestStatus" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Visibility="Collapsed"/>
+              <StackPanel x:Name="SuggestBody">
+                <Border x:Name="SuggestClick" ClipToBounds="True" Height="124" Background="Transparent" Cursor="Hand">
+                <DockPanel x:Name="SuggestPage" Background="Transparent">
+                  <DockPanel.RenderTransform>
+                    <TranslateTransform/>
+                  </DockPanel.RenderTransform>
+                  <Border x:Name="SuggestCover" DockPanel.Dock="Left" Width="80" Height="107" CornerRadius="6" Margin="0,0,12,0" VerticalAlignment="Top"/>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="SuggestName" FontWeight="SemiBold" TextWrapping="Wrap" MaxHeight="40" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="SuggestFacts" FontSize="12" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    <TextBlock x:Name="SuggestReason" FontSize="12" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                  </StackPanel>
+                </DockPanel>
+                </Border>
+              </StackPanel>
+              </StackPanel>
+              <StackPanel x:Name="QuickPanel" Visibility="Collapsed">
               <TextBlock x:Name="NextStatus" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Visibility="Collapsed"/>
               <ItemsControl x:Name="NextList" Focusable="False">
                 <ItemsControl.ItemTemplate>
@@ -408,6 +497,7 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              </StackPanel>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -459,6 +549,96 @@
     </StackPanel>
   </Border>
 
+  <Grid x:Name="StatsOverlay" Visibility="Collapsed">
+    <Border x:Name="StatsShade" Background="#99000000"/>
+    <Border Background="{DynamicResource PhOverlayBg}" BorderBrush="{DynamicResource PhCardBorder}" BorderThickness="1"
+            CornerRadius="12" Margin="40" MaxWidth="1100" MaxHeight="760" VerticalAlignment="Center">
+      <Grid x:Name="StatsArea">
+        <Control x:Name="StatsSky" Visibility="Collapsed" IsHitTestVisible="False" Focusable="False" IsTabStop="False"/>
+        <DockPanel Margin="22">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <Button x:Name="StatsCloseButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="✕" ToolTip="{DynamicResource LOCPH_Close}"
+                    Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Padding="10,4"/>
+            <TextBlock Text="{DynamicResource LOCPH_StatsTitle}" FontSize="24" FontWeight="Bold"/>
+          </DockPanel>
+          <ScrollViewer x:Name="StatsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,8,0">
+              <UniformGrid x:Name="StatsFigures" Rows="1"/>
+              <Grid x:Name="StatsColumns">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+              <Border x:Name="GenreCard" Style="{StaticResource Card}">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,12">
+                    <Button x:Name="GenreTimeButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_StatsByTime}" FontSize="11" Padding="9,3" Margin="4,0,0,0"/>
+                    <Button x:Name="GenreCountButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_StatsByCount}" FontSize="11" Padding="9,3" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource LOCPH_StatsGenres}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <DockPanel>
+                    <Grid DockPanel.Dock="Left" Width="150" Height="150" VerticalAlignment="Top" Margin="0,0,16,0">
+                      <Canvas x:Name="GenreDonut"/>
+                      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock x:Name="GenreTotal" FontSize="24" FontWeight="Bold" TextAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource LOCPH_StatsGenres}" FontSize="11" Foreground="{DynamicResource PhMuted}" TextAlignment="Center"/>
+                      </StackPanel>
+                    </Grid>
+                    <StackPanel x:Name="GenreLegend" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <TextBlock Text="{DynamicResource LOCPH_StatsGenreNote}" FontSize="11" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="StoreCard" Style="{StaticResource Card}">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,12">
+                    <Button x:Name="PlatformButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_StatsPlatforms}" FontSize="11" Padding="9,3" Margin="4,0,0,0"/>
+                    <Button x:Name="StoreButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_StatsStores}" FontSize="11" Padding="9,3" Margin="4,0,0,0"/>
+                    <TextBlock Text="{DynamicResource LOCPH_StatsSources}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <StackPanel x:Name="StoreList"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="TopCard" Style="{StaticResource Card}">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,12">
+                    <TextBlock Text="{DynamicResource LOCPH_StatsTop}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <StackPanel x:Name="TopList"/>
+                </StackPanel>
+              </Border>
+              <StackPanel x:Name="TimeCards">
+              <Border x:Name="MonthCard" Style="{StaticResource Card}">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,12">
+                    <TextBlock Text="{DynamicResource LOCPH_StatsMonths}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <TextBlock x:Name="MonthStatus" FontSize="12" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap"/>
+                  <UniformGrid x:Name="MonthChart" Rows="1"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="YearCard" Style="{StaticResource Card}">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,12">
+                    <TextBlock Text="{DynamicResource LOCPH_StatsYears}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <UniformGrid x:Name="YearChart" Rows="1"/>
+                </StackPanel>
+              </Border>
+              </StackPanel>
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Grid>
+    </Border>
+  </Grid>
   <Grid x:Name="Overlay" Visibility="Collapsed">
     <Border x:Name="OverlayShade" Background="#99000000"/>
     <Border Background="{DynamicResource PhOverlayBg}" BorderBrush="{DynamicResource PhCardBorder}" BorderThickness="1" CornerRadius="12" Margin="40" MaxWidth="1100" MaxHeight="680"

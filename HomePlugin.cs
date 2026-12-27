@@ -1,4 +1,6 @@
 using System;
+using Playnite.SDK.Models;
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using System.Windows;
@@ -23,6 +25,7 @@ namespace PlayniteHome
         {
             Properties = new GenericPluginProperties { HasSettings = true };
             Log.Init(GetPluginUserDataPath());
+            InstallDates.Init(GetPluginUserDataPath());
             ImageBackground.Folder = GetPluginUserDataPath();
         }
 
@@ -35,6 +38,33 @@ namespace PlayniteHome
         private HomeSettings Settings
         {
             get { return settings ?? (settings = new HomeSettings(this)); }
+        }
+
+        public override void OnGameInstalled(OnGameInstalledEventArgs args)
+        {
+            InstallDates.Set(args.Game.Id);
+        }
+
+        public override void OnGameUninstalled(OnGameUninstalledEventArgs args)
+        {
+            InstallDates.Remove(args.Game.Id);
+        }
+
+        public override void OnLibraryUpdated(OnLibraryUpdatedEventArgs args)
+        {
+            SyncInstallDates(PlayniteApi.Database.Games, true);
+        }
+
+        private static void SyncInstallDates(IEnumerable<Game> games, bool complete)
+        {
+            try
+            {
+                InstallDates.Sync(games, complete);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn(ex, "Installationsstatus nicht abgleichbar");
+            }
         }
 
         public override ISettings GetSettings(bool firstRunSettings)
@@ -53,6 +83,11 @@ namespace PlayniteHome
                 ", Playnite " + PlayniteApi.ApplicationInfo.ApplicationVersion +
                 ", " + Environment.OSVersion.VersionString +
                 ", Sprache " + Loc.T("LOCPH_Culture"));
+
+            // Installationen sofort bemerken, solange Playnite laeuft
+            SyncInstallDates(PlayniteApi.Database.Games, true);
+            PlayniteApi.Database.Games.ItemUpdated += (s, e) =>
+                SyncInstallDates(e.UpdatedItems.Select(x => x.NewData), false);
             Application.Current.Dispatcher.BeginInvoke(
                 DispatcherPriority.ApplicationIdle, new Action(() =>
                 {

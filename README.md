@@ -25,15 +25,19 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 ### Funktionen
 
-**Neu in 0.40**
-- **Bearbeitungsmodus** direkt auf der Startseite (Stift-Knopf): Kacheln verschieben, ein- und ausblenden und einstellen, auch per Rechtsklick
-- **Cover-Reihen** mit bis zu 6 Zeilen je Kategorie, Filterpreset und Sortierung direkt wählbar
-- Neuer Look: Rahmen um die Bereiche, schmale Banner-Pfeile, farbiger Spielstatus
+**Neu in 0.41**
+- **Statistik-Übersicht** mit Genres, Stores und Plattformen, Top 10, Stunden je Monat und Erscheinungsjahren
+- **Meistgespielt** mit Siegerpodest
+- **Was spiele ich heute?** mit passenden Vorschlägen und Würfel
+- **Deine Woche** mit Spielzeit, Vergleich zur Vorwoche und Spiel der Woche \*\*
+- **Cover-Reihe „Installiert“** nach Installationsdatum (experimentell)
+- **Addon-Status** im Tab „Info“
 
 **Spiele**
 - **Großes Banner** mit neu hinzugefügten, zuletzt gespielten und noch nicht gespielten Spielen
-- **Cover-Reihen** für Zuletzt gespielt, Favoriten, Neu hinzugefügt, Nicht gespielt (zufällig) und zwei Filterpresets, per Tabs umschaltbar oder untereinander, per Pfeil blätterbar (5 bis 50 Cover, Standard 20)
-- **Spielzeiten von HowLongToBeat** in Details und Banner sowie **Als Nächstes** (siehe Hinweis unten)
+- **Bearbeitungsmodus** direkt auf der Startseite (Stift-Knopf): Kacheln verschieben, ein- und ausblenden und einstellen
+- **Cover-Reihen** für Installiert, Zuletzt gespielt, Favoriten, Neu hinzugefügt, Nicht gespielt (zufällig) und zwei Filterpresets, per Tabs umschaltbar oder untereinander, per Pfeil blätterbar (5 bis 50 Cover, Standard 20)
+- **Spielzeiten von HowLongToBeat** in Details und Banner sowie im Reiter „Spielzeit“ (siehe benötigte Addons)
 - **Neu im PC Game Pass** (deutscher Markt)
 - **Gerade kostenlos** bei Steam, Epic Games Store, GOG und IndieGala (ohne reine Handyspiele)
 - **Cover-Effekte** beim Überfahren mit der Maus (Vergrößern, Anheben, Bildzoom), auf Wunsch mit Spielen/Installieren-Knopf
@@ -43,11 +47,12 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 **Statistik und Erfolge**
 - Gesamte Spielzeit sowie beendete, angefangene und offene Spiele
-- Größe der Bibliothek und Zahl der installierten Spiele
+- Meistgespielte Spiele und ausführliche Statistik-Übersicht
 - Erfolge-Diagramm für die letzten 30 Tage oder 12 Monate \*
 - Zuletzt freigeschaltete Erfolge \*
 
-\* Benötigt das Addon **Playnite Achievements**.
+\* Benötigt das Addon **Playnite Achievements**.<br>
+\*\* Benötigt das Addon **GameActivity**.
 
 **Anpassung**
 - Bereiche direkt auf der Startseite ein- und ausblenden und innerhalb ihrer Spalte verschieben
@@ -67,38 +72,17 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 3. Playnite neu starten.
 4. In der Seitenleiste auf das Haus-Symbol klicken.
 
-Für die Erfolge-Anzeigen zusätzlich Playnite Achievements installieren und dort einmal aktualisieren.
+### Benötigte Addons
 
-### Wichtig: Spielzeiten brauchen den Fork
+Um PlayniteHome richtig zu nutzen benötigst du folgende Addons.
 
-Das ursprüngliche HowLongToBeat-Addon von Lacro59 funktioniert zurzeit nicht zuverlässig. Bitte diesen Fork verwenden: [Walteppich/playnite-howlongtobeat-plugin v3.13-sdk615](https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615). Er stammt von einem Dritten und gehört nicht zu Playnite Home. Die Zeiten zuerst im Addon herunterladen; Playnite Home liest nur die gespeicherten Daten.
+| Addon | Wofür | Link |
+|---|---|---|
+| Playnite Achievements | Erfolge, Diagramm, zuletzt freigeschaltet | [justin-delano/PlayniteAchievements](https://github.com/justin-delano/PlayniteAchievements) |
+| GameActivity | „Deine Woche“ und „Stunden je Monat“ | [Lacro59/playnite-gameactivity-plugin](https://github.com/Lacro59/playnite-gameactivity-plugin) |
+| HowLongToBeat | Spielzeiten in Details, Banner und Reiter „Spielzeit“ | [Lacro59 (Original)](https://github.com/Lacro59/playnite-howlongtobeat-plugin) · [Walteppich (Fork)](https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615) |
 
-### Selbst bauen
-
-Voraussetzung ist Windows mit installiertem Playnite.
-
-1. Repository herunterladen und vollständig entpacken.
-2. `build.bat` starten. Das Skript erzeugt `PlayniteHome.pext`.
-3. `PlayniteHome.pext` doppelklicken und Playnite neu starten.
-
-Bei einer portablen Installation den Ordner angeben, in dem `Playnite.SDK.dll` liegt:
-
-```bat
-build.bat "D:\Playnite"
-```
-
-### Hinweise
-
-- Die Game-Pass-Liste nutzt eine nicht dokumentierte Schnittstelle von Microsoft und kann jederzeit ausfallen.
-- Neustart, Spielstart und die Position in der Seitenleiste nutzen interne Playnite-Funktionen. Ein Playnite-Update kann sie brechen.
-- Die Datenbank von Playnite Achievements wird nur gelesen, nie verändert.
-- Die Update-Prüfung fragt bei GitHub nach dem neuesten Release. Installiert wird erst nach deinem Klick.
-
-### Fehler melden
-
-Fehler und Ideen gerne als [Issue](https://github.com/Dixon40/PlayniteHome/issues) eintragen, am besten mit der Version von Playnite und Playnite Home.
-
----
+Das Original von HowLongToBeat funktioniert nicht bei allen. Falls keine Zeiten ankommen, den Fork verwenden. Die Zeiten zuerst im Addon herunterladen; Playnite Home liest nur die gespeicherten Daten. Diese Addons stammen von Dritten und gehören nicht zu Playnite Home.
 
 ## English
 
@@ -106,15 +90,19 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 ### Features
 
-**New in 0.40**
-- **Edit mode** right on the home page (pencil button): drag, show, hide and configure tiles, also via right-click
-- **Cover rows** with up to 6 lines per category, filter preset and sorting selectable in place
-- New look: framed sections, slim banner arrows, colored game status
+**New in 0.41**
+- **Statistics overview** with genres, stores and platforms, top 10, hours per month and release years
+- **Most played** podium
+- **What should I play?** with matching suggestions and a dice
+- **Your week** with playtime, comparison with last week and game of the week \*\*
+- **"Installed" cover row** sorted by install date (experimental)
+- **Add-on status** in the "Info" tab
 
 **Games**
 - **Large banner** with recently added, recently played and unplayed games
-- **Cover rows** for recently played, favorites, recently added, not played (random) and two filter presets, switchable via tabs or stacked, scrollable with arrows (5 to 50 covers, default 20)
-- **HowLongToBeat playtimes** in details and banner, plus **Next up** (see note below)
+- **Edit mode** right on the home page (pencil button): drag, show, hide and configure tiles
+- **Cover rows** for installed, recently played, favorites, recently added, not played (random) and two filter presets, switchable via tabs or stacked, scrollable with arrows (5 to 50 covers, default 20)
+- **HowLongToBeat playtimes** in details and banner, plus a "Playtime" tab (see required add-ons)
 - **New on PC Game Pass** (German market)
 - **Currently free** on Steam, Epic Games Store, GOG and IndieGala (mobile-only games excluded)
 - **Cover hover effects** (enlarge, lift, image zoom) with an optional play/install button
@@ -124,11 +112,12 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 **Statistics and achievements**
 - Total playtime, plus finished, started and unplayed games
-- Library size and number of installed games
+- Most played games and a detailed statistics overview
 - Achievement chart for the last 30 days or 12 months \*
 - Recently unlocked achievements \*
 
-\* Requires the **Playnite Achievements** add-on.
+\* Requires the **Playnite Achievements** add-on.<br>
+\*\* Requires the **GameActivity** add-on.
 
 **Customization**
 - Show, hide and drag sections within their column, right on the home page
@@ -148,11 +137,17 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 3. Restart Playnite.
 4. Click the house icon in the sidebar.
 
-For the achievement sections, also install Playnite Achievements and refresh it once.
+### Required add-ons
 
-### Important: playtimes require the fork
+To get the most out of PlayniteHome you need the following add-ons.
 
-The original HowLongToBeat add-on by Lacro59 currently does not work reliably. Please use this fork: [Walteppich/playnite-howlongtobeat-plugin v3.13-sdk615](https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615). It is maintained by a third party and is not part of Playnite Home. Download the times in the add-on first; Playnite Home only reads the stored data.
+| Add-on | Used for | Link |
+|---|---|---|
+| Playnite Achievements | Achievements, chart, recently unlocked | [justin-delano/PlayniteAchievements](https://github.com/justin-delano/PlayniteAchievements) |
+| GameActivity | "Your week" and "Hours per month" | [Lacro59/playnite-gameactivity-plugin](https://github.com/Lacro59/playnite-gameactivity-plugin) |
+| HowLongToBeat | Playtimes in details, banner and the "Playtime" tab | [Lacro59 (original)](https://github.com/Lacro59/playnite-howlongtobeat-plugin) · [Walteppich (fork)](https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615) |
+
+The original HowLongToBeat add-on does not work for everyone. If no times arrive, use the fork. Download the times in the add-on first; Playnite Home only reads the stored data. These add-ons are made by third parties and are not part of Playnite Home.
 
 ### Build from source
 

@@ -43,7 +43,7 @@ namespace PlayniteHome
     // Liest nur die gespeicherten Daten, fragt selbst nichts bei HowLongToBeat ab
     internal static class HltbStore
     {
-        private const string AddonId = "e08cd51f-9c9a-4ee3-a094-fde03b55492f";
+        internal const string AddonId = "e08cd51f-9c9a-4ee3-a094-fde03b55492f";
 
         private static readonly ConcurrentDictionary<string, Tuple<DateTime, HltbEntry>> cache =
             new ConcurrentDictionary<string, Tuple<DateTime, HltbEntry>>();
