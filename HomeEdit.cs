@@ -422,6 +422,7 @@ namespace PlayniteHome
                 Padding = new Thickness(7, 0, 7, 0),
                 Margin = new Thickness(4, 0, 0, 0)
             };
+            System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(button, true);
             if (tooltip != null)
             {
                 button.ToolTip = Loc.T(tooltip);

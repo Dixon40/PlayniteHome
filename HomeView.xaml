@@ -33,6 +33,7 @@
       <Setter Property="Margin" Value="-24,0"/>
     </Style>
     <Style x:Key="Flat" TargetType="Button">
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
       <Setter Property="Background" Value="#CC33363D"/>
       <Setter Property="Foreground" Value="White"/>
       <Setter Property="Padding" Value="22,9"/>
@@ -53,6 +54,7 @@
       </Setter>
     </Style>
     <Style x:Key="RowButton" TargetType="Button">
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
       <Setter Property="Foreground" Value="{DynamicResource PhText}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
@@ -89,7 +91,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Button Style="{x:Null}" Tag="{Binding Id}" Foreground="{DynamicResource PhText}" Cursor="Hand" Width="146" MinWidth="0" MaxWidth="146" Margin="0,0,12,0" VerticalAlignment="Top">
+                <Button WindowChrome.IsHitTestVisibleInChrome="True" Style="{x:Null}" Tag="{Binding Id}" Foreground="{DynamicResource PhText}" Cursor="Hand" Width="146" MinWidth="0" MaxWidth="146" Margin="0,0,12,0" VerticalAlignment="Top">
                   <Button.Template>
                     <ControlTemplate TargetType="Button">
                       <StackPanel Background="Transparent">
@@ -105,7 +107,7 @@
                             <TextBlock Text="✓" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                           </Border>
                           <Border x:Name="HoverFrame" CornerRadius="8" BorderThickness="2" BorderBrush="{DynamicResource PhAccent}" Opacity="0" IsHitTestVisible="False"/>
-                          <Button x:Name="CoverPlay" Style="{x:Null}" Tag="{Binding Id}" Content="{Binding PlayText}" Visibility="Collapsed" Focusable="False"
+                          <Button x:Name="CoverPlay" WindowChrome.IsHitTestVisibleInChrome="True" Style="{x:Null}" Tag="{Binding Id}" Content="{Binding PlayText}" Visibility="Collapsed" Focusable="False"
                                   Cursor="Hand" MinWidth="0" MinHeight="0" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12">
                             <Button.Template>
                               <ControlTemplate TargetType="Button">
@@ -248,7 +250,7 @@
             <ItemsControl x:Name="GpList" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Button Tag="{Binding Url}" Foreground="{DynamicResource PhText}" Cursor="Hand">
+                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" Foreground="{DynamicResource PhText}" Cursor="Hand">
                     <Button.Template>
                       <ControlTemplate TargetType="Button">
                         <DockPanel Background="Transparent" Margin="0,6">
@@ -296,7 +298,7 @@
             <ItemsControl x:Name="FreeList" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Button Tag="{Binding Url}" Foreground="{DynamicResource PhText}" Cursor="Hand">
+                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" Foreground="{DynamicResource PhText}" Cursor="Hand">
                     <Button.Template>
                       <ControlTemplate TargetType="Button">
                         <DockPanel Background="Transparent" Margin="0,6">
@@ -380,7 +382,7 @@
                 <TextBlock x:Name="WeekChange" FontSize="12" TextWrapping="Wrap"/>
                 <UniformGrid x:Name="WeekChart" Rows="1" Height="60" Margin="0,12,0,4"/>
                 <UniformGrid x:Name="WeekDays" Rows="1"/>
-                <Button x:Name="WeekGame" Foreground="{DynamicResource PhText}" Cursor="Hand" Margin="0,12,0,0">
+                <Button WindowChrome.IsHitTestVisibleInChrome="True" x:Name="WeekGame" Foreground="{DynamicResource PhText}" Cursor="Hand" Margin="0,12,0,0">
                   <Button.Template>
                     <ControlTemplate TargetType="Button">
                       <DockPanel Background="Transparent">
@@ -476,7 +478,7 @@
               <ItemsControl x:Name="NextList" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Button Tag="{Binding Id}" Foreground="{DynamicResource PhText}" Cursor="Hand">
+                    <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Id}" Foreground="{DynamicResource PhText}" Cursor="Hand">
                       <Button.Template>
                         <ControlTemplate TargetType="Button">
                           <DockPanel Background="Transparent" Margin="0,6">
@@ -508,7 +510,7 @@
               <ItemsControl x:Name="UnlockList" Focusable="False">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Button Tag="{Binding Id}" Foreground="{DynamicResource PhText}" Cursor="Hand">
+                    <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Id}" Foreground="{DynamicResource PhText}" Cursor="Hand">
                       <Button.Template>
                         <ControlTemplate TargetType="Button">
                           <DockPanel Background="Transparent" Margin="0,6">

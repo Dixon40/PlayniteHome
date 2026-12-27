@@ -41,6 +41,11 @@ namespace PlayniteHome
         // Neueste Version zuerst. Bei jeder neuen Version hier ergaenzen.
         private static readonly Release[] Releases =
         {
+            new Release { Version = new Version(0, 41, 1), Changes = new[]
+            {
+                Fixed("Knöpfe für Einstellungen und Bearbeiten reagierten mit manchen Themes nicht (z.B. Glassnite Desktop)",
+                    "The settings and edit buttons did not respond with some themes (e.g. Glassnite Desktop)")
+            } },
             new Release { Version = new Version(0, 41, 0), Changes = new[]
             {
                 New("Statistik-Übersicht: Kennzahlen, Genres, Stores und Plattformen, Top 10, Stunden je Monat und Erscheinungsjahre",
