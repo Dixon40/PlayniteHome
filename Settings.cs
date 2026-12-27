@@ -816,6 +816,25 @@ namespace PlayniteHome
         // Setzt der Update-Button der Startseite
         internal static bool OpenInfoTab;
 
+        private static void ShowLogo(UserControl view)
+        {
+            var image = view.FindName("InfoLogo") as System.Windows.Controls.Image;
+            using (var stream = typeof(HomeSettings).Assembly.GetManifestResourceStream("Logo.png"))
+            {
+                if (image == null || stream == null)
+                {
+                    return;
+                }
+
+                var bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                bitmap.BeginInit();
+                bitmap.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bitmap.StreamSource = stream;
+                bitmap.EndInit();
+                image.Source = bitmap;
+            }
+        }
+
         public static UserControl CreateView()
         {
             const string xaml = @"
@@ -1162,6 +1181,9 @@ namespace PlayniteHome
     </TabItem>
     <TabItem Header='{DynamicResource LOCPH_TabInfo}'>
       <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
+  <DockPanel>
+  <Image x:Name='InfoLogo' DockPanel.Dock='Right' Width='132' Height='129' VerticalAlignment='Top' Margin='0,14,24,0'
+         RenderOptions.BitmapScalingMode='HighQuality'/>
   <StackPanel Margin='10,14,24,24' MaxWidth='460' HorizontalAlignment='Left'>
     <TextBlock Text='Playnite Home' FontSize='22' FontWeight='Bold'/>
     <TextBlock Text='{Binding VersionText, Mode=OneWay}' Margin='0,2,0,6' Opacity='0.7'/>
@@ -1181,12 +1203,14 @@ namespace PlayniteHome
     <TextBlock Text='GamerPower.com · Microsoft / Xbox' TextWrapping='Wrap'/>
     <TextBlock Text='{DynamicResource LOCPH_BgCredit}' TextWrapping='Wrap' Margin='0,6,0,0'/>
   </StackPanel>
+  </DockPanel>
       </ScrollViewer>
     </TabItem>
   </TabControl>
   </DockPanel>
 </UserControl>";
             var view = (UserControl)XamlReader.Parse(xaml);
+            ShowLogo(view);
             if (OpenInfoTab)
             {
                 OpenInfoTab = false;

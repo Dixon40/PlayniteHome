@@ -100,18 +100,18 @@ namespace PlayniteHome
                 var bright = Mix(color, System.Windows.Media.Colors.White, 0.75);
                 return new Dictionary<string, Color>
                 {
-                    { "PageBg", Color.FromRgb(16, 16, 20) },
-                    { "OverlayBg", Color.FromRgb(28, 28, 34) },
-                    { "Text", Color.FromRgb(245, 244, 250) },
-                    { "Muted", Color.FromRgb(205, 204, 214) },
-                    { "Accent", bright },
-                    { "Accent2", Color.FromArgb(160, bright.R, bright.G, bright.B) },
-                    { "Percent", bright },
-                    { "CardBg", Color.FromArgb(125, 0, 0, 0) },
-                    { "CardBorder", Color.FromArgb(45, 255, 255, 255) },
-                    { "ButtonBg", Color.FromArgb(150, 40, 40, 48) },
-                    { "Track", Color.FromArgb(75, 255, 255, 255) },
-                    { "IconBg", Color.FromArgb(45, 255, 255, 255) }
+                    { "PhPageBg", Color.FromRgb(16, 16, 20) },
+                    { "PhOverlayBg", Color.FromRgb(28, 28, 34) },
+                    { "PhText", Color.FromRgb(245, 244, 250) },
+                    { "PhMuted", Color.FromRgb(205, 204, 214) },
+                    { "PhAccent", bright },
+                    { "PhAccent2", Color.FromArgb(160, bright.R, bright.G, bright.B) },
+                    { "PhPercent", bright },
+                    { "PhCardBg", Color.FromArgb(125, 0, 0, 0) },
+                    { "PhCardBorder", Color.FromArgb(45, 255, 255, 255) },
+                    { "PhButtonBg", Color.FromArgb(150, 40, 40, 48) },
+                    { "PhTrack", Color.FromArgb(75, 255, 255, 255) },
+                    { "PhIconBg", Color.FromArgb(45, 255, 255, 255) }
                 };
             }
 
@@ -122,18 +122,18 @@ namespace PlayniteHome
             var accent = Mix(color, light ? black : white, light ? 0.65 : 0.75);
             return new Dictionary<string, Color>
             {
-                { "PageBg", color },
-                { "OverlayBg", Mix(color, light ? white : black, 0.25) },
-                { "Text", text },
-                { "Muted", Mix(color, text, 0.82) },
-                { "Accent", accent },
-                { "Accent2", Color.FromArgb(160, accent.R, accent.G, accent.B) },
-                { "Percent", accent },
-                { "CardBg", Color.FromArgb(18, text.R, text.G, text.B) },
-                { "CardBorder", Color.FromArgb(40, text.R, text.G, text.B) },
-                { "ButtonBg", Color.FromArgb(35, text.R, text.G, text.B) },
-                { "Track", Color.FromArgb(55, text.R, text.G, text.B) },
-                { "IconBg", Color.FromArgb(30, text.R, text.G, text.B) }
+                { "PhPageBg", color },
+                { "PhOverlayBg", Mix(color, light ? white : black, 0.25) },
+                { "PhText", text },
+                { "PhMuted", Mix(color, text, 0.82) },
+                { "PhAccent", accent },
+                { "PhAccent2", Color.FromArgb(160, accent.R, accent.G, accent.B) },
+                { "PhPercent", accent },
+                { "PhCardBg", Color.FromArgb(18, text.R, text.G, text.B) },
+                { "PhCardBorder", Color.FromArgb(40, text.R, text.G, text.B) },
+                { "PhButtonBg", Color.FromArgb(35, text.R, text.G, text.B) },
+                { "PhTrack", Color.FromArgb(55, text.R, text.G, text.B) },
+                { "PhIconBg", Color.FromArgb(30, text.R, text.G, text.B) }
             };
         }
 

@@ -19,6 +19,7 @@ if not exist out mkdir out
   /reference:"%FW%\System.Drawing.dll" ^
   /reference:"%FW%\System.Windows.Forms.dll" ^
   /resource:HomeView.xaml,HomeView.xaml ^
+  /resource:Logo.png,Logo.png ^
   /resource:Background.xaml,Background.xaml ^
   /resource:Backgrounds\wave-a.png,Background.wave-a.png ^
   /resource:Backgrounds\wave-b.png,Background.wave-b.png ^
@@ -28,7 +29,7 @@ if not exist out mkdir out
   /resource:Backgrounds\bloom.png,Background.bloom.png ^
   /resource:Backgrounds\sheen.png,Background.sheen.png ^
   /resource:Backgrounds\contour.png,Background.contour.png ^
-  HomePlugin.cs HomeView.cs Achievements.cs Giveaways.cs Settings.cs OverlayWindow.cs Hltb.cs Updates.cs CoverRows.cs HomeBackground.cs ImageBackground.cs WhatsNew.cs Log.cs
+  HomePlugin.cs HomeView.cs HomeEdit.cs Achievements.cs Giveaways.cs Settings.cs OverlayWindow.cs Hltb.cs Updates.cs CoverRows.cs HomeBackground.cs ImageBackground.cs WhatsNew.cs Log.cs
 if errorlevel 1 goto failed
 copy /y extension.yaml out\ >nul
 copy /y THIRD-PARTY.txt out\ >nul

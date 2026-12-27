@@ -192,4 +192,32 @@
     <sys:String x:Key="LOCPH_WhatsNewFixed" xml:space="preserve">Fixed</sys:String>
     <sys:String x:Key="LOCPH_WhatsNewGitHub" xml:space="preserve">View on GitHub</sys:String>
     <sys:String x:Key="LOCPH_SetWhatsNew" xml:space="preserve">Show automatically after an update</sys:String>
+    <sys:String x:Key="LOCPH_EditStart" xml:space="preserve">Edit home page</sys:String>
+    <sys:String x:Key="LOCPH_EditTitle" xml:space="preserve">Edit mode</sys:String>
+    <sys:String x:Key="LOCPH_EditHint" xml:space="preserve">Drag a tile onto another one</sys:String>
+    <sys:String x:Key="LOCPH_EditAdd" xml:space="preserve">+ Element</sys:String>
+    <sys:String x:Key="LOCPH_EditDone" xml:space="preserve">Done</sys:String>
+    <sys:String x:Key="LOCPH_EditHide" xml:space="preserve">Hide</sys:String>
+    <sys:String x:Key="LOCPH_EditOptions" xml:space="preserve">Options</sys:String>
+    <sys:String x:Key="LOCPH_EditUp" xml:space="preserve">Move up</sys:String>
+    <sys:String x:Key="LOCPH_EditDown" xml:space="preserve">Move down</sys:String>
+    <sys:String x:Key="LOCPH_EditLines" xml:space="preserve">Lines</sys:String>
+    <sys:String x:Key="LOCPH_EditOn" xml:space="preserve">On</sys:String>
+    <sys:String x:Key="LOCPH_EditOff" xml:space="preserve">Off</sys:String>
+    <sys:String x:Key="LOCPH_EditSlides" xml:space="preserve">Games in banner</sys:String>
+    <sys:String x:Key="LOCPH_EditSeconds" xml:space="preserve">Seconds per image</sys:String>
+    <sys:String x:Key="LOCPH_EditFade" xml:space="preserve">Cross-fade</sys:String>
+    <sys:String x:Key="LOCPH_EditCovers" xml:space="preserve">Covers per row</sys:String>
+    <sys:String x:Key="LOCPH_EditTabs" xml:space="preserve">Single row with tabs</sys:String>
+    <sys:String x:Key="LOCPH_EditEntries" xml:space="preserve">Entries</sys:String>
+    <sys:String x:Key="LOCPH_EditShow" xml:space="preserve">Show tile</sys:String>
+    <sys:String x:Key="LOCPH_EditNothing" xml:space="preserve">All tiles are visible.</sys:String>
+    <sys:String x:Key="LOCPH_EditDrop" xml:space="preserve">Drop here</sys:String>
+    <sys:String x:Key="LOCPH_EditColumnOnly" xml:space="preserve">Only within this column</sys:String>
+    <sys:String x:Key="LOCPH_EditPreset" xml:space="preserve">Preset</sys:String>
+    <sys:String x:Key="LOCPH_EditSort" xml:space="preserve">Sort by</sys:String>
+    <sys:String x:Key="LOCPH_EditDuration" xml:space="preserve">Duration in ms</sys:String>
+    <sys:String x:Key="LOCPH_EditHover" xml:space="preserve">Cover effect</sys:String>
+    <sys:String x:Key="LOCPH_EditRowOptions" xml:space="preserve">Preset and sorting</sys:String>
+    <sys:String x:Key="LOCPH_EditPickPreset" xml:space="preserve">Choose a preset first</sys:String>
 </ResourceDictionary>

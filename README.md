@@ -25,6 +25,11 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 ### Funktionen
 
+**Neu in 0.40**
+- **Bearbeitungsmodus** direkt auf der Startseite (Stift-Knopf): Kacheln verschieben, ein- und ausblenden und einstellen, auch per Rechtsklick
+- **Cover-Reihen** mit bis zu 6 Zeilen je Kategorie, Filterpreset und Sortierung direkt wählbar
+- Neuer Look: Rahmen um die Bereiche, schmale Banner-Pfeile, farbiger Spielstatus
+
 **Spiele**
 - **Großes Banner** mit neu hinzugefügten, zuletzt gespielten und noch nicht gespielten Spielen
 - **Cover-Reihen** für Zuletzt gespielt, Favoriten, Neu hinzugefügt, Nicht gespielt (zufällig) und zwei Filterpresets, per Tabs umschaltbar oder untereinander, per Pfeil blätterbar (5 bis 50 Cover, Standard 20)
@@ -45,7 +50,7 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 \* Benötigt das Addon **Playnite Achievements**.
 
 **Anpassung**
-- Bereiche ein- und ausblenden und innerhalb ihrer Spalte sortieren
+- Bereiche direkt auf der Startseite ein- und ausblenden und innerhalb ihrer Spalte verschieben
 - Heller Modus, dunkler Modus oder Hintergrund und Farben deines Playnite-Themes.
 - **Crossbar als Standard-Hintergrund**, animiert und nur für Playnite Home: sechs Animationen, freie Farbe, Stärke und Geschwindigkeit, mit jedem Playnite-Theme
 - Animierte Themes (Experimental) z.b Crossbar (https://github.com/danitesler/playnite-extensions) thx.danitesler werden auch unterstützt
@@ -101,6 +106,11 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 ### Features
 
+**New in 0.40**
+- **Edit mode** right on the home page (pencil button): drag, show, hide and configure tiles, also via right-click
+- **Cover rows** with up to 6 lines per category, filter preset and sorting selectable in place
+- New look: framed sections, slim banner arrows, colored game status
+
 **Games**
 - **Large banner** with recently added, recently played and unplayed games
 - **Cover rows** for recently played, favorites, recently added, not played (random) and two filter presets, switchable via tabs or stacked, scrollable with arrows (5 to 50 covers, default 20)
@@ -121,7 +131,7 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 \* Requires the **Playnite Achievements** add-on.
 
 **Customization**
-- Show, hide and reorder sections within their column
+- Show, hide and drag sections within their column, right on the home page
 - Light mode, dark mode, or the background and colors of your Playnite theme
 - **Crossbar as the default background**, animated and for Playnite Home only: six animations, any color, strength and speed, with any Playnite theme
 - Animated themes (experimental)—for example, Crossbar (https://github.com/danitesler/playnite-extensions) thanks to danitesler—are also supported.

@@ -25,6 +25,7 @@ namespace PlayniteHome
         {
             public Version Version;
             public Change[] Changes;
+            public bool Teaser; // Ausblick unter der Liste
         }
 
         private static Change New(string de, string en)
@@ -40,6 +41,27 @@ namespace PlayniteHome
         // Neueste Version zuerst. Bei jeder neuen Version hier ergaenzen.
         private static readonly Release[] Releases =
         {
+            new Release { Version = new Version(0, 40, 0), Teaser = true, Changes = new[]
+            {
+                New("Bearbeitungsmodus direkt auf der Startseite (Stift-Knopf): Kacheln verschieben, ein- und ausblenden und einstellen",
+                    "Edit mode right on the home page (pencil button): drag tiles, show, hide and configure them"),
+                New("Rechtsklick auf eine Kachel öffnet ihre Optionen",
+                    "Right-click a tile to open its options"),
+                New("Cover-Reihen: je Kategorie bis zu 6 Zeilen, Reihenfolge, Sortierung und Filterpreset direkt wählbar",
+                    "Cover rows: up to 6 lines per category, order, sorting and filter preset selectable in place"),
+                New("Rahmen um Kategorien, Banner, Game Pass und Gerade kostenlos",
+                    "Framed cards for categories, banner, Game Pass and free games"),
+                New("Logo im Tab \"Info\"",
+                    "Logo in the \"Info\" tab"),
+                New("Banner-Pfeile schmal neben dem Bild, wie bei den Cover-Reihen",
+                    "Slim banner arrows beside the image, matching the cover rows"),
+                New("Spielstatus in drei Farben und gleichmäßig verteilt",
+                    "Game status in three colors, evenly spaced"),
+                Fixed("Fehlermeldung beim Ändern von Werten mit manchen Themes (BorderBrush)",
+                    "Error message when changing values with some themes (BorderBrush)"),
+                Fixed("Filterpreset-Reihen ohne ausgewähltes Preset sind jetzt ausgeschaltet",
+                    "Filter preset rows without a selected preset are now switched off")
+            } },
             new Release { Version = new Version(0, 38, 0), Changes = new[]
             {
                 New("Eigenes Bild als Hintergrund mit Zoom, Schwenk, Unschärfe, Abdunkeln, Sättigung, Farbton und Vignette",
@@ -156,6 +178,10 @@ namespace PlayniteHome
                     });
                     AddGroup(content, release, false, german);
                     AddGroup(content, release, true, german);
+                    if (release.Teaser && release == releases[0])
+                    {
+                        AddTeaser(content, german);
+                    }
                 }
 
                 var window = new Window
@@ -210,6 +236,17 @@ namespace PlayniteHome
             {
                 Log.Warn(ex, "Was-ist-neu-Fenster nicht angezeigt");
             }
+        }
+
+        private static void AddTeaser(StackPanel content, bool german)
+        {
+            var text = new TextBlock { Margin = new Thickness(0, 14, 0, 8) };
+            text.Inlines.Add(new System.Windows.Documents.Run(german
+                ? "In der nächsten Version kommt noch viel mehr "
+                : "Much more is coming in the next version "));
+            text.Inlines.Add(new System.Windows.Documents.Run("Stay Tuned")
+                { FontWeight = FontWeights.Bold, FontStyle = FontStyles.Italic });
+            content.Children.Add(text);
         }
 
         private static void AddGroup(StackPanel content, Release release, bool fix, bool german)

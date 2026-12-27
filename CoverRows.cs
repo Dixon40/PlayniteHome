@@ -19,6 +19,7 @@ namespace PlayniteHome
         public string Key { get; set; }
         public bool Visible { get; set; }
         public string Sort { get; set; }
+        public int Lines { get; set; } // Zeilen untereinander
         public Guid PresetId { get; set; }
 
         public string Title
@@ -54,14 +55,17 @@ namespace PlayniteHome
             {
                 if (Keys.Contains(item.Key) && result.All(x => x.Key != item.Key))
                 {
-                    result.Add(new CoverRowOption { Key = item.Key, Visible = item.Visible, PresetId = item.PresetId,
+                    result.Add(new CoverRowOption { Key = item.Key, Visible = item.Visible && (!item.IsPreset || item.PresetId != Guid.Empty),
+                        PresetId = item.PresetId,
+                        Lines = Math.Max(1, Math.Min(6, item.Lines)),
                         Sort = item.Sort ?? DefaultSort(item.Key) });
                 }
             }
 
             foreach (var key in Keys.Where(k => result.All(x => x.Key != k)))
             {
-                result.Add(new CoverRowOption { Key = key, Visible = true, Sort = DefaultSort(key) });
+                result.Add(new CoverRowOption { Key = key, Visible = !key.StartsWith("Preset", StringComparison.Ordinal),
+                    Sort = DefaultSort(key), Lines = 1 });
             }
 
             return result;
@@ -134,6 +138,76 @@ namespace PlayniteHome
         }
     }
 
+    // Ordnet die Cover in mehreren Zeilen an, Seite fuer Seite nebeneinander
+    public class CoverPanel : Panel
+    {
+        private const double Item = 158;
+        private const double Gap = 14;
+        private double rowHeight;
+
+        public static readonly DependencyProperty ColumnsProperty = DependencyProperty.RegisterAttached("Columns", typeof(int), typeof(CoverPanel),
+            new FrameworkPropertyMetadata(7, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure));
+
+        public static readonly DependencyProperty LinesProperty = DependencyProperty.RegisterAttached("Lines", typeof(int), typeof(CoverPanel),
+            new FrameworkPropertyMetadata(1, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsMeasure));
+
+        private int Columns
+        {
+            get { return Math.Max(1, (int)GetValue(ColumnsProperty)); }
+        }
+
+        private int Lines
+        {
+            get { return Math.Max(1, (int)GetValue(LinesProperty)); }
+        }
+
+        protected override Size MeasureOverride(Size availableSize)
+        {
+            rowHeight = 0;
+            foreach (UIElement child in InternalChildren)
+            {
+                child.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                rowHeight = Math.Max(rowHeight, child.DesiredSize.Height);
+            }
+
+            var count = InternalChildren.Count;
+            if (count == 0)
+            {
+                return new Size();
+            }
+
+            if (Lines == 1)
+            {
+                return new Size(count * Item, rowHeight);
+            }
+
+            var pageSize = Columns * Lines;
+            var pages = (count + pageSize - 1) / pageSize;
+            var used = Math.Min(Lines, (count + Columns - 1) / Columns);
+            return new Size(pages * Columns * Item, used * rowHeight + (used - 1) * Gap);
+        }
+
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            var pageSize = Columns * Lines;
+            for (var i = 0; i < InternalChildren.Count; i++)
+            {
+                var x = i * Item;
+                var y = 0.0;
+                if (Lines > 1)
+                {
+                    var inPage = i % pageSize;
+                    x = (i / pageSize * Columns + inPage % Columns) * Item;
+                    y = (inPage / Columns) * (rowHeight + Gap);
+                }
+
+                InternalChildren[i].Arrange(new Rect(x, y, Item, rowHeight));
+            }
+
+            return finalSize;
+        }
+    }
+
     // Eine Reihe auf der Startseite samt Pfeilen und Blaettern
     internal class CoverRowView
     {
@@ -153,26 +227,43 @@ namespace PlayniteHome
         public bool PlayOnHover;
 
         private Button hovered;
+        private readonly Border card;
         private int perPage = 7; // richtet sich nach der Breite
         private double offset;
         private int total;
+        private readonly int lines;
 
-        public CoverRowView(DataTemplate template, string key, string title, int count)
+        public CoverRowView(DataTemplate template, string key, string title, int count, int lineCount)
         {
+            lines = Math.Max(1, lineCount);
             Key = key;
             Title = title;
             total = count;
 
             var panel = (StackPanel)template.LoadContent();
-            Root = panel;
+            card = new Border { Child = panel };
+            Root = card;
             Header = (TextBlock)panel.Children[0];
-            Header.Text = title;
+            // Blauer Balken, Name und Anzahl der Spiele
+            // Auf der Grundlinie und nur so hoch wie die Grossbuchstaben
+            var mark = new Border { Width = 4, Height = 13, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 0, 9, 0) };
+            mark.SetResourceReference(Border.BackgroundProperty, "PhAccent");
+            var bar = new System.Windows.Documents.InlineUIContainer(mark) { BaselineAlignment = BaselineAlignment.Baseline };
+            var number = new System.Windows.Documents.Run("   " + count) { FontSize = 13, FontWeight = FontWeights.Normal };
+            number.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "PhMuted");
+            Header.Inlines.Clear();
+            Header.Inlines.Add(bar);
+            Header.Inlines.Add(new System.Windows.Documents.Run(title));
+            Header.Inlines.Add(number);
 
             var dock = (DockPanel)panel.Children[1];
             left = (Button)dock.Children[0];
             right = (Button)dock.Children[1];
             grid = (Grid)((Viewbox)dock.Children[2]).Child;
             List = (ItemsControl)((StackPanel)grid.Children[0]).Children[0];
+            List.ItemsPanel = new ItemsPanelTemplate(new FrameworkElementFactory(typeof(CoverPanel)));
+            List.SetValue(CoverPanel.LinesProperty, lines);
+            List.SetValue(CoverPanel.ColumnsProperty, perPage);
             List.RenderTransform = shift;
             List.AddHandler(UIElement.MouseMoveEvent, new MouseEventHandler((x, e) => SetHover(CardAt(e.OriginalSource))));
             List.MouseLeave += (x, e) => SetHover(null);
@@ -182,6 +273,29 @@ namespace PlayniteHome
             // So viele Cover wie passen, damit sie bei jeder Fensterbreite etwa gleich gross bleiben
             dock.SizeChanged += (x, e) => Arrange(e);
             Scroll(0);
+        }
+
+        // Feld um die Kategorie. Es ragt seitlich in den Rand, damit die Cover
+        // gleich gross bleiben und die Pfeile mit im Feld liegen
+        public void SetFramed(bool framed)
+        {
+            if (framed)
+            {
+                card.Margin = new Thickness(-24, 0, -24, 18);
+                card.Padding = new Thickness(23, 12, 23, 0);
+                card.BorderThickness = new Thickness(1);
+                card.CornerRadius = new CornerRadius(10);
+                card.SetResourceReference(Border.BackgroundProperty, "PhCardBg");
+                card.SetResourceReference(Border.BorderBrushProperty, "PhCardBorder");
+            }
+            else
+            {
+                card.Margin = new Thickness(0);
+                card.Padding = new Thickness(0);
+                card.BorderThickness = new Thickness(0);
+                card.ClearValue(Border.BackgroundProperty);
+                card.ClearValue(Border.BorderBrushProperty);
+            }
         }
 
         private void Arrange(SizeChangedEventArgs e)
@@ -196,7 +310,9 @@ namespace PlayniteHome
             var virtualWidth = fits * Item - 12;
             // Je 6 Einheiten Luft links und rechts, damit vergroesserte Cover nicht abgeschnitten werden
             grid.Width = virtualWidth + 12;
-            left.Height = right.Height = 195 * (width + 12) / (virtualWidth + 12);
+            var used = Math.Max(1, Math.Min(lines, (total + fits - 1) / fits));
+            left.Height = right.Height = (195 + (used - 1) * 279) * (width + 12) / (virtualWidth + 12);
+            List.SetValue(CoverPanel.ColumnsProperty, fits);
             if (fits != perPage)
             {
                 perPage = fits;
@@ -312,7 +428,9 @@ namespace PlayniteHome
 
         private void Scroll(double distance)
         {
-            var max = Math.Max(0, (total - perPage) * Item);
+            var max = lines == 1
+                ? Math.Max(0, (total - perPage) * Item)
+                : Math.Max(0, ((total + perPage * lines - 1) / (perPage * lines) - 1) * perPage * Item);
             offset = Math.Max(0, Math.Min(max, offset + distance));
 
             if (distance == 0)

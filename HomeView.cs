@@ -54,7 +54,7 @@ namespace PlayniteHome
         public Game Game;
     }
 
-    internal class HomeView
+    internal partial class HomeView
     {
         private static readonly string[] DoneNames =
             { "completed", "beaten", "abgeschlossen", "durchgespielt", "beendet" };
@@ -206,12 +206,13 @@ namespace PlayniteHome
             });
             CheckUpdateButton();
             ApplyTheme();
+            InitEditMode();
 
             slideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds)) };
             slideTimer.Tick += (x, e) =>
             {
                 // Pause, solange die Maus auf dem Banner ist oder ein Overlay offen ist
-                if (IsSectionVisible("Banner") && !Find<FrameworkElement>("Hero").IsMouseOver &&
+                if (!editing && IsSectionVisible("Banner") && !Find<FrameworkElement>("Hero").IsMouseOver &&
                     Find<FrameworkElement>("Overlay").Visibility != Visibility.Visible &&
                     Find<FrameworkElement>("AchOverlay").Visibility != Visibility.Visible)
                 {
@@ -291,34 +292,34 @@ namespace PlayniteHome
 
         private static readonly Dictionary<string, string> LightColors = new Dictionary<string, string>
         {
-            { "PageBg", "#FFFFFF" },
-            { "CardBg", "#FFFFFF" },
-            { "OverlayBg", "#FFFFFF" },
-            { "CardBorder", "#E3E6EA" },
-            { "Text", "#1B1B1B" },
-            { "Muted", "#666666" },
-            { "Accent", "#005FB8" },
-            { "Accent2", "#3D7DB5" },
-            { "ButtonBg", "#EEF0F3" },
-            { "Track", "#DDE0E4" },
-            { "IconBg", "#DCE9F8" },
-            { "Percent", "#A0521D" }
+            { "PhPageBg", "#FFFFFF" },
+            { "PhCardBg", "#FFFFFF" },
+            { "PhOverlayBg", "#FFFFFF" },
+            { "PhCardBorder", "#E3E6EA" },
+            { "PhText", "#1B1B1B" },
+            { "PhMuted", "#666666" },
+            { "PhAccent", "#005FB8" },
+            { "PhAccent2", "#3D7DB5" },
+            { "PhButtonBg", "#EEF0F3" },
+            { "PhTrack", "#DDE0E4" },
+            { "PhIconBg", "#DCE9F8" },
+            { "PhPercent", "#A0521D" }
         };
 
         private static readonly Dictionary<string, string> DarkColors = new Dictionary<string, string>
         {
-            { "PageBg", "#1F1F1F" },
-            { "CardBg", "#2B2B2B" },
-            { "OverlayBg", "#2B2B2B" },
-            { "CardBorder", "#3D3D3D" },
-            { "Text", "#F2F2F2" },
-            { "Muted", "#B0B0B0" },
-            { "Accent", "#60CDFF" },
-            { "Accent2", "#8ABBE6" },
-            { "ButtonBg", "#3A3A3A" },
-            { "Track", "#484848" },
-            { "IconBg", "#243B52" },
-            { "Percent", "#E5A26B" }
+            { "PhPageBg", "#1F1F1F" },
+            { "PhCardBg", "#2B2B2B" },
+            { "PhOverlayBg", "#2B2B2B" },
+            { "PhCardBorder", "#3D3D3D" },
+            { "PhText", "#F2F2F2" },
+            { "PhMuted", "#B0B0B0" },
+            { "PhAccent", "#60CDFF" },
+            { "PhAccent2", "#8ABBE6" },
+            { "PhButtonBg", "#3A3A3A" },
+            { "PhTrack", "#484848" },
+            { "PhIconBg", "#243B52" },
+            { "PhPercent", "#E5A26B" }
         };
 
         private void ApplyTheme()
@@ -437,19 +438,19 @@ namespace PlayniteHome
                 new SolidColorBrush(light ? Color.FromRgb(43, 43, 43) : Colors.White));
 
             // Durchsichtig, damit der Fensterhintergrund des Themes sichtbar ist
-            view.Resources["PageBg"] = Brushes.Transparent;
-            view.Resources["Text"] = new SolidColorBrush(text);
-            view.Resources["Muted"] = ThemeBrush("TextBrushDarker", Tint(text, 170));
-            view.Resources["Accent"] = ThemeBrush("GlyphBrush", new SolidColorBrush(text));
-            view.Resources["Accent2"] = Tint(ThemeColor("GlyphBrush", text), 160);
-            view.Resources["Percent"] = ThemeBrush("GlyphBrush", new SolidColorBrush(text));
-            view.Resources["CardBg"] = Tint(text, 18);
-            view.Resources["CardBorder"] = Tint(text, 40);
-            view.Resources["ButtonBg"] = Tint(text, 35);
-            view.Resources["Track"] = Tint(text, 55);
-            view.Resources["IconBg"] = Tint(text, 30);
+            view.Resources["PhPageBg"] = Brushes.Transparent;
+            view.Resources["PhText"] = new SolidColorBrush(text);
+            view.Resources["PhMuted"] = ThemeBrush("TextBrushDarker", Tint(text, 170));
+            view.Resources["PhAccent"] = ThemeBrush("GlyphBrush", new SolidColorBrush(text));
+            view.Resources["PhAccent2"] = Tint(ThemeColor("GlyphBrush", text), 160);
+            view.Resources["PhPercent"] = ThemeBrush("GlyphBrush", new SolidColorBrush(text));
+            view.Resources["PhCardBg"] = Tint(text, 18);
+            view.Resources["PhCardBorder"] = Tint(text, 40);
+            view.Resources["PhButtonBg"] = Tint(text, 35);
+            view.Resources["PhTrack"] = Tint(text, 55);
+            view.Resources["PhIconBg"] = Tint(text, 30);
             // Ohne eigene Animation bekommt das Overlay den Fensterhintergrund des Themes
-            view.Resources["OverlayBg"] = settings.Options.ThemeOverlays
+            view.Resources["PhOverlayBg"] = settings.Options.ThemeOverlays
                 ? ThemeBrush("WindowBackgourndBrush", popup)
                 : popup;
         }
@@ -852,13 +853,13 @@ namespace PlayniteHome
                 try
                 {
                     string title;
-                    var list = CoverSource.Games(api, games, option, count, out title);
+                    var list = CoverSource.Games(api, games, option, Math.Max(count, option.Lines * 12), out title);
                     if (list == null || list.Count == 0)
                     {
                         continue;
                     }
 
-                    var row = new CoverRowView(template, option.Key, title, list.Count);
+                    var row = new CoverRowView(template, option.Key, title, list.Count, option.Lines);
                     rows.Add(row);
                     host.Children.Add(row.Root);
                     row.Hover = settings.Options.CoverHover;
@@ -920,6 +921,9 @@ namespace PlayniteHome
             var collapsed = settings.Options.RowsCollapsed;
             var selected = rows.FirstOrDefault(r => r.Key == settings.Options.SelectedRow) ?? rows.FirstOrDefault();
             var tabs = Find<WrapPanel>("RowTabs");
+            // Mit Tabs ein Feld um alles, sonst hat jede Kategorie ihr eigenes
+            var frame = Find<Border>("RecentFrame");
+            frame.Style = collapsed ? (Style)view.Resources["Frame"] : null;
             tabs.Children.Clear();
             tabs.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
             Find<Button>("RowsToggle").Content = collapsed ? "▼" : "▲";
@@ -930,6 +934,7 @@ namespace PlayniteHome
             {
                 row.Root.Visibility = !collapsed || row == selected ? Visibility.Visible : Visibility.Collapsed;
                 row.Header.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+                row.SetFramed(!collapsed);
                 if (!collapsed)
                 {
                     continue;
@@ -951,8 +956,8 @@ namespace PlayniteHome
                 }
                 else
                 {
-                    tab.SetResourceReference(Control.BackgroundProperty, "ButtonBg");
-                    tab.SetResourceReference(Control.ForegroundProperty, "Text");
+                    tab.SetResourceReference(Control.BackgroundProperty, "PhButtonBg");
+                    tab.SetResourceReference(Control.ForegroundProperty, "PhText");
                 }
 
                 tab.Click += (x, e) => Run(() =>
@@ -1225,7 +1230,7 @@ namespace PlayniteHome
                     VerticalAlignment = VerticalAlignment.Bottom,
                     ToolTip = (byMonth ? start.ToString("MMMM yyyy", Loc.Culture) : Loc.Date(start)) + ": " + counts[i]
                 };
-                barElement.SetResourceReference(Border.BackgroundProperty, counts[i] == 0 ? "Track" : "Accent");
+                barElement.SetResourceReference(Border.BackgroundProperty, counts[i] == 0 ? "PhTrack" : "PhAccent");
                 chart.Children.Add(barElement);
             }
 
