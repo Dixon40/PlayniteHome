@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="branding/overlay.jpg" alt="PlayniteHome – Your Games. Your Home." width="640">
+  <img src="branding/overlay.png" alt="PlayniteHome – Your Games. Your Home." width="640">
 </p>
 
 <p align="center">
