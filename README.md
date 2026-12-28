@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <img src="branding/overlay.jpg" alt="PlayniteHome – Your Games. Your Home." width="640">
+</p>
+
+<p align="center">
   
   <em>A home page for Playnite 10 in desktop mode</em>
 </p>
