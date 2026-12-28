@@ -182,7 +182,7 @@ namespace PlayniteHome
                 var label = new TextBlock
                 {
                     Text = Loc.Culture.DateTimeFormat.GetShortestDayName(day.DayOfWeek),
-                    FontSize = 11,
+                    FontSize = 12.5,
                     TextAlignment = TextAlignment.Center,
                     FontWeight = day == today ? FontWeights.Bold : FontWeights.Normal
                 };

@@ -37,6 +37,15 @@
     <sys:String x:Key="LOCPH_SetRemember" xml:space="preserve">Größe und Position der Overlays speichern</sys:String>
     <sys:String x:Key="LOCPH_SetAppearance" xml:space="preserve">Darstellung</sys:String>
     <sys:String x:Key="LOCPH_SetThemeOverlays" xml:space="preserve">Auch in den Overlays</sys:String>
+    <sys:String x:Key="LOCPH_SetAnimations" xml:space="preserve">Animationen in der Spielbeschreibung abspielen</sys:String>
+    <sys:String x:Key="LOCPH_SetMediaWidth" xml:space="preserve">Höchste Breite von Bildern und Videos in der Beschreibung</sys:String>
+    <sys:String x:Key="LOCPH_SetDetailBanner" xml:space="preserve">Hintergrundbild des Spiels als Banner in den Details</sys:String>
+    <sys:String x:Key="LOCPH_SetDetailLogo" xml:space="preserve">Spiellogo statt Titel (Extra Metadata Loader)</sys:String>
+    <sys:String x:Key="LOCPH_SetDetailChips" xml:space="preserve">Info-Schildchen in den Details</sys:String>
+    <sys:String x:Key="LOCPH_SetDetailShots" xml:space="preserve">Screenshots in den Details (Screenshot Utilities)</sys:String>
+    <sys:String x:Key="LOCPH_DetailShots" xml:space="preserve">Screenshots</sys:String>
+    <sys:String x:Key="LOCPH_ChipCritic" xml:space="preserve">Kritiker {0}</sys:String>
+    <sys:String x:Key="LOCPH_ChipUser" xml:space="preserve">Spieler {0}</sys:String>
     <sys:String x:Key="LOCPH_SetDark" xml:space="preserve">Dunkler Modus</sys:String>
     <sys:String x:Key="LOCPH_SetGameCount" xml:space="preserve">Anzahl der Spiele</sys:String>
     <sys:String x:Key="LOCPH_SetBanner" xml:space="preserve">Oberes Banner</sys:String>
@@ -106,6 +115,7 @@
     <sys:String x:Key="LOCPH_NextNotInstalled" xml:space="preserve">Nicht installiert</sys:String>
     <sys:String x:Key="LOCPH_NextNone" xml:space="preserve">Keine Spielzeiten gefunden. Lade im Addon HowLongToBeat die Daten für deine ungespielten Spiele.</sys:String>
     <sys:String x:Key="LOCPH_DetailAch" xml:space="preserve">Erfolge</sys:String>
+    <sys:String x:Key="LOCPH_DetailText" xml:space="preserve">Beschreibung</sys:String>
     <sys:String x:Key="LOCPH_SetDetailAch" xml:space="preserve">Erfolge in der Detailansicht anzeigen</sys:String>
     <sys:String x:Key="LOCPH_SetDetailAchCount" xml:space="preserve">Sichtbare Erfolge in der Detailansicht (Rest per Scrollen)</sys:String>
     <sys:String x:Key="LOCPH_TabMain" xml:space="preserve">Haupt</sys:String>
@@ -148,6 +158,12 @@
     <sys:String x:Key="LOCPH_RowsCollapse" xml:space="preserve">Nur eine Reihe zeigen</sys:String>
     <sys:String x:Key="LOCPH_RowsExpand" xml:space="preserve">Alle Reihen zeigen</sys:String>
     <sys:String x:Key="LOCPH_TabBackground" xml:space="preserve">Hintergrund</sys:String>
+    <sys:String x:Key="LOCPH_SetFogTitle" xml:space="preserve">Spiele-Nebel im Hintergrund</sys:String>
+    <sys:String x:Key="LOCPH_SetFog" xml:space="preserve">Spielehintergründe leicht als Nebel ein- und ausblenden</sys:String>
+    <sys:String x:Key="LOCPH_SetFogInstalled" xml:space="preserve">Nur installierte Spiele</sys:String>
+    <sys:String x:Key="LOCPH_SetFogStrength" xml:space="preserve">Sichtbarkeit (%)</sys:String>
+    <sys:String x:Key="LOCPH_SetFogCount" xml:space="preserve">Anzahl Bilder gleichzeitig</sys:String>
+    <sys:String x:Key="LOCPH_SetFogDuration" xml:space="preserve">Anzeigedauer je Bild (Sekunden)</sys:String>
     <sys:String x:Key="LOCPH_BgSource" xml:space="preserve">Hintergrund von Playnite Home</sys:String>
     <sys:String x:Key="LOCPH_BgLight" xml:space="preserve">Heller Modus</sys:String>
     <sys:String x:Key="LOCPH_BgOwn" xml:space="preserve">Crossbar (Standard-Theme)</sys:String>
@@ -267,6 +283,10 @@
     <sys:String x:Key="LOCPH_InfoActivity" xml:space="preserve">GameActivity: für „Deine Woche“ und „Stunden je Monat“ in der Statistik.</sys:String>
     <sys:String x:Key="LOCPH_InfoAchievementsButton" xml:space="preserve">Zu Playnite Achievements</sys:String>
     <sys:String x:Key="LOCPH_InfoActivityButton" xml:space="preserve">Zu GameActivity</sys:String>
+    <sys:String x:Key="LOCPH_InfoShots" xml:space="preserve">Screenshot Utilities: Screenshots in den Spieldetails (optional)</sys:String>
+    <sys:String x:Key="LOCPH_InfoShotsButton" xml:space="preserve">Zu Screenshot Utilities</sys:String>
+    <sys:String x:Key="LOCPH_InfoLogo" xml:space="preserve">Extra Metadata Loader: Spiellogos in den Spieldetails (optional)</sys:String>
+    <sys:String x:Key="LOCPH_InfoLogoButton" xml:space="preserve">Zu Extra Metadata Loader</sys:String>
     <sys:String x:Key="LOCPH_AddonOk" xml:space="preserve">✓ Installiert, Daten gefunden</sys:String>
     <sys:String x:Key="LOCPH_AddonNoData" xml:space="preserve">! Installiert, aber noch keine Daten. Im Addon einmal Daten laden bzw. ein Spiel spielen.</sys:String>
     <sys:String x:Key="LOCPH_AddonMissing" xml:space="preserve">✗ Nicht installiert oder deaktiviert</sys:String>

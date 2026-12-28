@@ -60,10 +60,10 @@ namespace PlayniteHome
                     Padding = new Thickness(16, 6, 16, 7),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
-                    Child = new TextBlock { Text = targetText, Foreground = Brushes.Black, FontWeight = FontWeights.SemiBold, FontSize = 14 }
+                    Child = new TextBlock { Text = targetText, Foreground = Brushes.Black, FontWeight = FontWeights.SemiBold, FontSize = 15.5 }
                 }
             };
-            chipText = new TextBlock { Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, FontSize = 13 };
+            chipText = new TextBlock { Foreground = Brushes.White, FontWeight = FontWeights.SemiBold, FontSize = 14.5 };
             chip = new Border
             {
                 Background = new SolidColorBrush(Color.FromArgb(245, 30, 26, 42)),

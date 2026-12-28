@@ -338,7 +338,7 @@ namespace PlayniteHome
             var mark = new Border { Width = 4, Height = 13, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 0, 9, 0) };
             mark.SetResourceReference(Border.BackgroundProperty, "PhAccent");
             var bar = new System.Windows.Documents.InlineUIContainer(mark) { BaselineAlignment = BaselineAlignment.Baseline };
-            var number = new System.Windows.Documents.Run("   " + count) { FontSize = 13, FontWeight = FontWeights.Normal };
+            var number = new System.Windows.Documents.Run("   " + count) { FontSize = 14.5, FontWeight = FontWeights.Normal };
             number.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "PhMuted");
             Header.Inlines.Clear();
             Header.Inlines.Add(bar);

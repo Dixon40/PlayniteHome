@@ -41,6 +41,25 @@ namespace PlayniteHome
         // Neueste Version zuerst. Bei jeder neuen Version hier ergaenzen.
         private static readonly Release[] Releases =
         {
+            new Release { Version = new Version(0, 50, 0), Changes = new[]
+            {
+                New("Spiele-Nebel: Hintergründe installierter Spiele blenden leicht ein und aus (Anzahl, Sichtbarkeit und Dauer einstellbar)",
+                    "Game fog: backgrounds of installed games fade softly in and out (number, visibility and duration adjustable)"),
+                New("Spieldetails mit Kino-Banner aus dem Hintergrundbild, Spiellogo und Info-Schildchen",
+                    "Game details with a cinema banner from the background image, game logo and info chips"),
+                New("Beschreibung mit Formatierung, Bildern, animierten GIFs und Videos",
+                    "Description with formatting, images, animated GIFs and videos"),
+                New("Screenshots in den Spieldetails mit Großansicht (Addon Screenshot Utilities)",
+                    "Screenshots in the game details with a large viewer (Screenshot Utilities add-on)"),
+                New("Neue Aufteilung der Spieldetails mit eigenem Feld für Beschreibung und HowLongToBeat",
+                    "New game detail layout with separate cards for description and HowLongToBeat"),
+                New("Größere Schrift auf der ganzen Startseite",
+                    "Larger text across the home page"),
+                New("Tab \"Info\" zeigt auch Screenshot Utilities und Extra Metadata Loader",
+                    "The \"Info\" tab also lists Screenshot Utilities and Extra Metadata Loader"),
+                Fixed("Mausrad scrollt auf der Startseite und in der Beschreibung schneller",
+                    "The mouse wheel scrolls faster on the home page and in the description")
+            } },
             new Release { Version = new Version(0, 41, 1), Changes = new[]
             {
                 Fixed("Knöpfe für Einstellungen und Bearbeiten reagierten mit manchen Themes nicht (z.B. Glassnite Desktop)",

@@ -70,6 +70,7 @@ namespace PlayniteHome
         private int nextRequest;
         private DispatcherTimer freeTimer;
         private DispatcherTimer slideTimer;
+        private FogLayer fog;
         private bool freeLoading;
         private bool gamePassLoading;
         private readonly List<Slide> slides = new List<Slide>();
@@ -125,17 +126,32 @@ namespace PlayniteHome
                     Run(() => ShowAchievements(id));
                 }
             }));
-            // Am Anfang oder Ende der Erfolgsliste scrollt das Mausrad die ganze Detailansicht weiter
-            Find<ScrollViewer>("DetailAchScroll").PreviewMouseWheel += (x, e) =>
+            // Am Anfang oder Ende von Beschreibung und Erfolgsliste scrollt das Mausrad die ganze Detailansicht weiter
+            // Eine Raste des Mausrads bewegt 120 statt der ueblichen 48 Pixel
+            var main = Find<ScrollViewer>("MainScroll");
+            main.PreviewMouseWheel += (x, e) =>
             {
-                var inner = (ScrollViewer)x;
-                if (e.Delta > 0 ? inner.VerticalOffset <= 0 : inner.VerticalOffset >= inner.ScrollableHeight)
+                // Kleine Listen innerhalb der Seite (z. B. Filterauswahl) behalten ihr eigenes Scrollen
+                var element = e.OriginalSource as DependencyObject;
+                while (element != null && element != main)
                 {
-                    var outer = Find<ScrollViewer>("DetailScroll");
-                    outer.ScrollToVerticalOffset(outer.VerticalOffset - e.Delta / 3.0);
-                    e.Handled = true;
+                    var inner = element as ScrollViewer;
+                    if (inner != null && (e.Delta > 0 ? inner.VerticalOffset > 0 : inner.VerticalOffset < inner.ScrollableHeight))
+                    {
+                        return;
+                    }
+
+                    element = element is Visual ? VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element);
                 }
+
+                main.ScrollToVerticalOffset(main.VerticalOffset - e.Delta);
+                e.Handled = true;
             };
+            PassWheel("DetailAchScroll");
+            PassWheel("DetailTextScroll");
+            var details = Find<ScrollViewer>("DetailScroll");
+            details.SizeChanged += (x, e) => FitDetails();
+            ((FrameworkElement)details.Content).SizeChanged += (x, e) => FitDetails();
             Find<Grid>("DetailColumns").SizeChanged += (x, e) => ArrangeDetailColumns();
             Find<Button>("HltbOpenButton").Click += (x, e) => Run(() => OpenUrl(hltbUrl));
             Find<Button>("AchCloseButton").Click += (x, e) => CloseDetails();
@@ -163,10 +179,20 @@ namespace PlayniteHome
             Find<Button>("DaysButton").Click += (s, e) => Run(() => { byMonth = false; ShowChart(); });
             Find<Button>("MonthsButton").Click += (s, e) => Run(() => { byMonth = true; ShowChart(); });
 
+            description = new DescriptionView(Find<StackPanel>("DetailDescription"), api);
+            banner = new DetailBanner(Find<Grid>("DetailBanner"), Find<ScrollViewer>("DetailScroll"), Find<Grid>("DetailArea"));
+            extras = new DetailExtras(api, Find<Image>("DetailLogo"), Find<TextBlock>("DetailTitle"), Find<WrapPanel>("DetailChips"),
+                Find<Border>("DetailShots"), Find<TextBlock>("DetailShotCount"), Find<StackPanel>("DetailShotList"), Find<Grid>("ShotOverlay"));
             Find<Button>("BackButton").Click += (x, e) => CloseDetails();
             Find<Border>("OverlayShade").MouseLeftButtonUp += (x, e) => CloseDetails();
             view.PreviewKeyDown += (x, e) =>
             {
+                if (extras.HandleKey(e.Key))
+                {
+                    e.Handled = true;
+                    return;
+                }
+
                 if (e.Key != Key.Escape)
                 {
                     return;
@@ -217,6 +243,10 @@ namespace PlayniteHome
             });
             CheckUpdateButton();
             ApplyTheme();
+            fog = new FogLayer(Find<Canvas>("FogLayer"), api, () =>
+                Find<FrameworkElement>("Overlay").Visibility == Visibility.Visible ||
+                Find<FrameworkElement>("AchOverlay").Visibility == Visibility.Visible || StatsOpen);
+            ApplyFog();
             InitEditMode();
             InitSuggest();
             InitStats();
@@ -294,11 +324,13 @@ namespace PlayniteHome
                 freeTimer.Start();
                 slideTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds));
                 slideTimer.Start();
+                fog.Start();
             };
             view.Unloaded += (s, e) =>
             {
                 freeTimer.Stop();
                 slideTimer.Stop();
+                fog.Stop();
             };
             return view;
         }
@@ -487,9 +519,16 @@ namespace PlayniteHome
             return new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
         }
 
+        private void ApplyFog()
+        {
+            var options = settings.Options;
+            fog.Apply(options.GameFog, options.FogInstalledOnly, options.FogStrength, options.FogCount, options.FogDuration);
+        }
+
         private void ApplySettings()
         {
             ApplyTheme();
+            ApplyFog();
             ApplyLayout();
             Refresh();
             LoadFreeGames();
@@ -646,6 +685,9 @@ namespace PlayniteHome
         }
 
         private Guid detailId;
+        private DescriptionView description;
+        private DetailBanner banner;
+        private DetailExtras extras;
 
         private void ShowDetails(Guid id)
         {
@@ -661,7 +703,10 @@ namespace PlayniteHome
                 (game.Source != null ? game.Source.Name : "Playnite") + "   ·   " +
                 Loc.F("LOCPH_Played", FormatTime(game.Playtime)) +
                 (game.LastActivity != null ? "   ·   " + Loc.F("LOCPH_LastPlayed", Loc.Date(game.LastActivity.Value)) : "");
-            Find<TextBlock>("DetailDescription").Text = PlainText(game.Description);
+            description.MaxMediaWidth = settings.Options.DescriptionMediaWidth;
+            description.Show(game, settings.Options.DescriptionAnimations);
+            extras.Show(game, settings.Options);
+            banner.Show(settings.Options.DetailBanner ? LoadImage(game.BackgroundImage, 720) : null);
             ShowDetailHltb(game);
             ShowDetailAchievements(id);
             Find<Button>("DetailPlayButton").Content = game.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install");
@@ -672,13 +717,18 @@ namespace PlayniteHome
                 : new ImageBrush(cover) { Stretch = Stretch.Fill };
 
             Find<ScrollViewer>("DetailScroll").ScrollToTop();
+            Find<ScrollViewer>("DetailTextScroll").ScrollToTop();
             Find<FrameworkElement>("Overlay").Visibility = Visibility.Visible;
             detailResizer.Apply();
+            Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => Run(FitDetails)));
             Find<Button>("BackButton").Focus();
         }
 
         private void CloseDetails()
         {
+            description.Clear();
+            extras.Clear();
+            banner.Stop();
             Find<FrameworkElement>("Overlay").Visibility = Visibility.Collapsed;
             Find<FrameworkElement>("AchOverlay").Visibility = Visibility.Collapsed;
             if (StatsOpen)
@@ -706,19 +756,6 @@ namespace PlayniteHome
             Find<FrameworkElement>("AchOverlay").Visibility = Visibility.Visible;
             achResizer.Apply();
             Find<Button>("AchCloseButton").Focus();
-        }
-
-        private static string PlainText(string html)
-        {
-            if (string.IsNullOrEmpty(html))
-            {
-                return Loc.T("LOCPH_NoDescription");
-            }
-
-            var text = Regex.Replace(html, @"\s+", " ");
-            text = Regex.Replace(text, @"<(br|/p|/h\d|/li)[^>]*>", "\n", RegexOptions.IgnoreCase);
-            text = Regex.Replace(text, "<[^>]+>", "");
-            return Regex.Replace(WebUtility.HtmlDecode(text), @"\n\s*\n\s*", "\n\n").Trim();
         }
 
         private void OpenInLibrary(Guid id)
@@ -1125,7 +1162,6 @@ namespace PlayniteHome
                 return;
             }
 
-            var count = Math.Max(1, Math.Min(20, settings.Options.DetailAchievementCount));
             var done = list.Count(u => u.Unlocked);
             panel.Visibility = Visibility.Visible;
             Find<TextBlock>("DetailAchCount").Text = done + " / " + list.Count;
@@ -1136,17 +1172,66 @@ namespace PlayniteHome
                 .OrderByDescending(u => u.Unlocked).ThenByDescending(u => u.Time)
                 .Select(u => ToCard(u)).ToList();
 
-            // Die Einstellung legt fest, wie viele Zeilen (je 40 px) ohne Scrollen sichtbar sind
-            var scroll = Find<ScrollViewer>("DetailAchScroll");
-            scroll.MaxHeight = count * 40;
-            scroll.ScrollToTop();
+            Find<ScrollViewer>("DetailAchScroll").ScrollToTop();
+        }
+
+        private void PassWheel(string name)
+        {
+            Find<ScrollViewer>(name).PreviewMouseWheel += (x, e) =>
+            {
+                var inner = (ScrollViewer)x;
+                if (e.Delta > 0 ? inner.VerticalOffset <= 0 : inner.VerticalOffset >= inner.ScrollableHeight)
+                {
+                    var outer = Find<ScrollViewer>("DetailScroll");
+                    outer.ScrollToVerticalOffset(outer.VerticalOffset - e.Delta / 3.0);
+                    e.Handled = true;
+                }
+                else if (name == "DetailTextScroll")
+                {
+                    // Die Beschreibung ist lang: 120 Pixel je Raste wie auf der Hauptseite
+                    inner.ScrollToVerticalOffset(inner.VerticalOffset - e.Delta);
+                    e.Handled = true;
+                }
+            };
+        }
+
+        // Die Beschreibung fuellt den Platz bis unten und scrollt fuer sich
+        private void FitDetails()
+        {
+            var details = Find<ScrollViewer>("DetailScroll");
+            var content = (FrameworkElement)details.Content;
+            var columns = Find<Grid>("DetailColumns");
+            var text = Find<ScrollViewer>("DetailTextScroll");
+            if (!columns.IsDescendantOf(content) || details.ViewportHeight <= 0) { return; }
+
+            // Schmal stehen die Erfolge darunter, dann scrollt alles gemeinsam
+            var height = double.PositiveInfinity;
+            if (columns.ActualWidth >= 500)
+            {
+                // 16 = unterer Innenabstand und Rand des Feldes
+                var top = text.TranslatePoint(new Point(), content).Y;
+                height = Math.Round(Math.Max(200, details.ViewportHeight - top - 16));
+            }
+
+            if (text.MaxHeight != height) { text.MaxHeight = height; }
+
+            // Die Erfolge reichen ebenfalls bis unten
+            var list = Find<ScrollViewer>("DetailAchScroll");
+            var rows = 200.0;
+            if (columns.ActualWidth >= 500 && list.IsDescendantOf(content) && Find<Border>("DetailAch").IsVisible)
+            {
+                var top = list.TranslatePoint(new Point(), content).Y;
+                rows = Math.Round(Math.Max(120, details.ViewportHeight - top - 16));
+            }
+
+            if (list.MaxHeight != rows) { list.MaxHeight = rows; }
         }
 
         // Ist das Overlay schmal, steht die Liste unter der Beschreibung statt daneben
         private void ArrangeDetailColumns()
         {
             var narrow = Find<Grid>("DetailColumns").ActualWidth < 500;
-            var panel = Find<Border>("DetailAch");
+            var panel = Find<StackPanel>("DetailSide");
             Grid.SetRow(panel, narrow ? 1 : 0);
             Grid.SetColumn(panel, narrow ? 0 : 1);
             panel.Margin = narrow ? new Thickness(0, 18, 0, 0) : new Thickness(18, 0, 0, 0);

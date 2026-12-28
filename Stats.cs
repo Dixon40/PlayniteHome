@@ -124,7 +124,7 @@ namespace PlayniteHome
         private void AddFigure(Panel panel, string value, string key)
         {
             var stack = new StackPanel();
-            stack.Children.Add(new TextBlock { Text = value, FontSize = 26, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center });
+            stack.Children.Add(new TextBlock { Text = value, FontSize = 27.5, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center });
             var label = Muted(Loc.T(key), 12);
             label.TextAlignment = TextAlignment.Center;
             stack.Children.Add(label);
@@ -234,7 +234,7 @@ namespace PlayniteHome
                 percent.Margin = new Thickness(8, 0, 0, 0);
                 DockPanel.SetDock(percent, Dock.Right);
                 row.Children.Add(percent);
-                row.Children.Add(new TextBlock { Text = entry.Label, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis });
+                row.Children.Add(new TextBlock { Text = entry.Label, FontSize = 13.5, TextTrimming = TextTrimming.CharacterEllipsis });
                 legend.Children.Add(row);
             }
 
@@ -297,7 +297,7 @@ namespace PlayniteHome
                 var count = Muted(entry.Value.ToString("N0", Loc.Culture), 12);
                 DockPanel.SetDock(count, Dock.Right);
                 head.Children.Add(count);
-                head.Children.Add(new TextBlock { Text = entry.Label, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis });
+                head.Children.Add(new TextBlock { Text = entry.Label, FontSize = 13.5, TextTrimming = TextTrimming.CharacterEllipsis });
 
                 var track = new Grid { Height = 6, Margin = new Thickness(0, 3, 0, 8) };
                 track.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(entry.Value, GridUnitType.Star) });
@@ -427,7 +427,7 @@ namespace PlayniteHome
                 stack.Children.Add(new TextBlock
                 {
                     Text = game.Name,
-                    FontSize = 11,
+                    FontSize = 12.5,
                     Height = 30,
                     LineHeight = 15,
                     LineStackingStrategy = LineStackingStrategy.BlockLineHeight,

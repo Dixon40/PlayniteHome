@@ -26,6 +26,7 @@ namespace PlayniteHome
             Properties = new GenericPluginProperties { HasSettings = true };
             Log.Init(GetPluginUserDataPath());
             InstallDates.Init(GetPluginUserDataPath());
+            DescriptionView.Init(GetPluginUserDataPath());
             ImageBackground.Folder = GetPluginUserDataPath();
         }
 

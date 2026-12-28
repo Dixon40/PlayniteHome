@@ -121,6 +121,17 @@ namespace PlayniteHome
             ImageStrength = 100;
             ImageSpeed = 100;
             ShowWhatsNew = true;
+            DescriptionAnimations = true;
+            DescriptionMediaWidth = 616;
+            DetailBanner = true;
+            DetailLogo = true;
+            DetailChips = true;
+            DetailShots = true;
+            GameFog = true;
+            FogInstalledOnly = true;
+            FogStrength = 25;
+            FogCount = 3;
+            FogDuration = 16;
         }
 
         public int SlideSeconds { get; set; }
@@ -238,6 +249,17 @@ namespace PlayniteHome
         public int ImageSpeed { get; set; }
 
         public bool ShowWhatsNew { get; set; }
+        public bool DescriptionAnimations { get; set; }
+        public int DescriptionMediaWidth { get; set; }
+        public bool DetailBanner { get; set; }
+        public bool DetailLogo { get; set; }
+        public bool DetailChips { get; set; }
+        public bool DetailShots { get; set; }
+        public bool GameFog { get; set; }
+        public bool FogInstalledOnly { get; set; }
+        public int FogStrength { get; set; }
+        public int FogCount { get; set; }
+        public int FogDuration { get; set; }
         public string LastSeenVersion { get; set; }
 
         // Auswahl im Einstellungsfenster: 0 hell, 1 dunkel, 2 Playnite-Theme, 3 eigener, 4 Bild
@@ -275,6 +297,17 @@ namespace PlayniteHome
                 SlideCount = SlideCount,
                 FreeCollapsed = FreeCollapsed };
             copy.RememberOverlays = RememberOverlays;
+            copy.DescriptionAnimations = DescriptionAnimations;
+            copy.DescriptionMediaWidth = DescriptionMediaWidth;
+            copy.DetailBanner = DetailBanner;
+            copy.DetailLogo = DetailLogo;
+            copy.DetailChips = DetailChips;
+            copy.DetailShots = DetailShots;
+            copy.GameFog = GameFog;
+            copy.FogInstalledOnly = FogInstalledOnly;
+            copy.FogStrength = FogStrength;
+            copy.FogCount = FogCount;
+            copy.FogDuration = FogDuration;
             copy.RecentCount = RecentCount;
             copy.DetailAchievements = DetailAchievements;
             copy.DetailAchievementCount = DetailAchievementCount;
@@ -400,6 +433,28 @@ namespace PlayniteHome
         public string HltbState
         {
             get { return AddonState(HltbStore.AddonId, () => HasJson(HltbStore.Folder(plugin.PlayniteApi))); }
+        }
+
+        public string ShotsState
+        {
+            get
+            {
+                var folder = Path.Combine(plugin.PlayniteApi.Paths.ExtensionsDataPath, "485d682f-73e9-4d54-b16f-b8dd49e88f90");
+                return AddonState("485d682f-73e9-4d54-b16f-b8dd49e88f90",
+                    () => Directory.Exists(folder) && Directory.EnumerateDirectories(folder)
+                        .Any(x => Directory.EnumerateFiles(x, "*.json", SearchOption.AllDirectories).Any()));
+            }
+        }
+
+        public string LogoState
+        {
+            get
+            {
+                var folder = Path.Combine(plugin.PlayniteApi.Paths.ConfigurationPath, "ExtraMetadata", "games");
+                return AddonState("705fdbca-e1fc-4004-b839-1d040b8b4429",
+                    () => Directory.Exists(folder) && Directory.EnumerateDirectories(folder)
+                        .Any(x => File.Exists(Path.Combine(x, "Logo.png"))));
+            }
         }
 
         private static bool HasJson(string folder)
@@ -953,7 +1008,18 @@ namespace PlayniteHome
     <CheckBox Content='{DynamicResource LOCPH_SetStartWithHome}' IsChecked='{Binding Options.StartWithHome}' Margin='0,0,0,8'/>
     <CheckBox Content='{DynamicResource LOCPH_SetOverlay}' IsChecked='{Binding Options.OpenAsOverlay}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetOverlays}' FontWeight='Bold' Margin='0,0,0,10'/>
-    <CheckBox Content='{DynamicResource LOCPH_SetRemember}' IsChecked='{Binding Options.RememberOverlays}' Margin='0,0,0,22'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetRemember}' IsChecked='{Binding Options.RememberOverlays}' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetAnimations}' IsChecked='{Binding Options.DescriptionAnimations}' Margin='0,0,0,10'/>
+    <DockPanel Width='460' HorizontalAlignment='Left'>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.DescriptionMediaWidth}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetMediaWidth}'/>
+    </DockPanel>
+    <Slider Width='460' HorizontalAlignment='Left' Minimum='300' Maximum='1200' TickFrequency='2' IsSnapToTickEnabled='True'
+            Value='{Binding Options.DescriptionMediaWidth}' Margin='0,4,0,12'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetDetailBanner}' IsChecked='{Binding Options.DetailBanner}' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetDetailLogo}' IsChecked='{Binding Options.DetailLogo}' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetDetailChips}' IsChecked='{Binding Options.DetailChips}' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetDetailShots}' IsChecked='{Binding Options.DetailShots}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetSections}' FontWeight='Bold' Margin='0,0,0,10'/>
     <TextBlock Text='{DynamicResource LOCPH_SetLeft}' Margin='0,0,0,4'/>
     <ItemsControl ItemsSource='{Binding Options.MainSections}' ItemTemplate='{StaticResource Section}' Margin='0,0,0,12'/>
@@ -1030,7 +1096,28 @@ namespace PlayniteHome
       </Grid>
       <TextBlock Text='{DynamicResource LOCPH_BgInfo}' TextWrapping='Wrap' VerticalAlignment='Center'/>
     </DockPanel>
-    <TextBlock Text='{DynamicResource LOCPH_BgSource}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetFogTitle}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetFog}' IsChecked='{Binding Options.GameFog}' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetFogInstalled}' IsChecked='{Binding Options.FogInstalledOnly}' Margin='0,0,0,10'/>
+    <DockPanel Width='460' HorizontalAlignment='Left'>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.FogStrength}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetFogStrength}'/>
+    </DockPanel>
+    <Slider Width='460' HorizontalAlignment='Left' Minimum='5' Maximum='70' TickFrequency='1' IsSnapToTickEnabled='True'
+            Value='{Binding Options.FogStrength}' Margin='0,4,0,12'/>
+    <DockPanel Width='460' HorizontalAlignment='Left'>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.FogCount}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetFogCount}'/>
+    </DockPanel>
+    <Slider Width='460' HorizontalAlignment='Left' Minimum='1' Maximum='6' TickFrequency='1' IsSnapToTickEnabled='True'
+            Value='{Binding Options.FogCount}' Margin='0,4,0,12'/>
+    <DockPanel Width='460' HorizontalAlignment='Left'>
+      <TextBlock DockPanel.Dock='Right' Text='{Binding Options.FogDuration}'/>
+      <TextBlock Text='{DynamicResource LOCPH_SetFogDuration}'/>
+    </DockPanel>
+    <Slider Width='460' HorizontalAlignment='Left' Minimum='8' Maximum='40' TickFrequency='1' IsSnapToTickEnabled='True'
+            Value='{Binding Options.FogDuration}' Margin='0,4,0,12'/>
+    <TextBlock Text='{DynamicResource LOCPH_BgSource}' FontWeight='Bold' Margin='0,10,0,10'/>
     <ComboBox x:Name='ModeBox' Width='460' SelectedIndex='{Binding Options.BackgroundMode}' Margin='0,0,0,14'>
       <ComboBoxItem Content='{DynamicResource LOCPH_BgLight}'/>
       <ComboBoxItem Content='{DynamicResource LOCPH_SetDark}'/>
@@ -1254,14 +1341,6 @@ namespace PlayniteHome
     <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
             Value='{Binding Options.UnlockCount}' Margin='0,4,0,0'/>
     <CheckBox Content='{DynamicResource LOCPH_SetDetailAch}' IsChecked='{Binding Options.DetailAchievements}' Margin='0,22,0,8'/>
-    <StackPanel IsEnabled='{Binding Options.DetailAchievements}'>
-      <DockPanel>
-        <TextBlock DockPanel.Dock='Right' Text='{Binding Options.DetailAchievementCount}'/>
-        <TextBlock Text='{DynamicResource LOCPH_SetDetailAchCount}'/>
-      </DockPanel>
-      <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
-              Value='{Binding Options.DetailAchievementCount}' Margin='0,4,0,0'/>
-    </StackPanel>
   </StackPanel>
       </ScrollViewer>
     </TabItem>
@@ -1291,7 +1370,13 @@ namespace PlayniteHome
     <TextBlock Text='{DynamicResource LOCPH_InfoFork}' TextWrapping='Wrap' Margin='0,0,0,3'/>
     <TextBlock Text='{Binding HltbState, Mode=OneWay}' FontWeight='SemiBold' TextWrapping='Wrap' Margin='0,0,0,7'/>
     <Button Content='{DynamicResource LOCPH_InfoForkButton}' Tag='https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,10'/>
-    <Button Content='{DynamicResource LOCPH_InfoHltbButton}' Tag='https://github.com/Lacro59/playnite-howlongtobeat-plugin' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>
+    <Button Content='{DynamicResource LOCPH_InfoHltbButton}' Tag='https://github.com/Lacro59/playnite-howlongtobeat-plugin' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,16'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoShots}' TextWrapping='Wrap' Margin='0,0,0,3'/>
+    <TextBlock Text='{Binding ShotsState, Mode=OneWay}' FontWeight='SemiBold' TextWrapping='Wrap' Margin='0,0,0,7'/>
+    <Button Content='{DynamicResource LOCPH_InfoShotsButton}' Tag='https://github.com/HerrKnarz/Playnite-Extensions' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,16'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoLogo}' TextWrapping='Wrap' Margin='0,0,0,3'/>
+    <TextBlock Text='{Binding LogoState, Mode=OneWay}' FontWeight='SemiBold' TextWrapping='Wrap' Margin='0,0,0,7'/>
+    <Button Content='{DynamicResource LOCPH_InfoLogoButton}' Tag='https://github.com/darklinkpower/PlayniteExtensionsCollection' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoSources}' FontWeight='Bold' Margin='0,0,0,10'/>
     <TextBlock Text='GamerPower.com · Microsoft / Xbox' TextWrapping='Wrap'/>
     <TextBlock Text='{DynamicResource LOCPH_BgCredit}' TextWrapping='Wrap' Margin='0,6,0,0'/>

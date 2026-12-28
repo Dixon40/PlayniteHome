@@ -17,7 +17,7 @@ namespace PlayniteHome
   <Button.Template>
     <ControlTemplate TargetType='Button'>
       <Border Background='#E6202020' BorderBrush='White' BorderThickness='1' CornerRadius='18'>
-        <TextBlock Text='✕' Foreground='White' FontSize='16' HorizontalAlignment='Center' VerticalAlignment='Center'/>
+        <TextBlock Text='✕' Foreground='White' FontSize='17.5' HorizontalAlignment='Center' VerticalAlignment='Center'/>
       </Border>
     </ControlTemplate>
   </Button.Template>
