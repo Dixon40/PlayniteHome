@@ -1,6 +1,6 @@
 <p align="center">
   <img src="branding/logo.jpg" alt="PlayniteHome – Your Games. Your Home." width="640">
-<img src="branding/overlay.png" alt="PlayniteHome – Your Games. Your Home." width="640">
+
 
 </p>
 
@@ -19,6 +19,7 @@
 
 <p align="center">
   <img src="branding/screenshot.png" alt="Playnite Home screenshot" width="900">
+<img src="branding/overlay.png" alt="PlayniteHome – Your Games. Your Home." width="640">
 </p>
 
 ---
