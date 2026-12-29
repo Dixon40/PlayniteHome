@@ -41,6 +41,29 @@ namespace PlayniteHome
         // Neueste Version zuerst. Bei jeder neuen Version hier ergaenzen.
         private static readonly Release[] Releases =
         {
+            new Release { Version = new Version(0, 51, 0), Changes = new[]
+            {
+                New("Menü \"⋯\" an der Beschreibung: Schriftgröße bis +6 und Bilder/Videos oder alles zentrieren",
+                    "\"⋯\" menu on the description: font size up to +6 and center images/videos or everything"),
+                New("Breite der Startseite wählbar: Normal, Breit oder Volle Breite",
+                    "Selectable home page width: normal, wide or full width"),
+                New("Felder der rechten Spalte und Cover-Reihen lassen sich einklappen",
+                    "Cards in the right column and cover rows can be collapsed"),
+                New("Die rechte Spalte wandert beim Scrollen mit",
+                    "The right column follows along while scrolling"),
+                New("Neue Knöpfe zum Umschalten zwischen Tabs und Liste, Anzahl der Spiele als Schild",
+                    "New buttons to switch between tabs and list, game count shown as a badge"),
+                New("Monatskürzel unter dem Erfolge-Diagramm",
+                    "Month names below the achievement chart"),
+                New("Screenshots werden beim Öffnen der Details automatisch abgerufen (Screenshot Utilities)",
+                    "Screenshots are fetched automatically when you open the details (Screenshot Utilities)"),
+                Fixed("Nach dem Spielende wird die Startseite sofort aktualisiert",
+                    "The home page updates right after you quit a game"),
+                Fixed("Transparente AVIF-Bilder in der Beschreibung hatten einen weißen Hintergrund",
+                    "Transparent AVIF images in the description had a white background"),
+                Fixed("Die Knöpfe oben rechts haben mehr Abstand zu den Fensterknöpfen",
+                    "More space between the top right buttons and the window buttons")
+            } },
             new Release { Version = new Version(0, 50, 0), Changes = new[]
             {
                 New("Spiele-Nebel: Hintergründe installierter Spiele blenden leicht ein und aus (Anzahl, Sichtbarkeit und Dauer einstellbar)",

@@ -30,14 +30,17 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 ### Funktionen
 
-**Neu in 0.50**
-- **Spiele-Nebel**: Hintergründe installierter Spiele blenden leicht ein und aus
-- **Spieldetails neu gestaltet** mit Kino-Banner, Spiellogo und Info-Schildchen
-- **Beschreibung mit Formatierung, Bildern, GIFs und Videos**
-- **Screenshots** mit Großansicht \*\*\*
-- **Größere Schrift** und schnelleres Scrollen
+**Neu in 0.51**
+- **Beschreibung anpassen** über das „⋯“-Menü: Schriftgröße bis +6, Bilder/Videos oder alles zentriert
+- **Breite der Startseite** wählbar: Normal, Breit oder Volle Breite
+- **Einklappbare Felder** in der rechten Spalte und einklappbare Cover-Reihen
+- Die **rechte Spalte wandert** beim Scrollen mit
+- **Umschalter für Tabs und Liste**, Monatskürzel im Erfolge-Diagramm
+- **Screenshots** werden automatisch abgerufen \*\*\*
 
 **Spiele**
+- **Spieldetails** mit Kino-Banner, Spiellogo, Info-Schildchen, formatierter Beschreibung mit Bildern, GIFs und Videos sowie Screenshots \*\*\*
+- **Spiele-Nebel**: Hintergründe installierter Spiele blenden leicht ein und aus
 - **Großes Banner** mit neu hinzugefügten, zuletzt gespielten und noch nicht gespielten Spielen
 - **Bearbeitungsmodus** direkt auf der Startseite (Stift-Knopf): Kacheln verschieben, ein- und ausblenden und einstellen
 - **Was spiele ich heute?** mit passenden Vorschlägen und Würfel
@@ -103,14 +106,17 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 ### Features
 
-**New in 0.50**
-- **Game fog**: backgrounds of installed games fade softly in and out
-- **Redesigned game details** with cinema banner, game logo and info chips
-- **Description with formatting, images, GIFs and videos**
-- **Screenshots** with a large viewer \*\*\*
-- **Larger text** and faster scrolling
+**New in 0.51**
+- **Adjust the description** with the "⋯" menu: font size up to +6, center images/videos or everything
+- **Home page width**: normal, wide or full width
+- **Collapsible cards** in the right column and collapsible cover rows
+- The **right column follows** while scrolling
+- **Tabs/list switch** and month names in the achievement chart
+- **Screenshots** are fetched automatically \*\*\*
 
 **Games**
+- **Game details** with cinema banner, game logo, info chips, formatted description with images, GIFs and videos, and screenshots \*\*\*
+- **Game fog**: backgrounds of installed games fade softly in and out
 - **Large banner** with recently added, recently played and unplayed games
 - **Edit mode** right on the home page (pencil button): drag, show, hide and configure tiles
 - **What should I play?** with matching suggestions and a dice

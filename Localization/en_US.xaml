@@ -291,4 +291,19 @@
     <sys:String x:Key="LOCPH_AddonNoData" xml:space="preserve">! Installed, but no data yet. Load data in the add-on or play a game.</sys:String>
     <sys:String x:Key="LOCPH_AddonMissing" xml:space="preserve">✗ Not installed or disabled</sys:String>
     <sys:String x:Key="LOCPH_InfoHltbButton" xml:space="preserve">Open the original by Lacro59</sys:String>
+    <sys:String x:Key="LOCPH_TextMenu" xml:space="preserve">Description display</sys:String>
+    <sys:String x:Key="LOCPH_TextSize" xml:space="preserve">Font size</sys:String>
+    <sys:String x:Key="LOCPH_TextDefault" xml:space="preserve">Default</sys:String>
+    <sys:String x:Key="LOCPH_TextAlign" xml:space="preserve">Alignment</sys:String>
+    <sys:String x:Key="LOCPH_AlignOriginal" xml:space="preserve">Original</sys:String>
+    <sys:String x:Key="LOCPH_AlignMedia" xml:space="preserve">Center images/videos</sys:String>
+    <sys:String x:Key="LOCPH_AlignAll" xml:space="preserve">Center everything</sys:String>
+    <sys:String x:Key="LOCPH_TextReset" xml:space="preserve">Reset</sys:String>
+    <sys:String x:Key="LOCPH_SetPageWidth" xml:space="preserve">Home page width</sys:String>
+    <sys:String x:Key="LOCPH_PageWidth0" xml:space="preserve">Normal</sys:String>
+    <sys:String x:Key="LOCPH_PageWidth1" xml:space="preserve">Wide</sys:String>
+    <sys:String x:Key="LOCPH_PageWidth2" xml:space="preserve">Full width</sys:String>
+    <sys:String x:Key="LOCPH_SetPageWidthHint" xml:space="preserve">Only has an effect if the window is wide enough. The banner then gets a bit taller too.</sys:String>
+    <sys:String x:Key="LOCPH_ViewTabs" xml:space="preserve">Tabs</sys:String>
+    <sys:String x:Key="LOCPH_ViewList" xml:space="preserve">List</sys:String>
 </ResourceDictionary>

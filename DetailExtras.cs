@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -37,6 +38,7 @@ namespace PlayniteHome
         private const string ShotAddon = "485d682f-73e9-4d54-b16f-b8dd49e88f90";
 
         private readonly IPlayniteAPI api;
+        private readonly Dictionary<Guid, Task> requests = new Dictionary<Guid, Task>();
         private readonly Image logo;
         private readonly TextBlock title;
         private readonly WrapPanel chips;
@@ -182,26 +184,28 @@ namespace PlayniteHome
             try
             {
                 var current = version;
-                var folder = Path.Combine(api.Paths.ExtensionsDataPath, ShotAddon, game.Id.ToString());
-                if (!Directory.Exists(folder)) { return; }
-
-                var list = new List<ShotEntry>();
-                foreach (var file in Directory.GetFiles(folder, "*.json", SearchOption.AllDirectories))
+                var list = ReadShots(game);
+                if (list.Count == 0)
                 {
-                    try
-                    {
-                        var group = Serialization.FromJsonFile<ShotGroup>(file);
-                        if (group == null || group.IgnoreGame || group.Screenshots == null) { continue; }
+                    var request = FetchShots(game);
+                    if (request == null) { return; }
 
-                        list.AddRange(group.Screenshots.Where(IsScreenshot).OrderBy(x => x.SortOrder));
-                    }
-                    catch (Exception ex)
+                    if (!request.IsCompleted)
                     {
-                        Log.Error(ex, "Playnite Home");
+                        count.Text = "\u2026";
+                        card.Visibility = Visibility.Visible;
+                    }
+
+                    await request;
+                    if (current != version) { return; }
+
+                    list = ReadShots(game);
+                    if (list.Count == 0)
+                    {
+                        card.Visibility = Visibility.Collapsed;
+                        return;
                     }
                 }
-
-                if (list.Count == 0) { return; }
 
                 shots = list.Take(40).ToList();
                 count.Text = shots.Count.ToString();
@@ -236,6 +240,63 @@ namespace PlayniteHome
             {
                 Log.Error(ex, "Playnite Home");
             }
+        }
+
+        private List<ShotEntry> ReadShots(Game game)
+        {
+            var list = new List<ShotEntry>();
+            var folder = Path.Combine(api.Paths.ExtensionsDataPath, ShotAddon, game.Id.ToString());
+            if (!Directory.Exists(folder)) { return list; }
+
+            foreach (var file in Directory.GetFiles(folder, "*.json", SearchOption.AllDirectories))
+            {
+                try
+                {
+                    var group = Serialization.FromJsonFile<ShotGroup>(file);
+                    if (group == null || group.IgnoreGame || group.Screenshots == null) { continue; }
+
+                    list.AddRange(group.Screenshots.Where(IsScreenshot).OrderBy(x => x.SortOrder));
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Playnite Home");
+                }
+            }
+
+            return list;
+        }
+
+        // Screenshot Utilities ruft Bilder sonst nur beim Anklicken in der Bibliothek ab.
+        // Je Spiel nur ein Versuch pro Playnite-Start.
+        private Task FetchShots(Game game)
+        {
+            Task request;
+            if (requests.TryGetValue(game.Id, out request)) { return request; }
+
+            var addon = api.Addons.Plugins.FirstOrDefault(p => p.Id == new Guid(ShotAddon));
+            if (addon == null) { return null; }
+
+            var method = addon.GetType().GetMethod("GetScreenshotsAsync", new[] { typeof(Game), typeof(Guid) });
+            if (method == null)
+            {
+                Log.Warn("Screenshot Utilities: Funktion zum Abrufen nicht gefunden");
+                return null;
+            }
+
+            request = Task.Run(async () =>
+            {
+                try
+                {
+                    var task = method.Invoke(addon, new object[] { game, Guid.Empty }) as Task;
+                    if (task != null) { await task; }
+                }
+                catch (Exception ex)
+                {
+                    Log.Warn(ex, "Screenshots konnten nicht abgerufen werden: " + game.Name);
+                }
+            });
+            requests[game.Id] = request;
+            return request;
         }
 
         // Keine Videos, Cover, Logos usw.

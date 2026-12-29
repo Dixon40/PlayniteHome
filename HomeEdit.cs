@@ -236,6 +236,7 @@ namespace PlayniteHome
 
         private void ShowEditControls()
         {
+            UpdateStickyColumn();
             Find<FrameworkElement>("EditBar").Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
             Find<FrameworkElement>("EditButton").Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
             Find<FrameworkElement>("ConfigButton").Visibility = editing ? Visibility.Collapsed : Visibility.Visible;

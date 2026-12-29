@@ -306,8 +306,13 @@ namespace PlayniteHome
         public readonly string Title;
         public readonly FrameworkElement Root;
         public readonly TextBlock Header;
+        public event Action Toggled;
         public readonly ItemsControl List;
 
+        private readonly Button headerButton;
+        private readonly System.Windows.Shapes.Path arrow;
+        private readonly StackPanel content;
+        private readonly FrameworkElement body;
         private readonly Button left;
         private readonly Button right;
         private readonly Grid grid;
@@ -333,19 +338,40 @@ namespace PlayniteHome
             card = new Border { Child = panel };
             Root = card;
             Header = (TextBlock)panel.Children[0];
-            // Blauer Balken, Name und Anzahl der Spiele
-            // Auf der Grundlinie und nur so hoch wie die Grossbuchstaben
-            var mark = new Border { Width = 4, Height = 13, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 0, 9, 0) };
-            mark.SetResourceReference(Border.BackgroundProperty, "PhAccent");
-            var bar = new System.Windows.Documents.InlineUIContainer(mark) { BaselineAlignment = BaselineAlignment.Baseline };
-            var number = new System.Windows.Documents.Run("   " + count) { FontSize = 14.5, FontWeight = FontWeights.Normal };
-            number.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "PhMuted");
-            Header.Inlines.Clear();
-            Header.Inlines.Add(bar);
-            Header.Inlines.Add(new System.Windows.Documents.Run(title));
-            Header.Inlines.Add(number);
+            Header.Text = title;
 
             var dock = (DockPanel)panel.Children[1];
+            content = panel;
+            body = dock;
+
+            // Ueberschrift mit Pfeil zum Einklappen
+            panel.Children.RemoveAt(0);
+            Header.Margin = new Thickness(0);
+            arrow = HomeView.CollapseArrow();
+            var line = new StackPanel { Orientation = Orientation.Horizontal };
+            line.Children.Add(arrow);
+            line.Children.Add(Header);
+
+            // Anzahl der Spiele als kleines Schild
+            var number = new TextBlock { Text = count.ToString(), FontSize = 12.5 };
+            number.SetResourceReference(TextBlock.ForegroundProperty, "PhText");
+            var badge = new Border
+            {
+                Child = number,
+                CornerRadius = new CornerRadius(9),
+                Padding = new Thickness(8, 1, 8, 2),
+                Margin = new Thickness(10, 2, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            badge.SetResourceReference(Border.BackgroundProperty, "PhButtonBg");
+            line.Children.Add(badge);
+            headerButton = HomeView.CollapseButton(line);
+            headerButton.Click += (x, e) =>
+            {
+                e.Handled = true;
+                if (Toggled != null) { Toggled(); }
+            };
+            panel.Children.Insert(0, headerButton);
             left = (Button)dock.Children[0];
             right = (Button)dock.Children[1];
             grid = (Grid)((Viewbox)dock.Children[2]).Child;
@@ -385,6 +411,16 @@ namespace PlayniteHome
                 card.ClearValue(Border.BackgroundProperty);
                 card.ClearValue(Border.BorderBrushProperty);
             }
+        }
+
+        // Ueberschrift zeigen (ohne Tabs) und Reihe ein- oder ausklappen
+        public void SetState(bool header, bool collapsed)
+        {
+            headerButton.Visibility = header ? Visibility.Visible : Visibility.Collapsed;
+            body.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
+            headerButton.Margin = new Thickness(0, 0, 0, collapsed ? 12 : 10);
+            content.Margin = new Thickness(0, 0, 0, collapsed ? 0 : 14);
+            ((RotateTransform)arrow.RenderTransform).Angle = collapsed ? -90 : 0;
         }
 
         private void Arrange(SizeChangedEventArgs e)

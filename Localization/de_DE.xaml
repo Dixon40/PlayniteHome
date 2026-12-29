@@ -291,4 +291,19 @@
     <sys:String x:Key="LOCPH_AddonNoData" xml:space="preserve">! Installiert, aber noch keine Daten. Im Addon einmal Daten laden bzw. ein Spiel spielen.</sys:String>
     <sys:String x:Key="LOCPH_AddonMissing" xml:space="preserve">✗ Nicht installiert oder deaktiviert</sys:String>
     <sys:String x:Key="LOCPH_InfoHltbButton" xml:space="preserve">Zum Original von Lacro59</sys:String>
+    <sys:String x:Key="LOCPH_TextMenu" xml:space="preserve">Anzeige der Beschreibung</sys:String>
+    <sys:String x:Key="LOCPH_TextSize" xml:space="preserve">Schriftgröße</sys:String>
+    <sys:String x:Key="LOCPH_TextDefault" xml:space="preserve">Standard</sys:String>
+    <sys:String x:Key="LOCPH_TextAlign" xml:space="preserve">Ausrichtung</sys:String>
+    <sys:String x:Key="LOCPH_AlignOriginal" xml:space="preserve">Original</sys:String>
+    <sys:String x:Key="LOCPH_AlignMedia" xml:space="preserve">Bilder/Videos mittig</sys:String>
+    <sys:String x:Key="LOCPH_AlignAll" xml:space="preserve">Alles mittig</sys:String>
+    <sys:String x:Key="LOCPH_TextReset" xml:space="preserve">Zurücksetzen</sys:String>
+    <sys:String x:Key="LOCPH_SetPageWidth" xml:space="preserve">Breite der Startseite</sys:String>
+    <sys:String x:Key="LOCPH_PageWidth0" xml:space="preserve">Normal</sys:String>
+    <sys:String x:Key="LOCPH_PageWidth1" xml:space="preserve">Breit</sys:String>
+    <sys:String x:Key="LOCPH_PageWidth2" xml:space="preserve">Volle Breite</sys:String>
+    <sys:String x:Key="LOCPH_SetPageWidthHint" xml:space="preserve">Wirkt nur, wenn das Fenster breit genug ist. Das Banner wird dann auch etwas höher.</sys:String>
+    <sys:String x:Key="LOCPH_ViewTabs" xml:space="preserve">Tabs</sys:String>
+    <sys:String x:Key="LOCPH_ViewList" xml:space="preserve">Liste</sys:String>
 </ResourceDictionary>

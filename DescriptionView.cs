@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Playnite.SDK;
@@ -46,6 +47,7 @@ namespace PlayniteHome
         private readonly StackPanel host;
         private readonly IPlayniteAPI api;
         private readonly List<MediaElement> players = new List<MediaElement>();
+        private readonly HashSet<Border> mediaBoxes = new HashSet<Border>();
         private int version;
 
         public DescriptionView(StackPanel host, IPlayniteAPI api)
@@ -95,6 +97,74 @@ namespace PlayniteHome
         // Groessere Bilder und Videos werden auf diese Breite verkleinert
         public int MaxMediaWidth { get; set; }
 
+        // Darstellung aus dem Menue: zusaetzliche Schriftgroesse (0 bis 6) und
+        // Ausrichtung (0 = wie in der Beschreibung, 1 = Medien mittig, 2 = alles mittig)
+        private int fontStep;
+        private int alignMode;
+
+        // Aendert nur die Anzeige. Nichts wird neu geladen, Videos laufen weiter
+        public void SetLook(int step, int align)
+        {
+            fontStep = Math.Max(0, Math.Min(6, step));
+            alignMode = Math.Max(0, Math.Min(2, align));
+            ApplyLook();
+        }
+
+        private void ApplyLook()
+        {
+            foreach (FrameworkElement element in host.Children)
+            {
+                var text = element as TextBlock;
+                if (text != null)
+                {
+                    // Der urspruengliche Wert wird im Tag gemerkt
+                    if (!(text.Tag is TextAlignment)) { text.Tag = text.TextAlignment; }
+
+                    // Eingerueckte Aufzaehlungen bleiben, wie sie sind
+                    text.TextAlignment = alignMode == 2 && text.Margin.Left == 0 ? TextAlignment.Center : (TextAlignment)text.Tag;
+
+                    text.ClearValue(TextBlock.FontSizeProperty);
+                    if (fontStep > 0) { text.FontSize = text.FontSize + fontStep; }
+                    Resize(text.Inlines);
+                    continue;
+                }
+
+                // Nur Bilder und Videos, keine Trennlinien oder Abstaende
+                var box = element as Border;
+                if (box == null || !mediaBoxes.Contains(box)) { continue; }
+
+                if (!(box.Tag is HorizontalAlignment)) { box.Tag = box.HorizontalAlignment; }
+                box.HorizontalAlignment = alignMode > 0 ? HorizontalAlignment.Center : (HorizontalAlignment)box.Tag;
+            }
+        }
+
+        // Ueberschriften haben eine feste Groesse und wachsen deshalb einzeln mit
+        private void Resize(InlineCollection inlines)
+        {
+            foreach (var inline in inlines)
+            {
+                var span = inline as Span;
+                if (span != null)
+                {
+                    Resize(span.Inlines);
+                    continue;
+                }
+
+                var run = inline as Run;
+                if (run == null) { continue; }
+
+                if (!(run.Tag is double))
+                {
+                    var local = run.ReadLocalValue(TextElement.FontSizeProperty);
+                    if (!(local is double)) { continue; }
+
+                    run.Tag = local;
+                }
+
+                run.FontSize = (double)run.Tag + fontStep;
+            }
+        }
+
         public async void Show(Game game, bool animations)
         {
             try
@@ -104,6 +174,7 @@ namespace PlayniteHome
                 var appId = SteamAppId(game);
                 var list = Build(ExpandPlaceholders(game.Description, appId));
                 if (list.Count == 0) { appId = null; }
+                ApplyLook();
 
                 // Zuerst die Standbilder, danach werden sie durch die Animationen ersetzt
                 foreach (var media in list)
@@ -161,6 +232,7 @@ namespace PlayniteHome
         private List<Media> Build(string html)
         {
             var list = new List<Media>();
+            mediaBoxes.Clear();
             HtmlBlocks.Build(html ?? "", host, (tag, video) =>
             {
                 var media = new Media { Box = new Border { Margin = new Thickness(0, 8, 0, 8), HorizontalAlignment = HorizontalAlignment.Left } };
@@ -181,6 +253,7 @@ namespace PlayniteHome
                 media.Box.MaxWidth = Math.Min(width, Math.Max(300, MaxMediaWidth));
 
                 list.Add(media);
+                mediaBoxes.Add(media.Box);
                 return media.Box;
             });
 
@@ -325,12 +398,64 @@ namespace PlayniteHome
                 }
 
                 bitmap.Freeze();
-                media.Box.Child = new Image { Source = bitmap, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly };
+                BitmapSource picture = bitmap;
+                if (file.EndsWith(".avif", StringComparison.OrdinalIgnoreCase))
+                {
+                    picture = WithAlpha(bitmap, file);
+                }
+
+                media.Box.Child = new Image { Source = picture, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly };
             }
             catch (Exception ex)
             {
                 // z. B. AVIF ohne passenden Windows-Codec
                 Log.Error(ex, "Playnite Home");
+            }
+        }
+
+        // Windows zeigt transparente Stellen von AVIF-Bildern weiss: Transparenz nachtragen
+        private static BitmapSource WithAlpha(BitmapSource color, string file)
+        {
+            try
+            {
+                var patched = AvifContainer.AlphaAsPrimary(File.ReadAllBytes(file));
+                if (patched == null) { return color; }
+
+                BitmapSource alpha;
+                using (var stream = new MemoryStream(patched))
+                {
+                    alpha = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                }
+
+                if (alpha.PixelWidth != color.PixelWidth || alpha.PixelHeight != color.PixelHeight) { return color; }
+
+                var width = color.PixelWidth;
+                var height = color.PixelHeight;
+                var stride = width * 4;
+                var pixels = new byte[stride * height];
+                var mask = new byte[stride * height];
+                new FormatConvertedBitmap(color, PixelFormats.Bgra32, null, 0).CopyPixels(pixels, stride, 0);
+                new FormatConvertedBitmap(alpha, PixelFormats.Bgra32, null, 0).CopyPixels(mask, stride, 0);
+
+                // Hat der Decoder die Transparenz schon geliefert, bleibt sie unveraendert
+                for (var i = 3; i < pixels.Length; i += 4)
+                {
+                    if (pixels[i] != 255) { return color; }
+                }
+
+                for (var i = 0; i < pixels.Length; i += 4)
+                {
+                    pixels[i + 3] = mask[i + 1];
+                }
+
+                var result = BitmapSource.Create(width, height, color.DpiX, color.DpiY, PixelFormats.Bgra32, null, pixels, stride);
+                result.Freeze();
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn(ex, "Transparenz nicht lesbar: " + file);
+                return color;
             }
         }
 

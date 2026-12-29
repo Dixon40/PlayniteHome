@@ -129,6 +129,9 @@ namespace PlayniteHome
             // Am Anfang oder Ende von Beschreibung und Erfolgsliste scrollt das Mausrad die ganze Detailansicht weiter
             // Eine Raste des Mausrads bewegt 120 statt der ueblichen 48 Pixel
             var main = Find<ScrollViewer>("MainScroll");
+            InitStickyColumn(main);
+            InitPageWidth(main);
+            InitCards();
             main.PreviewMouseWheel += (x, e) =>
             {
                 // Kleine Listen innerhalb der Seite (z. B. Filterauswahl) behalten ihr eigenes Scrollen
@@ -198,6 +201,13 @@ namespace PlayniteHome
                     return;
                 }
 
+                if (textMenu != null && textMenu.IsOpen)
+                {
+                    CloseTextMenu();
+                    e.Handled = true;
+                    return;
+                }
+
                 // Zuerst die Details, danach die Statistik darunter
                 if (Find<FrameworkElement>("Overlay").Visibility == Visibility.Visible ||
                     Find<FrameworkElement>("AchOverlay").Visibility == Visibility.Visible)
@@ -211,15 +221,12 @@ namespace PlayniteHome
                     e.Handled = true;
                 }
             };
+            Find<Button>("DetailTextMenu").Click += (x, e) => Run(OpenTextMenu);
             Find<Button>("DetailPlayButton").Click += (x, e) => Run(() => StartOrInstall(detailId));
             Find<Button>("DetailLibraryButton").Click += (x, e) => Run(() => OpenInLibrary(detailId));
 
-            Find<Button>("RowsToggle").Click += (x, e) => Run(() =>
-            {
-                settings.Options.RowsCollapsed = !settings.Options.RowsCollapsed;
-                settings.EndEdit(); // speichert den Zustand
-                ShowRows();
-            });
+            Find<Button>("TabsViewButton").Click += (x, e) => Run(() => SetRowView(true));
+            Find<Button>("ListViewButton").Click += (x, e) => Run(() => SetRowView(false));
             Find<Button>("ConfigButton").Click += (x, e) => Run(() =>
             {
                 // Blockiert, bis das Einstellungsfenster wieder geschlossen ist
@@ -325,12 +332,14 @@ namespace PlayniteHome
                 slideTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds));
                 slideTimer.Start();
                 fog.Start();
+                StartLiveUpdate();
             };
             view.Unloaded += (s, e) =>
             {
                 freeTimer.Stop();
                 slideTimer.Stop();
                 fog.Stop();
+                StopLiveUpdate();
             };
             return view;
         }
@@ -550,6 +559,8 @@ namespace PlayniteHome
             Find<ColumnDefinition>("SideColumn").Width = new GridLength(showSide ? 320 : 0);
             left.Margin = new Thickness(0, 0, showSide ? 44 : 0, 0);
             right.Visibility = showSide ? Visibility.Visible : Visibility.Collapsed;
+            ApplyPageWidth();
+            ApplyCardState();
         }
 
         private void Arrange(Panel column, IEnumerable<SectionOption> sections)
@@ -689,6 +700,14 @@ namespace PlayniteHome
         private DetailBanner banner;
         private DetailExtras extras;
 
+        private void ShowDetailInfo(Game game)
+        {
+            Find<TextBlock>("DetailInfo").Text =
+                (game.Source != null ? game.Source.Name : "Playnite") + "   ·   " +
+                Loc.F("LOCPH_Played", FormatTime(game.Playtime)) +
+                (game.LastActivity != null ? "   ·   " + Loc.F("LOCPH_LastPlayed", Loc.Date(game.LastActivity.Value)) : "");
+        }
+
         private void ShowDetails(Guid id)
         {
             var game = api.Database.Games.Get(id);
@@ -699,11 +718,9 @@ namespace PlayniteHome
 
             detailId = id;
             Find<TextBlock>("DetailTitle").Text = game.Name;
-            Find<TextBlock>("DetailInfo").Text =
-                (game.Source != null ? game.Source.Name : "Playnite") + "   ·   " +
-                Loc.F("LOCPH_Played", FormatTime(game.Playtime)) +
-                (game.LastActivity != null ? "   ·   " + Loc.F("LOCPH_LastPlayed", Loc.Date(game.LastActivity.Value)) : "");
+            ShowDetailInfo(game);
             description.MaxMediaWidth = settings.Options.DescriptionMediaWidth;
+            description.SetLook(settings.Options.DescriptionFontStep, settings.Options.DescriptionAlign);
             description.Show(game, settings.Options.DescriptionAnimations);
             extras.Show(game, settings.Options);
             banner.Show(settings.Options.DetailBanner ? LoadImage(game.BackgroundImage, 720) : null);
@@ -726,6 +743,7 @@ namespace PlayniteHome
 
         private void CloseDetails()
         {
+            CloseTextMenu();
             description.Clear();
             extras.Clear();
             banner.Stop();
@@ -884,6 +902,11 @@ namespace PlayniteHome
             LoadWeek(games);
             ShowPodium(games);
 
+            ShowTotals(games);
+        }
+
+        private void ShowTotals(List<Game> games)
+        {
             var done = games.Count(IsDone);
             var running = games.Count(g => !IsDone(g) && g.Playtime > 0);
             var open = games.Count - done - running;
@@ -920,6 +943,12 @@ namespace PlayniteHome
                     }
 
                     var row = new CoverRowView(template, option.Key, title, list.Count, option.Lines);
+                    var rowField = "row:" + option.Key;
+                    row.Toggled += () => Run(() =>
+                    {
+                        ToggleField(rowField);
+                        ShowRows();
+                    });
                     rows.Add(row);
                     host.Children.Add(row.Root);
                     row.Hover = settings.Options.CoverHover;
@@ -986,15 +1015,16 @@ namespace PlayniteHome
             frame.Style = collapsed ? (Style)view.Resources["Frame"] : null;
             tabs.Children.Clear();
             tabs.Visibility = collapsed ? Visibility.Visible : Visibility.Collapsed;
-            Find<Button>("RowsToggle").Content = collapsed ? "▼" : "▲";
-            Find<Button>("RowsToggle").ToolTip = Loc.T(collapsed ? "LOCPH_RowsExpand" : "LOCPH_RowsCollapse");
-            Find<Button>("RowsToggle").Visibility = rows.Count > 1 || collapsed ? Visibility.Visible : Visibility.Collapsed;
+            MarkView(Find<Button>("TabsViewButton"), collapsed);
+            MarkView(Find<Button>("ListViewButton"), !collapsed);
+            Find<Border>("ViewSwitch").Visibility = rows.Count > 1 || collapsed ? Visibility.Visible : Visibility.Collapsed;
 
             foreach (var row in rows)
             {
                 row.Root.Visibility = !collapsed || row == selected ? Visibility.Visible : Visibility.Collapsed;
-                row.Header.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
                 row.SetFramed(!collapsed);
+                // Mit Tabs gibt es keine Ueberschrift und damit auch nichts einzuklappen
+                row.SetState(!collapsed, !collapsed && IsFieldCollapsed("row:" + row.Key));
                 if (!collapsed)
                 {
                     continue;
@@ -1027,6 +1057,30 @@ namespace PlayniteHome
                     ShowRows();
                 });
                 tabs.Children.Add(tab);
+            }
+        }
+
+        private void SetRowView(bool tabs)
+        {
+            if (settings.Options.RowsCollapsed == tabs) { return; }
+
+            settings.Options.RowsCollapsed = tabs;
+            settings.EndEdit(); // speichert den Zustand
+            ShowRows();
+        }
+
+        // Die aktive Ansicht ist blau wie der gewaehlte Tab
+        private static void MarkView(Button button, bool active)
+        {
+            if (active)
+            {
+                button.Background = new SolidColorBrush(Color.FromRgb(0x4C, 0xC2, 0xFF));
+                button.Foreground = Brushes.Black;
+            }
+            else
+            {
+                button.Background = Brushes.Transparent;
+                button.SetResourceReference(Control.ForegroundProperty, "PhText");
             }
         }
 
@@ -1126,7 +1180,7 @@ namespace PlayniteHome
                 Loc.F("LOCPH_Played", FormatTime(game.Playtime));
             Find<Button>("PlayButton").Content = game.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install");
 
-            var image = LoadImage(game.BackgroundImage, 700) ?? LoadImage(game.CoverImage, 700);
+            var image = LoadImage(game.BackgroundImage, SlideDecodeHeight) ?? LoadImage(game.CoverImage, SlideDecodeHeight);
             Find<Border>("HeroImage").Background = image == null
                 ? (Brush)Brushes.DimGray
                 : new ImageBrush(image) { Stretch = Stretch.UniformToFill };
@@ -1326,6 +1380,11 @@ namespace PlayniteHome
             var chart = Find<System.Windows.Controls.Primitives.UniformGrid>("Chart");
             chart.Columns = counts.Length;
             chart.Children.Clear();
+            // Monatskuerzel nur in der Monatsansicht, 30 Tage waeren zu eng
+            var labels = Find<System.Windows.Controls.Primitives.UniformGrid>("ChartLabels");
+            labels.Children.Clear();
+            labels.Columns = counts.Length;
+            labels.Visibility = byMonth ? Visibility.Visible : Visibility.Collapsed;
             var max = Math.Max(1, counts.Max());
             for (var i = 0; i < counts.Length; i++)
             {
@@ -1340,6 +1399,20 @@ namespace PlayniteHome
                 };
                 barElement.SetResourceReference(Border.BackgroundProperty, counts[i] == 0 ? "PhTrack" : "PhAccent");
                 chart.Children.Add(barElement);
+
+                if (byMonth)
+                {
+                    var name = start.ToString("MMM", Loc.Culture).TrimEnd('.');
+                    var label = new TextBlock
+                    {
+                        Text = name.Length > 3 ? name.Substring(0, 3) : name,
+                        FontSize = 10.5,
+                        TextAlignment = TextAlignment.Center,
+                        ToolTip = barElement.ToolTip
+                    };
+                    label.SetResourceReference(TextBlock.ForegroundProperty, "PhMuted");
+                    labels.Children.Add(label);
+                }
             }
 
             Find<TextBlock>("ChartSummary").Text = Loc.F(byMonth ? "LOCPH_Chart12" : "LOCPH_Chart30", counts.Sum());

@@ -251,6 +251,10 @@ namespace PlayniteHome
         public bool ShowWhatsNew { get; set; }
         public bool DescriptionAnimations { get; set; }
         public int DescriptionMediaWidth { get; set; }
+        public int DescriptionFontStep { get; set; }
+        public int DescriptionAlign { get; set; }
+        public string CollapsedFields { get; set; } // eingeklappte Felder und Cover-Reihen
+        public int PageWidth { get; set; } // 0 = Normal, 1 = Breit, 2 = Volle Breite
         public bool DetailBanner { get; set; }
         public bool DetailLogo { get; set; }
         public bool DetailChips { get; set; }
@@ -299,6 +303,10 @@ namespace PlayniteHome
             copy.RememberOverlays = RememberOverlays;
             copy.DescriptionAnimations = DescriptionAnimations;
             copy.DescriptionMediaWidth = DescriptionMediaWidth;
+            copy.DescriptionFontStep = DescriptionFontStep;
+            copy.DescriptionAlign = DescriptionAlign;
+            copy.PageWidth = PageWidth;
+            copy.CollapsedFields = CollapsedFields;
             copy.DetailBanner = DetailBanner;
             copy.DetailLogo = DetailLogo;
             copy.DetailChips = DetailChips;
@@ -1031,6 +1039,13 @@ namespace PlayniteHome
     <TabItem Header='{DynamicResource LOCPH_TabAppearance}'>
       <ScrollViewer VerticalScrollBarVisibility='Auto' HorizontalScrollBarVisibility='Disabled'>
   <StackPanel Margin='10,14,24,24' MaxWidth='460' HorizontalAlignment='Left'>
+    <TextBlock Text='{DynamicResource LOCPH_SetPageWidth}' FontWeight='Bold' Margin='0,0,0,6'/>
+    <ComboBox SelectedIndex='{Binding Options.PageWidth}' Margin='0,0,0,4'>
+      <ComboBoxItem Content='{DynamicResource LOCPH_PageWidth0}'/>
+      <ComboBoxItem Content='{DynamicResource LOCPH_PageWidth1}'/>
+      <ComboBoxItem Content='{DynamicResource LOCPH_PageWidth2}'/>
+    </ComboBox>
+    <TextBlock Text='{DynamicResource LOCPH_SetPageWidthHint}' TextWrapping='Wrap' Opacity='0.7' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetRows}' FontWeight='Bold' Margin='0,0,0,10'/>
     <ItemsControl ItemsSource='{Binding Options.CoverRows}' Focusable='False' Margin='0,0,0,14'>
       <ItemsControl.ItemTemplate>

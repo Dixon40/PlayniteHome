@@ -41,6 +41,18 @@ namespace PlayniteHome
             get { return settings ?? (settings = new HomeSettings(this)); }
         }
 
+        // Offene Home-Seiten frischen danach ihre Daten auf
+        internal static event Action GameEnded;
+
+        public override void OnGameStopped(OnGameStoppedEventArgs args)
+        {
+            var handler = GameEnded;
+            if (handler != null)
+            {
+                handler();
+            }
+        }
+
         public override void OnGameInstalled(OnGameInstalledEventArgs args)
         {
             InstallDates.Set(args.Game.Id);
