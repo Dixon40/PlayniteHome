@@ -1,5 +1,5 @@
 Playnite Home uses the animated backgrounds of the Playnite theme Crossbar 1.5.2 by danitesler
-(Background.xaml and the images in Backgrounds, modified).
+(src/Background.xaml and the images in src/Backgrounds, modified).
 https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Crossbar
 
 MIT License

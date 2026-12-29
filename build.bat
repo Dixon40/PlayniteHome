@@ -18,22 +18,22 @@ if not exist out mkdir out
   /reference:"%FW%\System.Xaml.dll" ^
   /reference:"%FW%\System.Drawing.dll" ^
   /reference:"%FW%\System.Windows.Forms.dll" ^
-  /resource:HomeView.xaml,HomeView.xaml ^
-  /resource:Logo.png,Logo.png ^
-  /resource:Background.xaml,Background.xaml ^
-  /resource:Backgrounds\wave-a.png,Background.wave-a.png ^
-  /resource:Backgrounds\wave-b.png,Background.wave-b.png ^
-  /resource:Backgrounds\sparkle.png,Background.sparkle.png ^
-  /resource:Backgrounds\silk.png,Background.silk.png ^
-  /resource:Backgrounds\swell.png,Background.swell.png ^
-  /resource:Backgrounds\bloom.png,Background.bloom.png ^
-  /resource:Backgrounds\sheen.png,Background.sheen.png ^
-  /resource:Backgrounds\contour.png,Background.contour.png ^
-  HomePlugin.cs HomeView.cs HomeEdit.cs Suggest.cs Week.cs Stats.cs InstallDates.cs Achievements.cs Giveaways.cs Settings.cs OverlayWindow.cs Hltb.cs Updates.cs CoverRows.cs HomeBackground.cs ImageBackground.cs WhatsNew.cs Log.cs DescriptionView.cs GifImage.cs HtmlBlocks.cs DetailBanner.cs DetailExtras.cs FogLayer.cs AvifContainer.cs LiveUpdate.cs TextMenu.cs StickyColumn.cs PageWidth.cs Collapse.cs
+  /resource:src\HomeView.xaml,HomeView.xaml ^
+  /resource:src\Logo.png,Logo.png ^
+  /resource:src\Background.xaml,Background.xaml ^
+  /resource:src\Backgrounds\wave-a.png,Background.wave-a.png ^
+  /resource:src\Backgrounds\wave-b.png,Background.wave-b.png ^
+  /resource:src\Backgrounds\sparkle.png,Background.sparkle.png ^
+  /resource:src\Backgrounds\silk.png,Background.silk.png ^
+  /resource:src\Backgrounds\swell.png,Background.swell.png ^
+  /resource:src\Backgrounds\bloom.png,Background.bloom.png ^
+  /resource:src\Backgrounds\sheen.png,Background.sheen.png ^
+  /resource:src\Backgrounds\contour.png,Background.contour.png ^
+  src\*.cs
 if errorlevel 1 goto failed
 copy /y extension.yaml out\ >nul
 copy /y THIRD-PARTY.txt out\ >nul
-xcopy /y /i Localization out\Localization >nul
+xcopy /y /i src\Localization out\Localization >nul
 if errorlevel 1 goto failed
 if exist PlayniteHome.pext del PlayniteHome.pext
 powershell -NoProfile -Command "Add-Type -A System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path 'out').Path, (Join-Path (Get-Location).Path 'PlayniteHome.pext'))"
