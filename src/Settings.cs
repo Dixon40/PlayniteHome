@@ -108,9 +108,7 @@ namespace PlayniteHome
             RememberOverlays = true;
             GamePassCount = 8;
             SubsGamePass = true;
-            SubsEa = true;
-            SubsUbisoft = true;
-            SubsPrime = true;
+            SubsPrime = true; // EA und Ubisoft bleiben aus, siehe LOCPH_SubsEaHint
             OwnBackground = true;
             ThemeOverlays = true;
             OwnStyle = 1;
@@ -1370,8 +1368,10 @@ namespace PlayniteHome
     <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
             Value='{Binding Options.GamePassCount}' Margin='0,4,0,12'/>
     <CheckBox Content='{DynamicResource LOCPH_SubsGamePass}' IsChecked='{Binding Options.SubsGamePass}' Margin='0,0,0,8'/>
-    <CheckBox Content='{DynamicResource LOCPH_SubsEa}' IsChecked='{Binding Options.SubsEa}' Margin='0,0,0,8'/>
-    <CheckBox Content='{DynamicResource LOCPH_SubsUbisoft}' IsChecked='{Binding Options.SubsUbisoft}' Margin='0,0,0,8'/>
+    <CheckBox Content='{DynamicResource LOCPH_SubsEa}' IsChecked='{Binding Options.SubsEa}' Margin='0,0,0,3'/>
+    <TextBlock Text='{DynamicResource LOCPH_SubsEaHint}' TextWrapping='Wrap' Opacity='0.7' Margin='24,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SubsUbisoft}' IsChecked='{Binding Options.SubsUbisoft}' Margin='0,0,0,3'/>
+    <TextBlock Text='{DynamicResource LOCPH_SubsUbisoftHint}' TextWrapping='Wrap' Opacity='0.7' Margin='24,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SubsPrime}' IsChecked='{Binding Options.SubsPrime}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_Unlocks}' FontWeight='Bold' Margin='0,0,0,10'/>
     <DockPanel>

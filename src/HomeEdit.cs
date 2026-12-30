@@ -667,6 +667,18 @@ namespace PlayniteHome
             return button;
         }
 
+        // Kleiner Text unter einer Einstellung
+        private static void Hint(Panel target, string key)
+        {
+            var hint = Label(Loc.T(key), false, 12);
+            hint.TextWrapping = TextWrapping.Wrap;
+            hint.MaxWidth = 260;
+            hint.HorizontalAlignment = HorizontalAlignment.Left;
+            hint.Opacity = 0.7;
+            hint.Margin = new Thickness(0, 2, 0, 4);
+            target.Children.Add(hint);
+        }
+
         private static void Option(Panel target, string key, FrameworkElement control)
         {
             var line = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
@@ -770,7 +782,9 @@ namespace PlayniteHome
                     Option(content, "LOCPH_EditEntries", Stepper(() => options.GamePassCount, v => options.GamePassCount = v, 1, 20, 1, true));
                     Option(content, "LOCPH_SubsGamePass", Switch(options.SubsGamePass, v => options.SubsGamePass = v, true));
                     Option(content, "LOCPH_SubsEa", Switch(options.SubsEa, v => options.SubsEa = v, true));
+                    Hint(content, "LOCPH_SubsEaHint");
                     Option(content, "LOCPH_SubsUbisoft", Switch(options.SubsUbisoft, v => options.SubsUbisoft = v, true));
+                    Hint(content, "LOCPH_SubsUbisoftHint");
                     Option(content, "LOCPH_SubsPrime", Switch(options.SubsPrime, v => options.SubsPrime = v, true));
                 }
                 else if (key == "Unlocks")

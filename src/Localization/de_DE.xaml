@@ -84,6 +84,8 @@
     <sys:String x:Key="LOCPH_SubsEa" xml:space="preserve">EA Play und EA Play Pro</sys:String>
     <sys:String x:Key="LOCPH_SubsUbisoft" xml:space="preserve">Ubisoft+</sys:String>
     <sys:String x:Key="LOCPH_SubsPrime" xml:space="preserve">Prime Gaming (kostenlose Spiele)</sys:String>
+    <sys:String x:Key="LOCPH_SubsEaHint" xml:space="preserve">Die Nutzungsbedingungen von EA regeln nicht eindeutig, ob ein Programm diese Liste abrufen darf. Der Reiter ist deshalb standardmäßig aus. Einschalten auf eigene Verantwortung.</sys:String>
+    <sys:String x:Key="LOCPH_SubsUbisoftHint" xml:space="preserve">Ubisoft untersagt das Auslesen in großem Umfang. Ob der gelegentliche Abruf dieser Liste erlaubt ist, geht aus den Nutzungsbedingungen nicht eindeutig hervor. Der Reiter ist deshalb standardmäßig aus. Einschalten auf eigene Verantwortung.</sys:String>
     <sys:String x:Key="LOCPH_SubsNone" xml:space="preserve">Alle Abos sind in den Einstellungen ausgeschaltet.</sys:String>
     <sys:String x:Key="LOCPH_SubsUnexpected" xml:space="preserve">Die Quelle antwortet anders als erwartet.</sys:String>
     <sys:String x:Key="LOCPH_Released" xml:space="preserve">erschienen {0}</sys:String>

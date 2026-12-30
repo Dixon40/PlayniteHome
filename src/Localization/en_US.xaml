@@ -84,6 +84,8 @@
     <sys:String x:Key="LOCPH_SubsEa" xml:space="preserve">EA Play and EA Play Pro</sys:String>
     <sys:String x:Key="LOCPH_SubsUbisoft" xml:space="preserve">Ubisoft+</sys:String>
     <sys:String x:Key="LOCPH_SubsPrime" xml:space="preserve">Prime Gaming (free games)</sys:String>
+    <sys:String x:Key="LOCPH_SubsEaHint" xml:space="preserve">EA's terms of use do not clearly say whether a program may fetch this list. The tab is therefore off by default. Turn it on at your own responsibility.</sys:String>
+    <sys:String x:Key="LOCPH_SubsUbisoftHint" xml:space="preserve">Ubisoft prohibits collecting data at scale. Its terms of use do not clearly say whether fetching this list now and then is allowed. The tab is therefore off by default. Turn it on at your own responsibility.</sys:String>
     <sys:String x:Key="LOCPH_SubsNone" xml:space="preserve">All subscriptions are turned off in the settings.</sys:String>
     <sys:String x:Key="LOCPH_SubsUnexpected" xml:space="preserve">The source sent an unexpected answer.</sys:String>
     <sys:String x:Key="LOCPH_Released" xml:space="preserve">released {0}</sys:String>

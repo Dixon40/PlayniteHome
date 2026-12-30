@@ -32,7 +32,7 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 **Neu in 0.60**
 - **Live-Suche** oben auf der Startseite: Treffer erscheinen schon beim Tippen als Cover, versteckte Spiele auf Knopfdruck getrennt darunter
-- **Abonnements** mit Reitern für Game Pass, EA Play, Ubisoft+ und Prime Gaming
+- **Abonnements** mit Reitern für Game Pass und Prime Gaming, auf Wunsch auch EA Play und Ubisoft+
 - „Abonnements“ und „Gerade kostenlos“ stehen **nebeneinander**, wenn genug Platz ist
 - **Breite umschalten** direkt auf der Startseite (bei breiten Fenstern)
 - **Plus und Minus** an jeder Cover-Reihe für mehr oder weniger Zeilen
@@ -47,7 +47,7 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 - **Cover-Reihen** für Installiert (nach Installationsdatum, experimentell), Zuletzt gespielt, Favoriten, Neu hinzugefügt, Nicht gespielt (zufällig) und zwei Filterpresets, per Tabs umschaltbar oder untereinander, per Pfeil blätterbar (5 bis 50 Cover, Standard 20)
 - **Spielzeiten von HowLongToBeat** in Details und Banner sowie im Reiter „Spielzeit“ (siehe benötigte Addons)
 - **Live-Suche** über die ganze Bibliothek
-- **Abonnements** (nur PC): neu im Game Pass (deutscher Markt), EA Play und EA Play Pro, Ubisoft+ sowie Prime-Gaming-Spiele zum Behalten. Jeder Reiter ist abschaltbar
+- **Abonnements** (nur PC): neu im Game Pass (deutscher Markt), EA Play und EA Play Pro, Ubisoft+ sowie Prime-Gaming-Spiele zum Behalten. Jeder Reiter ist abschaltbar, EA Play und Ubisoft+ sind standardmäßig aus
 - **Gerade kostenlos** bei Steam, Epic Games Store, GOG und IndieGala (ohne reine Handyspiele)
 - **Cover-Effekte** beim Überfahren mit der Maus (Vergrößern, Anheben, Bildzoom), auf Wunsch mit Spielen/Installieren-Knopf
 - **Eigenes Bild als Hintergrund** mit Zoom, Schwenk, Unschärfe, Abdunkeln, Sättigung, Farbton, Vignette und Partikeln (Schnee, Sterne, Bokeh)
@@ -111,7 +111,7 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 **New in 0.60**
 - **Live search** at the top of the home page: matches appear as covers while you type, hidden games separately below at the push of a button
-- **Subscriptions** with tabs for Game Pass, EA Play, Ubisoft+ and Prime Gaming
+- **Subscriptions** with tabs for Game Pass and Prime Gaming, optionally also EA Play and Ubisoft+
 - "Subscriptions" and the free games sit **side by side** when there is enough room
 - **Switch the width** right on the home page (in wide windows)
 - **Plus and minus** on every cover row for more or fewer lines
@@ -126,7 +126,7 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 - **Cover rows** for installed (by install date, experimental), recently played, favorites, recently added, not played (random) and two filter presets, switchable via tabs or stacked, scrollable with arrows (5 to 50 covers, default 20)
 - **HowLongToBeat playtimes** in details and banner, plus a "Playtime" tab (see required add-ons)
 - **Live search** across your whole library
-- **Subscriptions** (PC only): new on Game Pass (German market), EA Play and EA Play Pro, Ubisoft+ and Prime Gaming games to keep. Every tab can be turned off
+- **Subscriptions** (PC only): new on Game Pass (German market), EA Play and EA Play Pro, Ubisoft+ and Prime Gaming games to keep. Every tab can be turned off, EA Play and Ubisoft+ are off by default
 - **Currently free** on Steam, Epic Games Store, GOG and IndieGala (mobile-only games excluded)
 - **Cover hover effects** (enlarge, lift, image zoom) with an optional play/install button
 - **Your own image as background** with zoom, pan, blur, darken, saturation, tint, vignette and particles (snow, stars, bokeh)
@@ -199,6 +199,7 @@ build.bat "D:\Playnite"
 ### Notes
 
 - The subscription lists come from undocumented sources (Microsoft, EA, Ubisoft) and a community feed (LootScraper). They may stop working at any time.
+- The EA Play and Ubisoft+ tabs are off by default, because the terms of use of EA and Ubisoft do not clearly say whether a program may fetch these lists. Turn them on in the settings at your own responsibility.
 - EA and Ubisoft do not say when a game joined. Playnite Home remembers the list and marks games that are added later with a date.
 - Restart, game launch and the sidebar position rely on Playnite internals. A Playnite update may break them.
 - The Playnite Achievements database is only read, never modified.
