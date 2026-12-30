@@ -1,0 +1,426 @@
+{
+ "version": 1,
+ "lists": {
+  "gamepass-de": {
+   "checked": "2026-12-30T23:31:29Z",
+   "games": [
+    {
+     "title": "Doki Doki Literature Club Plus!",
+     "added": "2026-12-15T17:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9MWQ4NQ5WX37",
+     "image": "https://store-images.s-microsoft.com/image/apps.63633.13839137676655214.0b01fff9-297b-4f4c-a938-ca189d72cc5b.f48a4745-8823-4c79-a728-37dcfea3209d?w=200"
+    },
+    {
+     "title": "BioShock: Legacy Edition",
+     "added": "2026-12-10T18:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/BNCBCS5RJWH7",
+     "image": "https://store-images.s-microsoft.com/image/apps.12812.67843716406394594.40c7cbec-b1dd-49d3-b179-44128c970fe2.806ddcad-7f29-4fc5-a9af-629bd4d5166b?w=200"
+    },
+    {
+     "title": "BioShock 2: Legacy Edition",
+     "added": "2026-12-10T18:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/BP8T903FZL2X",
+     "image": "https://store-images.s-microsoft.com/image/apps.52747.68428394162202703.0dbea067-d60e-461d-93c4-1d77dea1cd2a.4ded54b3-144a-4f3d-8118-1c0bac126f43?w=200"
+    },
+    {
+     "title": "BioShock Infinite: Legacy Edition",
+     "added": "2026-12-10T18:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/BTC8BR7V276X",
+     "image": "https://store-images.s-microsoft.com/image/apps.20110.70803643320167611.124bf4f3-f51d-4a9a-8d86-d75f1b18776e.2fc1a4d2-ad35-4163-8a6e-351bd1e1e3fd?w=200"
+    },
+    {
+     "title": "Schedule I (Spielvorschau)",
+     "added": "2026-12-10T00:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9NJ383M4K6ZL",
+     "image": "https://store-images.s-microsoft.com/image/apps.48538.13684501202546767.ce050213-3a58-445d-abb8-2fc2d6a80480.e6d9a307-54f1-40a0-9de0-9e7ca625a295?w=200"
+    },
+    {
+     "title": "There are No Ghosts at the Grand (Game Preview)",
+     "added": "2026-12-09T00:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9P3K1NZWSGFS",
+     "image": "https://store-images.s-microsoft.com/image/apps.49709.14537078577457345.0fcf6a73-a662-4389-b78d-b9ae8f713f76.e398e2fd-5d43-414a-8d56-b8fa6bbddc9d?w=200"
+    },
+    {
+     "title": "The Precinct",
+     "added": "2026-12-08T00:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9MVJTC8JZ348",
+     "image": "https://store-images.s-microsoft.com/image/apps.37000.13862545416472195.4adc64e0-2523-4d52-9d32-2d7cbfa7de25.fe9f7b9e-e8c5-4ea4-b985-a27df70259e8?w=200"
+    },
+    {
+     "title": "Der Grinch 2: Rette Weihnachten!",
+     "added": "2026-12-08T00:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9NH5JM5SM6Z9",
+     "image": "https://store-images.s-microsoft.com/image/apps.62271.13636474461247080.898fe3d5-5a7d-4e05-aaf8-bff065df33d5.e014cacf-3062-43a7-8f0b-baa4b6e46919?w=200"
+    },
+    {
+     "title": "A Game About Digging A Hole™ Together",
+     "added": "2026-12-04T14:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9NB9DVK9HXVF",
+     "image": "https://store-images.s-microsoft.com/image/apps.26204.13517117757993190.63caa139-fd3a-4c85-bfa9-3a782d16fd6a.cc7d17d3-d746-48b1-b3c8-44c9292411de?w=200"
+    },
+    {
+     "title": "Dumpster Gang",
+     "added": "2026-12-03T18:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9NT0WK0QG9P2",
+     "image": "https://store-images.s-microsoft.com/image/apps.29181.14357479651072427.5ecc0a29-e6a6-459e-aa9a-0e850ffdaeee.af97c89d-ba07-466e-87f3-40f8fbc1251f?w=200"
+    },
+    {
+     "title": "Freestyle-Fußball 2 Standard Edition",
+     "added": "2026-12-03T10:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9N40V65R2R3R",
+     "image": "https://store-images.s-microsoft.com/image/apps.33402.13997035844336362.b022fe76-c2a7-4e0c-b911-dc2780996a00.fe3e88ef-d179-4ca3-94fd-4e54e7bea4b2?w=200"
+    },
+    {
+     "title": "ARC Raiders",
+     "added": "2026-12-03T10:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9NDF1F263RZ4",
+     "image": "https://store-images.s-microsoft.com/image/apps.43564.13550041517005289.7fadc0f3-d2fc-4247-87c6-e0770d2479e6.75d72fc9-112c-4792-9667-baf6cb208d8d?w=200"
+    },
+    {
+     "title": "World of Tanks Blitz",
+     "added": "2026-12-01T16:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9MWBFDRGH1SW",
+     "image": "https://store-images.s-microsoft.com/image/apps.44820.13842422706067856.e04b465c-87df-4ad2-bd48-ab36bf6c938e.48db0b1e-4c2e-4e5d-a576-401367d15434?w=200"
+    },
+    {
+     "title": "Hela: of Mice & Magic",
+     "added": "2026-12-01T10:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9NMBDPRKK1XF",
+     "image": "https://store-images.s-microsoft.com/image/apps.58119.13695455777746470.b5065f12-4f24-419f-8748-b2862b4eb30c.b44a651e-a39f-4412-aea4-742fee2f2264?w=200"
+    },
+    {
+     "title": "DOOM Eternal: The Ancient Gods, Part Two (PC)",
+     "added": "2026-12-01T00:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9N9LXX68LKWF",
+     "image": "https://store-images.s-microsoft.com/image/apps.37270.14243883824176739.cbcfff65-214f-42eb-bf4d-f8e2d55d6f9e.cf597e85-bf9e-45f8-955c-b053cd9a810d?w=200"
+    },
+    {
+     "title": "The Outlast Trials",
+     "added": "2026-12-01T00:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9NR13RF1V2WV",
+     "image": "https://store-images.s-microsoft.com/image/apps.21981.13759164993259851.ca32dbce-4ad8-44c6-8fed-a1ac2755954f.d4f5cf82-4bfd-4d7d-bbef-f32871e5989e?w=200"
+    },
+    {
+     "title": "DOOM Eternal: The Ancient Gods - Part One (PC)",
+     "added": "2026-12-01T00:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9PLHDCMXH1TL",
+     "image": "https://store-images.s-microsoft.com/image/apps.18642.14450105286512512.cab7ef72-07af-4401-aca5-e8636b61cce0.b3f4b247-a1e6-41c6-a339-db0c07c4fe15?w=200"
+    },
+    {
+     "title": "Arkheron (Game Preview)",
+     "added": "2026-11-27T15:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9NFZHXPSB473",
+     "image": "https://store-images.s-microsoft.com/image/apps.21168.13589912066336146.960b6af0-616b-4327-891e-43879004fc77.167be877-9fc9-4eb7-abcc-67321ee8731c?w=200"
+    },
+    {
+     "title": "Sniper Ghost Warrior Contracts 2",
+     "added": "2026-11-24T00:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9NV8BWGH15GN",
+     "image": "https://store-images.s-microsoft.com/image/apps.4785.14403486953530579.8b4d5859-c0ba-42f4-a4b1-7157a546eaa8.e813deee-e288-45a9-8144-e68d43e154f1?w=200"
+    },
+    {
+     "title": "PAW Patrol™ Helfer auf vier Pfoten: Dinowelt",
+     "added": "2026-11-17T00:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/9N3P3TRJGWV0",
+     "image": "https://store-images.s-microsoft.com/image/apps.173.14003155671712527.e2286374-c296-44cb-8b6c-1bb5b97b583a.5e64d97c-fef0-4890-869e-572b86e75412?w=200"
+    }
+   ]
+  },
+  "gamepass-en": {
+   "checked": "2026-12-30T23:31:29Z",
+   "games": [
+    {
+     "title": "Doki Doki Literature Club Plus!",
+     "added": "2026-12-15T17:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9MWQ4NQ5WX37",
+     "image": "https://store-images.s-microsoft.com/image/apps.63633.13839137676655214.0b01fff9-297b-4f4c-a938-ca189d72cc5b.f48a4745-8823-4c79-a728-37dcfea3209d?w=200"
+    },
+    {
+     "title": "BioShock: Legacy Edition",
+     "added": "2026-12-10T18:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/BNCBCS5RJWH7",
+     "image": "https://store-images.s-microsoft.com/image/apps.12812.67843716406394594.40c7cbec-b1dd-49d3-b179-44128c970fe2.806ddcad-7f29-4fc5-a9af-629bd4d5166b?w=200"
+    },
+    {
+     "title": "BioShock 2: Legacy Edition",
+     "added": "2026-12-10T18:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/BP8T903FZL2X",
+     "image": "https://store-images.s-microsoft.com/image/apps.52747.68428394162202703.0dbea067-d60e-461d-93c4-1d77dea1cd2a.4ded54b3-144a-4f3d-8118-1c0bac126f43?w=200"
+    },
+    {
+     "title": "BioShock Infinite: Legacy Edition",
+     "added": "2026-12-10T18:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/BTC8BR7V276X",
+     "image": "https://store-images.s-microsoft.com/image/apps.20110.70803643320167611.124bf4f3-f51d-4a9a-8d86-d75f1b18776e.2fc1a4d2-ad35-4163-8a6e-351bd1e1e3fd?w=200"
+    },
+    {
+     "title": "Schedule I (Game Preview)",
+     "added": "2026-12-10T00:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9NJ383M4K6ZL",
+     "image": "https://store-images.s-microsoft.com/image/apps.48538.13684501202546767.ce050213-3a58-445d-abb8-2fc2d6a80480.e6d9a307-54f1-40a0-9de0-9e7ca625a295?w=200"
+    },
+    {
+     "title": "There are No Ghosts at the Grand (Game Preview)",
+     "added": "2026-12-09T00:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9P3K1NZWSGFS",
+     "image": "https://store-images.s-microsoft.com/image/apps.42395.14537078577457345.0fcf6a73-a662-4389-b78d-b9ae8f713f76.f30d98e7-b55c-4561-b83a-4de3827a49d6?w=200"
+    },
+    {
+     "title": "The Precinct",
+     "added": "2026-12-08T00:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9MVJTC8JZ348",
+     "image": "https://store-images.s-microsoft.com/image/apps.37000.13862545416472195.4adc64e0-2523-4d52-9d32-2d7cbfa7de25.fe9f7b9e-e8c5-4ea4-b985-a27df70259e8?w=200"
+    },
+    {
+     "title": "The Grinch 2: Saving Christmas",
+     "added": "2026-12-08T00:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9NH5JM5SM6Z9",
+     "image": "https://store-images.s-microsoft.com/image/apps.62271.13636474461247080.898fe3d5-5a7d-4e05-aaf8-bff065df33d5.e014cacf-3062-43a7-8f0b-baa4b6e46919?w=200"
+    },
+    {
+     "title": "A Game About Digging A Hole™ Together",
+     "added": "2026-12-04T14:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9NB9DVK9HXVF",
+     "image": "https://store-images.s-microsoft.com/image/apps.26204.13517117757993190.63caa139-fd3a-4c85-bfa9-3a782d16fd6a.cc7d17d3-d746-48b1-b3c8-44c9292411de?w=200"
+    },
+    {
+     "title": "Dumpster Gang",
+     "added": "2026-12-03T18:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9NT0WK0QG9P2",
+     "image": "https://store-images.s-microsoft.com/image/apps.29181.14357479651072427.5ecc0a29-e6a6-459e-aa9a-0e850ffdaeee.af97c89d-ba07-466e-87f3-40f8fbc1251f?w=200"
+    },
+    {
+     "title": "FreeStyle Football 2 - Standard Edition",
+     "added": "2026-12-03T10:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9N40V65R2R3R",
+     "image": "https://store-images.s-microsoft.com/image/apps.33402.13997035844336362.b022fe76-c2a7-4e0c-b911-dc2780996a00.fe3e88ef-d179-4ca3-94fd-4e54e7bea4b2?w=200"
+    },
+    {
+     "title": "ARC Raiders",
+     "added": "2026-12-03T10:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9NDF1F263RZ4",
+     "image": "https://store-images.s-microsoft.com/image/apps.43564.13550041517005289.7fadc0f3-d2fc-4247-87c6-e0770d2479e6.75d72fc9-112c-4792-9667-baf6cb208d8d?w=200"
+    },
+    {
+     "title": "World of Tanks Blitz",
+     "added": "2026-12-01T16:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9MWBFDRGH1SW",
+     "image": "https://store-images.s-microsoft.com/image/apps.44820.13842422706067856.e04b465c-87df-4ad2-bd48-ab36bf6c938e.48db0b1e-4c2e-4e5d-a576-401367d15434?w=200"
+    },
+    {
+     "title": "Hela: of Mice & Magic",
+     "added": "2026-12-01T10:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9NMBDPRKK1XF",
+     "image": "https://store-images.s-microsoft.com/image/apps.58119.13695455777746470.b5065f12-4f24-419f-8748-b2862b4eb30c.b44a651e-a39f-4412-aea4-742fee2f2264?w=200"
+    },
+    {
+     "title": "DOOM Eternal: The Ancient Gods - Part Two (PC)",
+     "added": "2026-12-01T00:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9N9LXX68LKWF",
+     "image": "https://store-images.s-microsoft.com/image/apps.37270.14243883824176739.cbcfff65-214f-42eb-bf4d-f8e2d55d6f9e.cf597e85-bf9e-45f8-955c-b053cd9a810d?w=200"
+    },
+    {
+     "title": "The Outlast Trials",
+     "added": "2026-12-01T00:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9NR13RF1V2WV",
+     "image": "https://store-images.s-microsoft.com/image/apps.21981.13759164993259851.ca32dbce-4ad8-44c6-8fed-a1ac2755954f.d4f5cf82-4bfd-4d7d-bbef-f32871e5989e?w=200"
+    },
+    {
+     "title": "DOOM Eternal: The Ancient Gods - Part One (PC)",
+     "added": "2026-12-01T00:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9PLHDCMXH1TL",
+     "image": "https://store-images.s-microsoft.com/image/apps.18642.14450105286512512.cab7ef72-07af-4401-aca5-e8636b61cce0.b3f4b247-a1e6-41c6-a339-db0c07c4fe15?w=200"
+    },
+    {
+     "title": "Arkheron (Game Preview)",
+     "added": "2026-11-27T15:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9NFZHXPSB473",
+     "image": "https://store-images.s-microsoft.com/image/apps.21168.13589912066336146.960b6af0-616b-4327-891e-43879004fc77.167be877-9fc9-4eb7-abcc-67321ee8731c?w=200"
+    },
+    {
+     "title": "Sniper Ghost Warrior Contracts 2",
+     "added": "2026-11-24T00:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9NV8BWGH15GN",
+     "image": "https://store-images.s-microsoft.com/image/apps.4785.14403486953530579.8b4d5859-c0ba-42f4-a4b1-7157a546eaa8.e813deee-e288-45a9-8144-e68d43e154f1?w=200"
+    },
+    {
+     "title": "PAW Patrol™: Dino World",
+     "added": "2026-11-17T00:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/9N3P3TRJGWV0",
+     "image": "https://store-images.s-microsoft.com/image/apps.173.14003155671712527.e2286374-c296-44cb-8b6c-1bb5b97b583a.5e64d97c-fef0-4890-869e-572b86e75412?w=200"
+    }
+   ]
+  },
+  "prime": {
+   "checked": "2026-12-30T23:31:29Z",
+   "games": [
+    {
+     "title": "Construction Simulator 3",
+     "shop": "GOG",
+     "added": "2026-12-29T19:00:00Z",
+     "until": "2027-02-01T00:00:00Z",
+     "url": "https://luna.amazon.com/claims/construction-simulator-3-gog/dp/amzn1.pg.item.565cd1f5-0c9e-4c0a-94bc-24e6992e2cb9?g=s&ingress=amzn&ref_=SM_ConstructionSimulator3_S01_FGWP_CRWN",
+     "image": "https://m.media-amazon.com/images/I/61+LpQgABjL._SX200_.jpg"
+    },
+    {
+     "title": "Unrailed!",
+     "shop": "Epic Games Store",
+     "added": "2026-12-22T19:00:00Z",
+     "until": "2027-01-25T00:00:00Z",
+     "url": "https://luna.amazon.com/claims/unrailed-epic/dp/amzn1.pg.item.1658c16c-6336-4076-a210-d4d58f5a7f89?g=s&ingress=amzn&ref_=SM_Unrailed_S01_FGWP_CRWN",
+     "image": "https://m.media-amazon.com/images/I/61S4c5YWsIL._SX200_.jpg"
+    },
+    {
+     "title": "The Coma 2B: Catacomb",
+     "shop": "Epic Games Store",
+     "added": "2026-12-17T19:00:00Z",
+     "until": "2027-01-20T00:00:00Z",
+     "url": "https://luna.amazon.com/claims/thecoma2b-epic/dp/amzn1.pg.item.08bfb8e1-91bb-468e-a10b-9604a8956d7b?g=s&ingress=amzn&ref_=SM_TheComa2BCatacomb_S01_FGWP_CRWN",
+     "image": "https://m.media-amazon.com/images/I/61LTsmLFiOL._SX200_.jpg"
+    },
+    {
+     "title": "Abriss: Build to Destroy",
+     "shop": "Epic Games Store",
+     "added": "2026-12-10T19:00:00Z",
+     "until": "2027-01-13T00:00:00Z",
+     "url": "https://luna.amazon.com/claims/abriss-epic/dp/amzn1.pg.item.46877bfd-86dc-444d-bd4e-6004abf76a9c?g=s&ingress=amzn&ref_=SM_AbrissBuildtoDestroy_S01_FGWP_CRWN",
+     "image": "https://m.media-amazon.com/images/I/71BlCQMmcSL._SX200_.jpg"
+    },
+    {
+     "title": "Warhammer 40,000: Space Marine: Master Crafted Edition",
+     "shop": "Epic Games Store",
+     "added": "2026-12-03T18:00:00Z",
+     "until": "2027-01-06T00:00:00Z",
+     "url": "https://luna.amazon.com/claims/warhammer-40000-space-marine-master-crafted-edition-epic/dp/amzn1.pg.item.9b981c9b-719c-4b12-b52e-d7c47ceeabab?g=s&ingress=amzn&ref_=SM_Warhammer40000SpaceMarineMasterCraftedEdition_S01_FGWP_CRWN",
+     "image": "https://m.media-amazon.com/images/I/61sYFwf9gdL._SX200_.jpg"
+    },
+    {
+     "title": "Bloodshed",
+     "shop": "Epic Games Store",
+     "added": "2026-12-03T18:00:00Z",
+     "until": "2027-01-06T00:00:00Z",
+     "url": "https://luna.amazon.com/claims/bloodshed-epic/dp/amzn1.pg.item.8082fced-7c83-4d27-a959-3e9cea09feed?g=s&ingress=amzn&ref_=SM_Bloodshed_S01_FGWP_CRWN",
+     "image": "https://m.media-amazon.com/images/I/710FtQqfHkL._SX200_.jpg"
+    },
+    {
+     "title": "WarBreeds",
+     "shop": "GOG",
+     "added": "2026-10-08T18:00:00Z",
+     "until": "2027-01-08T00:00:00Z",
+     "url": "https://luna.amazon.com/claims/warbreeds-gog/dp/amzn1.pg.item.886d058d-6e68-4f53-8e58-3044de3e6bb4?ingress=amzn&ref_=SM_WarBreeds_S01_FGWP_CRWN",
+     "image": "https://m.media-amazon.com/images/I/71iiIFosTLL._SX200_.jpg"
+    }
+   ]
+  },
+  "free": {
+   "checked": "2026-12-30T23:31:29Z",
+   "games": [
+    {
+     "title": "Another Crab's Treasure (Epic Games) Giveaway",
+     "shop": "Epic Games Store",
+     "until": "2026-12-31 23:59:00",
+     "url": "https://www.gamerpower.com/open/another-crabs-treasure-epic-games-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/6b352b122c532.jpg"
+    },
+    {
+     "title": "Anna's Quest (GOG) Giveaway",
+     "shop": "GOG",
+     "until": "2027-01-02 23:59:00",
+     "url": "https://www.gamerpower.com/open/annas-quest-gog-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/6b3510a9390fa.jpg"
+    },
+    {
+     "title": "Two Skateboards Driving Simulator (Epic Games) Giveaway",
+     "shop": "Epic Games Store",
+     "until": "2027-01-10 23:59:00",
+     "url": "https://www.gamerpower.com/open/two-skateboards-driving-simulator-epic-games-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/6b319c067c7f12.jpg"
+    },
+    {
+     "title": "Together After Dark (Epic Games) Giveaway",
+     "shop": "Epic Games Store",
+     "until": "2027-01-02 23:59:00",
+     "url": "https://www.gamerpower.com/open/together-after-dark-epic-games-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/69cafab460c8e.jpg"
+    },
+    {
+     "title": "Exit Limbo: Opening (IndieGala) Giveaway",
+     "shop": "IndieGala",
+     "until": null,
+     "url": "https://www.gamerpower.com/open/exit-limbo-opening-pc",
+     "image": "https://www.gamerpower.com/offers/1/6079878af2b57.jpg"
+    },
+    {
+     "title": "Courier of the Dead (Epic Games) Giveaway",
+     "shop": "Epic Games Store",
+     "until": "2027-01-03 23:59:00",
+     "url": "https://www.gamerpower.com/open/courier-of-the-dead-epic-games-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/6b21cfbee416f.jpg"
+    },
+    {
+     "title": "Bunnyhop (Epic Games) Giveaway",
+     "shop": "Epic Games Store",
+     "until": "2026-12-31 23:59:00",
+     "url": "https://www.gamerpower.com/open/bunnyhop-epic-games-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/6b207153c5fa5.jpg"
+    },
+    {
+     "title": "PInlody Midnight Gold (Epic Games) Giveaway",
+     "shop": "Epic Games Store",
+     "until": "2027-01-09 23:59:00",
+     "url": "https://www.gamerpower.com/open/pinlody-midnight-gold-epic-games-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/6b1a077733ee3.jpg"
+    },
+    {
+     "title": "Wondering Heart (Epic Games) Giveaway",
+     "shop": "Epic Games Store",
+     "until": "2027-01-09 23:59:00",
+     "url": "https://www.gamerpower.com/open/wondering-heart-epic-games-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/6b1a056d75138.jpg"
+    },
+    {
+     "title": "Mysterious House (IndieGala) Giveaway",
+     "shop": "IndieGala",
+     "until": null,
+     "url": "https://www.gamerpower.com/open/mysterious-house-pc-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/68fcca241e9d0.jpg"
+    },
+    {
+     "title": "My Darkest Witch (IndieGala) Giveaway",
+     "shop": "IndieGala",
+     "until": null,
+     "url": "https://www.gamerpower.com/open/my-darkest-witch-pc-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/69061997da81d.jpg"
+    },
+    {
+     "title": "ANCIENT EVIL (IndieGala) Giveaway",
+     "shop": "IndieGala",
+     "until": null,
+     "url": "https://www.gamerpower.com/open/ancient-evil-pc-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/69024dade7c16.jpg"
+    },
+    {
+     "title": "Last Room (IndieGala) Giveaway",
+     "shop": "IndieGala",
+     "until": null,
+     "url": "https://www.gamerpower.com/open/last-room-pc-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/68f91bd81c328.jpg"
+    },
+    {
+     "title": "Best Plumber (IndieGala) Giveaway",
+     "shop": "IndieGala",
+     "until": null,
+     "url": "https://www.gamerpower.com/open/best-plumber-pc-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/68f40b259de93.jpg"
+    },
+    {
+     "title": "Battle Ram (IndieGala) Giveaway",
+     "shop": "IndieGala",
+     "until": null,
+     "url": "https://www.gamerpower.com/open/battle-ram-pc-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/68efabd65f913.jpg"
+    }
+   ]
+  }
+ }
+}
