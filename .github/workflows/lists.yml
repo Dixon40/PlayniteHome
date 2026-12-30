@@ -13,7 +13,10 @@ on:
 permissions:
   contents: write
 
-concurrency: lists
+# A new run replaces one that is stuck
+concurrency:
+  group: lists
+  cancel-in-progress: true
 
 jobs:
   lists:
