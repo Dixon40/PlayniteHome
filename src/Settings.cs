@@ -107,6 +107,10 @@ namespace PlayniteHome
             SlideCount = 5;
             RememberOverlays = true;
             GamePassCount = 8;
+            SubsGamePass = true;
+            SubsEa = true;
+            SubsUbisoft = true;
+            SubsPrime = true;
             OwnBackground = true;
             ThemeOverlays = true;
             OwnStyle = 1;
@@ -151,6 +155,7 @@ namespace PlayniteHome
         public bool SuggestQuick { get; set; } // Reiter "Spielzeit"
         public int CoverHover { get; set; }
         public bool CoverPlayButton { get; set; }
+        public bool SearchHidden { get; set; } // Live-Suche beginnt mit offenem Auge
         public string SelectedRow { get; set; }
 
         public void EnsureSections()
@@ -210,6 +215,14 @@ namespace PlayniteHome
         }
         public int GamePassCount { get; set; }
         public bool GamePassCollapsed { get; set; }
+
+        // Reiter der Kachel "Abonnements" (intern heisst sie weiter GamePass)
+        public bool SubsGamePass { get; set; }
+        public bool SubsEa { get; set; }
+        public bool SubsUbisoft { get; set; }
+        public bool SubsPrime { get; set; }
+        public string SubsTab { get; set; }
+
         public bool RememberOverlays { get; set; }
         public PanelRect DetailRect { get; set; }
         public PanelRect AchievementRect { get; set; }
@@ -321,6 +334,11 @@ namespace PlayniteHome
             copy.DetailAchievementCount = DetailAchievementCount;
             copy.GamePassCount = GamePassCount;
             copy.GamePassCollapsed = GamePassCollapsed;
+            copy.SubsGamePass = SubsGamePass;
+            copy.SubsEa = SubsEa;
+            copy.SubsUbisoft = SubsUbisoft;
+            copy.SubsPrime = SubsPrime;
+            copy.SubsTab = SubsTab;
             copy.DetailRect = DetailRect; // werden nur ersetzt, nie veraendert
             copy.AchievementRect = AchievementRect;
             copy.StatsRect = StatsRect;
@@ -351,6 +369,7 @@ namespace PlayniteHome
             copy.ShowWhatsNew = ShowWhatsNew;
             copy.LastSeenVersion = LastSeenVersion;
             copy.CoverPlayButton = CoverPlayButton;
+            copy.SearchHidden = SearchHidden;
             copy.SelectedRow = SelectedRow;
             copy.EnsureSections(); // legt eigene Kopien der Listen an
             return copy;
@@ -1015,6 +1034,8 @@ namespace PlayniteHome
     <TextBlock Text='{DynamicResource LOCPH_SetStart}' FontWeight='Bold' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetStartWithHome}' IsChecked='{Binding Options.StartWithHome}' Margin='0,0,0,8'/>
     <CheckBox Content='{DynamicResource LOCPH_SetOverlay}' IsChecked='{Binding Options.OpenAsOverlay}' Margin='0,0,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetSearch}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetSearchHidden}' ToolTip='{DynamicResource LOCPH_SetSearchHiddenTip}' IsChecked='{Binding Options.SearchHidden}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetOverlays}' FontWeight='Bold' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetRemember}' IsChecked='{Binding Options.RememberOverlays}' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetAnimations}' IsChecked='{Binding Options.DescriptionAnimations}' Margin='0,0,0,10'/>
@@ -1347,7 +1368,11 @@ namespace PlayniteHome
       <TextBlock Text='{DynamicResource LOCPH_SetGameCount}'/>
     </DockPanel>
     <Slider Width='460' Minimum='1' Maximum='20' TickFrequency='1' IsSnapToTickEnabled='True'
-            Value='{Binding Options.GamePassCount}' Margin='0,4,0,22'/>
+            Value='{Binding Options.GamePassCount}' Margin='0,4,0,12'/>
+    <CheckBox Content='{DynamicResource LOCPH_SubsGamePass}' IsChecked='{Binding Options.SubsGamePass}' Margin='0,0,0,8'/>
+    <CheckBox Content='{DynamicResource LOCPH_SubsEa}' IsChecked='{Binding Options.SubsEa}' Margin='0,0,0,8'/>
+    <CheckBox Content='{DynamicResource LOCPH_SubsUbisoft}' IsChecked='{Binding Options.SubsUbisoft}' Margin='0,0,0,8'/>
+    <CheckBox Content='{DynamicResource LOCPH_SubsPrime}' IsChecked='{Binding Options.SubsPrime}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_Unlocks}' FontWeight='Bold' Margin='0,0,0,10'/>
     <DockPanel>
       <TextBlock DockPanel.Dock='Right' Text='{Binding Options.UnlockCount}'/>

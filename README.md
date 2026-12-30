@@ -30,13 +30,12 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 ### Funktionen
 
-**Neu in 0.51**
-- **Beschreibung anpassen** über das „⋯“-Menü: Schriftgröße bis +6, Bilder/Videos oder alles zentriert
-- **Breite der Startseite** wählbar: Normal, Breit oder Volle Breite
-- **Einklappbare Felder** in der rechten Spalte und einklappbare Cover-Reihen
-- Die **rechte Spalte wandert** beim Scrollen mit
-- **Umschalter für Tabs und Liste**, Monatskürzel im Erfolge-Diagramm
-- **Screenshots** werden automatisch abgerufen \*\*\*
+**Neu in 0.60**
+- **Live-Suche** oben auf der Startseite: Treffer erscheinen schon beim Tippen als Cover, versteckte Spiele auf Knopfdruck getrennt darunter
+- **Abonnements** mit Reitern für Game Pass, EA Play, Ubisoft+ und Prime Gaming
+- „Abonnements“ und „Gerade kostenlos“ stehen **nebeneinander**, wenn genug Platz ist
+- **Breite umschalten** direkt auf der Startseite (bei breiten Fenstern)
+- **Plus und Minus** an jeder Cover-Reihe für mehr oder weniger Zeilen
 
 **Spiele**
 - **Spieldetails** mit Kino-Banner, Spiellogo, Info-Schildchen, formatierter Beschreibung mit Bildern, GIFs und Videos sowie Screenshots \*\*\*
@@ -47,7 +46,8 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 - **Deine Woche** mit Spielzeit, Vergleich zur Vorwoche und Spiel der Woche \*\*
 - **Cover-Reihen** für Installiert (nach Installationsdatum, experimentell), Zuletzt gespielt, Favoriten, Neu hinzugefügt, Nicht gespielt (zufällig) und zwei Filterpresets, per Tabs umschaltbar oder untereinander, per Pfeil blätterbar (5 bis 50 Cover, Standard 20)
 - **Spielzeiten von HowLongToBeat** in Details und Banner sowie im Reiter „Spielzeit“ (siehe benötigte Addons)
-- **Neu im PC Game Pass** (deutscher Markt)
+- **Live-Suche** über die ganze Bibliothek
+- **Abonnements** (nur PC): neu im Game Pass (deutscher Markt), EA Play und EA Play Pro, Ubisoft+ sowie Prime-Gaming-Spiele zum Behalten. Jeder Reiter ist abschaltbar
 - **Gerade kostenlos** bei Steam, Epic Games Store, GOG und IndieGala (ohne reine Handyspiele)
 - **Cover-Effekte** beim Überfahren mit der Maus (Vergrößern, Anheben, Bildzoom), auf Wunsch mit Spielen/Installieren-Knopf
 - **Eigenes Bild als Hintergrund** mit Zoom, Schwenk, Unschärfe, Abdunkeln, Sättigung, Farbton, Vignette und Partikeln (Schnee, Sterne, Bokeh)
@@ -73,6 +73,9 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 - Einstellungen in Tabs und Update-Prüfung mit Installation per Klick
 - Home als normale Ansicht oder als Overlay öffnen, auf Wunsch direkt beim Start
 - Overlays verschieben und in der Größe ändern
+- Breite der Startseite: Normal, Breit oder Volle Breite
+- Felder der rechten Spalte und Cover-Reihen einklappen
+- Beschreibung über das „⋯“-Menü anpassen: Schriftgröße bis +6, Bilder/Videos oder alles zentriert
 - Deutsch und Englisch, passend zur Spracheinstellung von Playnite (weitere Sprachen kommen demnächst)
 
 ### Animationen in der Spielbeschreibung
@@ -106,13 +109,12 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 ### Features
 
-**New in 0.51**
-- **Adjust the description** with the "⋯" menu: font size up to +6, center images/videos or everything
-- **Home page width**: normal, wide or full width
-- **Collapsible cards** in the right column and collapsible cover rows
-- The **right column follows** while scrolling
-- **Tabs/list switch** and month names in the achievement chart
-- **Screenshots** are fetched automatically \*\*\*
+**New in 0.60**
+- **Live search** at the top of the home page: matches appear as covers while you type, hidden games separately below at the push of a button
+- **Subscriptions** with tabs for Game Pass, EA Play, Ubisoft+ and Prime Gaming
+- "Subscriptions" and the free games sit **side by side** when there is enough room
+- **Switch the width** right on the home page (in wide windows)
+- **Plus and minus** on every cover row for more or fewer lines
 
 **Games**
 - **Game details** with cinema banner, game logo, info chips, formatted description with images, GIFs and videos, and screenshots \*\*\*
@@ -123,7 +125,8 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 - **Your week** with playtime, comparison with last week and game of the week \*\*
 - **Cover rows** for installed (by install date, experimental), recently played, favorites, recently added, not played (random) and two filter presets, switchable via tabs or stacked, scrollable with arrows (5 to 50 covers, default 20)
 - **HowLongToBeat playtimes** in details and banner, plus a "Playtime" tab (see required add-ons)
-- **New on PC Game Pass** (German market)
+- **Live search** across your whole library
+- **Subscriptions** (PC only): new on Game Pass (German market), EA Play and EA Play Pro, Ubisoft+ and Prime Gaming games to keep. Every tab can be turned off
 - **Currently free** on Steam, Epic Games Store, GOG and IndieGala (mobile-only games excluded)
 - **Cover hover effects** (enlarge, lift, image zoom) with an optional play/install button
 - **Your own image as background** with zoom, pan, blur, darken, saturation, tint, vignette and particles (snow, stars, bokeh)
@@ -149,6 +152,9 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 - Tabbed settings and update check with one-click install
 - Open Home as a regular view or as an overlay, optionally at startup
 - Move and resize overlays
+- Home page width: normal, wide or full width
+- Collapse cards in the right column and cover rows
+- Adjust the description with the "⋯" menu: font size up to +6, center images/videos or everything
 - English and German, following the Playnite language setting (More Language soon)
 
 ### Animations in game descriptions
@@ -192,7 +198,8 @@ build.bat "D:\Playnite"
 
 ### Notes
 
-- The Game Pass list uses an undocumented Microsoft endpoint and may stop working at any time.
+- The subscription lists come from undocumented sources (Microsoft, EA, Ubisoft) and a community feed (LootScraper). They may stop working at any time.
+- EA and Ubisoft do not say when a game joined. Playnite Home remembers the list and marks games that are added later with a date.
 - Restart, game launch and the sidebar position rely on Playnite internals. A Playnite update may break them.
 - The Playnite Achievements database is only read, never modified.
 - For animated descriptions, images and videos are loaded from the web (Steam among others) and cached locally. Animations can be turned off in the settings.
@@ -208,7 +215,10 @@ Please open an [issue](https://github.com/Dixon40/PlayniteHome/issues) for bugs 
 
 - Kostenlose Spiele / Free games: [GamerPower.com](https://www.gamerpower.com/)
 - PC Game Pass: Microsoft / Xbox
+- EA Play: Electronic Arts
+- Ubisoft+: Ubisoft Store
+- Prime Gaming: [LootScraper](https://github.com/eikowagenknecht/lootscraper)
 - Animierte Hintergründe / Animated backgrounds: [Crossbar](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Crossbar) von / by danitesler, MIT ([THIRD-PARTY.txt](THIRD-PARTY.txt))
 
-Keine Verbindung zu Playnite, Microsoft, Xbox, Valve, Epic, GOG oder GamerPower.<br>
-<em>Not affiliated with Playnite, Microsoft, Xbox, Valve, Epic, GOG or GamerPower.</em>
+Keine Verbindung zu Playnite, Microsoft, Xbox, Electronic Arts, Ubisoft, Amazon, Valve, Epic, GOG, GamerPower oder LootScraper.<br>
+<em>Not affiliated with Playnite, Microsoft, Xbox, Electronic Arts, Ubisoft, Amazon, Valve, Epic, GOG, GamerPower or LootScraper.</em>

@@ -10,7 +10,7 @@
     <sys:String x:Key="LOCPH_Recent" xml:space="preserve">Zuletzt gespielt</sys:String>
     <sys:String x:Key="LOCPH_ToLibrary" xml:space="preserve">Zur Bibliothek  ›</sys:String>
     <sys:String x:Key="LOCPH_Toggle" xml:space="preserve">Auf- und zuklappen</sys:String>
-    <sys:String x:Key="LOCPH_GamePass" xml:space="preserve">Neu im PC Game Pass</sys:String>
+    <sys:String x:Key="LOCPH_GamePass" xml:space="preserve">Abonnements</sys:String>
     <sys:String x:Key="LOCPH_Refresh" xml:space="preserve">Aktualisieren</sys:String>
     <sys:String x:Key="LOCPH_SourceMicrosoft" xml:space="preserve">Daten von Microsoft / Xbox</sys:String>
     <sys:String x:Key="LOCPH_Free" xml:space="preserve">Gerade kostenlos</sys:String>
@@ -58,7 +58,7 @@
     <sys:String x:Key="LOCPH_SetRight" xml:space="preserve">Rechte Spalte</sys:String>
     <sys:String x:Key="LOCPH_SectionBanner" xml:space="preserve">Großes Banner</sys:String>
     <sys:String x:Key="LOCPH_SectionRecent" xml:space="preserve">Cover-Reihen</sys:String>
-    <sys:String x:Key="LOCPH_SectionGamePass" xml:space="preserve">Neu im PC Game Pass</sys:String>
+    <sys:String x:Key="LOCPH_SectionGamePass" xml:space="preserve">Abonnements</sys:String>
     <sys:String x:Key="LOCPH_SectionFree" xml:space="preserve">Gerade kostenlos</sys:String>
     <sys:String x:Key="LOCPH_SectionStats" xml:space="preserve">Spielzeit-Statistik</sys:String>
     <sys:String x:Key="LOCPH_SectionLibrary" xml:space="preserve">Meistgespielt</sys:String>
@@ -80,6 +80,16 @@
     <sys:String x:Key="LOCPH_NoOffers" xml:space="preserve">Zurzeit keine Angebote. </sys:String>
     <sys:String x:Key="LOCPH_AsOf" xml:space="preserve">Stand: {0} Uhr</sys:String>
     <sys:String x:Key="LOCPH_Failed" xml:space="preserve">Abruf fehlgeschlagen: {0}</sys:String>
+    <sys:String x:Key="LOCPH_SubsGamePass" xml:space="preserve">PC Game Pass</sys:String>
+    <sys:String x:Key="LOCPH_SubsEa" xml:space="preserve">EA Play und EA Play Pro</sys:String>
+    <sys:String x:Key="LOCPH_SubsUbisoft" xml:space="preserve">Ubisoft+</sys:String>
+    <sys:String x:Key="LOCPH_SubsPrime" xml:space="preserve">Prime Gaming (kostenlose Spiele)</sys:String>
+    <sys:String x:Key="LOCPH_SubsNone" xml:space="preserve">Alle Abos sind in den Einstellungen ausgeschaltet.</sys:String>
+    <sys:String x:Key="LOCPH_SubsUnexpected" xml:space="preserve">Die Quelle antwortet anders als erwartet.</sys:String>
+    <sys:String x:Key="LOCPH_Released" xml:space="preserve">erschienen {0}</sys:String>
+    <sys:String x:Key="LOCPH_SourceEa" xml:space="preserve">Daten von EA</sys:String>
+    <sys:String x:Key="LOCPH_SourceUbisoft" xml:space="preserve">Daten vom Ubisoft Store</sys:String>
+    <sys:String x:Key="LOCPH_SourcePrime" xml:space="preserve">Daten von LootScraper</sys:String>
     <sys:String x:Key="LOCPH_Since" xml:space="preserve">seit {0}</sys:String>
     <sys:String x:Key="LOCPH_Played" xml:space="preserve">{0} gespielt</sys:String>
     <sys:String x:Key="LOCPH_LastPlayed" xml:space="preserve">zuletzt am {0}</sys:String>
@@ -306,4 +316,20 @@
     <sys:String x:Key="LOCPH_SetPageWidthHint" xml:space="preserve">Wirkt nur, wenn das Fenster breit genug ist. Das Banner wird dann auch etwas höher.</sys:String>
     <sys:String x:Key="LOCPH_ViewTabs" xml:space="preserve">Tabs</sys:String>
     <sys:String x:Key="LOCPH_ViewList" xml:space="preserve">Liste</sys:String>
+    <sys:String x:Key="LOCPH_SearchHint" xml:space="preserve">Spiele suchen …</sys:String>
+    <sys:String x:Key="LOCPH_SearchClear" xml:space="preserve">Suche leeren</sys:String>
+    <sys:String x:Key="LOCPH_SearchOne" xml:space="preserve">1 Treffer für „{0}“</sys:String>
+    <sys:String x:Key="LOCPH_SearchCount" xml:space="preserve">{0} Treffer für „{1}“</sys:String>
+    <sys:String x:Key="LOCPH_SearchEsc" xml:space="preserve">Esc: zurück zur Startseite</sys:String>
+    <sys:String x:Key="LOCPH_SearchNone" xml:space="preserve">In deiner Bibliothek passt kein Spiel dazu.</sys:String>
+    <sys:String x:Key="LOCPH_SearchLimited" xml:space="preserve">Die ersten {0} sind zu sehen. Tippe weiter, um die Auswahl einzugrenzen.</sys:String>
+    <sys:String x:Key="LOCPH_SearchHidden" xml:space="preserve">Versteckte Spiele ({0})</sys:String>
+    <sys:String x:Key="LOCPH_SearchEyeShow" xml:space="preserve">Versteckte Spiele anzeigen</sys:String>
+    <sys:String x:Key="LOCPH_SearchEyeHide" xml:space="preserve">Versteckte Spiele ausblenden</sys:String>
+    <sys:String x:Key="LOCPH_SetSearch" xml:space="preserve">Live-Suche</sys:String>
+    <sys:String x:Key="LOCPH_SetSearchHidden" xml:space="preserve">Versteckte Spiele dauerhaft anzeigen</sys:String>
+    <sys:String x:Key="LOCPH_SetSearchHiddenTip" xml:space="preserve">Jede Suche beginnt dann mit offenem Auge. Ohne Haken ist es nach jeder Suche wieder zu.</sys:String>
+    <sys:String x:Key="LOCPH_SearchEye" xml:space="preserve">Versteckte</sys:String>
+    <sys:String x:Key="LOCPH_LinesLess" xml:space="preserve">Eine Zeile weniger</sys:String>
+    <sys:String x:Key="LOCPH_LinesMore" xml:space="preserve">Eine Zeile mehr</sys:String>
 </ResourceDictionary>

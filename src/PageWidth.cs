@@ -10,6 +10,7 @@ namespace PlayniteHome
     {
         private const double BannerHeight = 345;
         private const double BannerMaxHeight = 480;
+        private const double SwitchMinWidth = 1600; // darunter sehen alle Stufen gleich aus
         private ScrollViewer widthScroll;
 
         private int PageWidthLevel
@@ -26,17 +27,51 @@ namespace PlayniteHome
         private void InitPageWidth(ScrollViewer main)
         {
             widthScroll = main;
-            main.SizeChanged += (s, e) => Run(FitBanner);
+            main.SizeChanged += (s, e) => Run(() =>
+            {
+                FitBanner();
+                ShowWidthSwitch();
+            });
+            for (var i = 0; i < 3; i++)
+            {
+                var level = i;
+                Find<Button>("WidthButton" + i).Click += (s, e) => Run(() => SetPageWidth(level));
+            }
+
             Find<FrameworkElement>("Hero").SizeChanged += (s, e) =>
             {
                 if (e.WidthChanged) { Run(FitBanner); }
             };
         }
 
+        // Umschalter oben rechts, speichert sofort
+        private void SetPageWidth(int level)
+        {
+            if (PageWidthLevel == level) { return; }
+
+            settings.Options.PageWidth = level;
+            settings.EndEdit();
+            ApplyPageWidth();
+            Show(index); // Bannerbild in passender Schaerfe laden
+        }
+
+        // Nur zeigen, wenn die Breite auch etwas bewirkt
+        private void ShowWidthSwitch()
+        {
+            Find<FrameworkElement>("WidthSwitch").Visibility = !editing && widthScroll.ActualWidth >= SwitchMinWidth
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
         private void ApplyPageWidth()
         {
             var level = PageWidthLevel;
             Find<Grid>("PageGrid").MaxWidth = level == 0 ? 1500 : level == 1 ? 1900 : double.PositiveInfinity;
+            for (var i = 0; i < 3; i++)
+            {
+                MarkView(Find<Button>("WidthButton" + i), i == level);
+            }
+
             FitBanner();
         }
 

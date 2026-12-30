@@ -16,6 +16,8 @@ namespace PlayniteHome
     // Einstellung einer Cover-Reihe
     public class CoverRowOption
     {
+        public const int MaxLines = 6;
+
         public string Key { get; set; }
         public bool Visible { get; set; }
         public string Sort { get; set; }
@@ -58,7 +60,7 @@ namespace PlayniteHome
                 {
                     result.Add(new CoverRowOption { Key = item.Key, Visible = item.Visible && (!item.IsPreset || item.PresetId != Guid.Empty),
                         PresetId = item.PresetId,
-                        Lines = Math.Max(1, Math.Min(6, item.Lines)),
+                        Lines = Math.Max(1, Math.Min(MaxLines, item.Lines)),
                         Sort = item.Sort ?? DefaultSort(item.Key) });
                 }
             }
@@ -94,6 +96,21 @@ namespace PlayniteHome
         // null, wenn die Reihe nicht angezeigt werden kann (kein Preset gewaehlt)
         public static List<Game> Games(IPlayniteAPI api, List<Game> games, CoverRowOption row, int count, out string title)
         {
+            var source = Source(api, games, row, ref count, out title);
+            return source == null ? null : Sort(api, source, row.Sort).Take(count).ToList();
+        }
+
+        // Wie viele Spiele es fuer die Reihe insgesamt gibt
+        public static int Available(IPlayniteAPI api, List<Game> games, CoverRowOption row)
+        {
+            string title;
+            var count = int.MaxValue;
+            var source = Source(api, games, row, ref count, out title);
+            return source == null ? 0 : source.Count();
+        }
+
+        private static IEnumerable<Game> Source(IPlayniteAPI api, List<Game> games, CoverRowOption row, ref int count, out string title)
+        {
             title = row.Key == "Recent" ? Loc.T("LOCPH_Recent") : row.Title;
             IEnumerable<Game> source;
             switch (row.Key)
@@ -128,7 +145,7 @@ namespace PlayniteHome
                     break;
             }
 
-            return Sort(api, source, row.Sort).Take(count).ToList();
+            return source;
         }
 
         // Playnite merkt sich kein Installationsdatum. Zuerst zaehlt das selbst gemerkte (InstallDates),
@@ -309,7 +326,29 @@ namespace PlayniteHome
         public event Action Toggled;
         public readonly ItemsControl List;
 
+        public List<Game> Games;
+        public LineStepper Stepper; // nur bei den Reihen der Startseite, nicht bei der Suche
+        public event Action Arranged;
+
+        public int Columns
+        {
+            get { return perPage; }
+        }
+
+        // Bei wenigen Spielen sind weniger Zeilen zu sehen als eingestellt
+        public int VisibleLines
+        {
+            get { return Math.Max(1, Math.Min(lines, (total + perPage - 1) / perPage)); }
+        }
+
+        // Es gibt noch Spiele, die erst nach dem Blaettern zu sehen sind
+        public bool HasHidden
+        {
+            get { return total > perPage * lines; }
+        }
+
         private readonly Button headerButton;
+        private readonly DockPanel headerLine;
         private readonly System.Windows.Shapes.Path arrow;
         private readonly StackPanel content;
         private readonly FrameworkElement body;
@@ -371,7 +410,9 @@ namespace PlayniteHome
                 e.Handled = true;
                 if (Toggled != null) { Toggled(); }
             };
-            panel.Children.Insert(0, headerButton);
+            headerLine = new DockPanel { LastChildFill = false };
+            headerLine.Children.Add(headerButton);
+            panel.Children.Insert(0, headerLine);
             left = (Button)dock.Children[0];
             right = (Button)dock.Children[1];
             grid = (Grid)((Viewbox)dock.Children[2]).Child;
@@ -416,11 +457,19 @@ namespace PlayniteHome
         // Ueberschrift zeigen (ohne Tabs) und Reihe ein- oder ausklappen
         public void SetState(bool header, bool collapsed)
         {
-            headerButton.Visibility = header ? Visibility.Visible : Visibility.Collapsed;
+            headerLine.Visibility = header ? Visibility.Visible : Visibility.Collapsed;
             body.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-            headerButton.Margin = new Thickness(0, 0, 0, collapsed ? 12 : 10);
+            headerLine.Margin = new Thickness(0, 0, 0, collapsed ? 12 : 10);
             content.Margin = new Thickness(0, 0, 0, collapsed ? 0 : 14);
             ((RotateTransform)arrow.RenderTransform).Angle = collapsed ? -90 : 0;
+        }
+
+        // Plus und Minus ganz rechts neben dem Namen
+        public void ShowStepperInHeader()
+        {
+            Stepper.Root.Margin = new Thickness(0);
+            DockPanel.SetDock(Stepper.Root, Dock.Right);
+            Stepper.MoveTo(headerLine);
         }
 
         private void Arrange(SizeChangedEventArgs e)
@@ -442,6 +491,7 @@ namespace PlayniteHome
             {
                 perPage = fits;
                 offset = 0;
+                if (Arranged != null) { Arranged(); }
             }
 
             Scroll(0);

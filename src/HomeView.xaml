@@ -156,8 +156,107 @@
         <Button x:Name="EditButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" ToolTip="{DynamicResource LOCPH_EditStart}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Padding="12,6" Margin="0,0,8,0">
           <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
         </Button>
-        <TextBlock Text="{DynamicResource LOCPH_Home}" FontSize="23.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <!-- Breite der Startseite; dieselbe Einstellung wie unter "Darstellung" -->
+        <Border x:Name="WidthSwitch" DockPanel.Dock="Right" CornerRadius="5" Background="{DynamicResource PhButtonBg}" Margin="0,0,8,0" Visibility="Collapsed">
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="WidthButton0" Style="{StaticResource Flat}" ToolTip="{DynamicResource LOCPH_PageWidth0}" Padding="10,0" Margin="0"
+                    Background="Transparent" Foreground="{DynamicResource PhText}">
+              <Grid>
+                <Path Width="20" Height="14" StrokeThickness="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Data="M1,1 L19,1 L19,13 L1,13 Z"/>
+                <Path Width="20" Height="14" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Data="M7.5,3.5 L12.5,3.5 L12.5,10.5 L7.5,10.5 Z"/>
+              </Grid>
+            </Button>
+            <Button x:Name="WidthButton1" Style="{StaticResource Flat}" ToolTip="{DynamicResource LOCPH_PageWidth1}" Padding="10,0" Margin="0"
+                    Background="Transparent" Foreground="{DynamicResource PhText}">
+              <Grid>
+                <Path Width="20" Height="14" StrokeThickness="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Data="M1,1 L19,1 L19,13 L1,13 Z"/>
+                <Path Width="20" Height="14" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Data="M5,3.5 L15,3.5 L15,10.5 L5,10.5 Z"/>
+              </Grid>
+            </Button>
+            <Button x:Name="WidthButton2" Style="{StaticResource Flat}" ToolTip="{DynamicResource LOCPH_PageWidth2}" Padding="10,0" Margin="0"
+                    Background="Transparent" Foreground="{DynamicResource PhText}">
+              <Grid>
+                <Path Width="20" Height="14" StrokeThickness="1.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Data="M1,1 L19,1 L19,13 L1,13 Z"/>
+                <Path Width="20" Height="14" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      Data="M1,3.5 L19,3.5 L19,10.5 L1,10.5 Z"/>
+              </Grid>
+            </Button>
+          </StackPanel>
+        </Border>
+        <TextBlock DockPanel.Dock="Left" Text="{DynamicResource LOCPH_Home}" FontSize="23.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <!-- Live-Suche; die Vorlage haelt Aenderungen des Playnite-Themes fern -->
+        <Border x:Name="SearchBox" WindowChrome.IsHitTestVisibleInChrome="True" MaxWidth="460" Height="36" Margin="24,0" CornerRadius="8" BorderThickness="1"
+                Background="{DynamicResource PhButtonBg}" Cursor="IBeam">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Setter Property="BorderBrush" Value="{DynamicResource PhCardBorder}"/>
+              <Style.Triggers>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                  <Setter Property="BorderBrush" Value="{DynamicResource PhAccent}"/>
+                </Trigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Left" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="14" Foreground="{DynamicResource PhMuted}" VerticalAlignment="Center" Margin="12,0,8,0"/>
+            <Button x:Name="SearchClear" DockPanel.Dock="Right" Style="{StaticResource Flat}" ToolTip="{DynamicResource LOCPH_SearchClear}" Visibility="Hidden"
+                    Background="Transparent" Foreground="{DynamicResource PhText}" Padding="9,6" Margin="2">
+              <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="12"/>
+            </Button>
+            <Grid>
+              <TextBlock x:Name="SearchHint" Text="{DynamicResource LOCPH_SearchHint}" Foreground="{DynamicResource PhMuted}" VerticalAlignment="Center" Margin="2,0,0,0" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
+              <TextBox x:Name="SearchText" Style="{x:Null}" AutomationProperties.Name="{DynamicResource LOCPH_SearchHint}" MaxLength="100" FontSize="14.5"
+                       Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PhText}" CaretBrush="{DynamicResource PhText}" VerticalContentAlignment="Center">
+                <TextBox.Template>
+                  <ControlTemplate TargetType="TextBox">
+                    <Border Background="{TemplateBinding Background}">
+                      <ScrollViewer x:Name="PART_ContentHost" Style="{x:Null}" Focusable="False" VerticalAlignment="Center"/>
+                    </Border>
+                  </ControlTemplate>
+                </TextBox.Template>
+              </TextBox>
+            </Grid>
+          </DockPanel>
+        </Border>
       </DockPanel>
+
+      <!-- Treffer der Live-Suche, solange etwas im Suchfeld steht -->
+      <StackPanel x:Name="SearchPanel" Grid.Row="1" Margin="0,0,44,0" Visibility="Collapsed">
+        <Border Style="{StaticResource Frame}" MinHeight="345">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+              <TextBlock DockPanel.Dock="Right" Text="{DynamicResource LOCPH_SearchEsc}" FontSize="13.5" Foreground="{DynamicResource PhMuted}" VerticalAlignment="Center" Margin="24,0,0,0"/>
+              <!-- Knopf direkt neben der Trefferzahl; wird es eng, kuerzt sich der Text davor -->
+              <DockPanel HorizontalAlignment="Left">
+                <Button x:Name="SearchEye" DockPanel.Dock="Right" Style="{StaticResource Flat}" Padding="12,5,14,6" Margin="16,0,0,0" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="SearchEyeIcon" Text="&#xED1A;" FontFamily="Segoe MDL2 Assets" FontSize="20" VerticalAlignment="Center" Margin="0,1,8,0"/>
+                    <TextBlock Text="{DynamicResource LOCPH_SearchEye}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Button>
+                <TextBlock x:Name="SearchTitle" VerticalAlignment="Center" FontSize="18.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+            </DockPanel>
+            <TextBlock x:Name="SearchLimited" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
+            <TextBlock x:Name="SearchNone" Text="{DynamicResource LOCPH_SearchNone}" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,90,0,0" Visibility="Collapsed"/>
+            <StackPanel x:Name="SearchHost"/>
+            <!-- Versteckte Treffer, nur bei offenem Auge -->
+            <StackPanel x:Name="SearchHiddenPart" Visibility="Collapsed">
+              <DockPanel Margin="0,4,0,14">
+                <TextBlock x:Name="SearchHiddenTitle" DockPanel.Dock="Left" FontWeight="SemiBold" Foreground="{DynamicResource PhMuted}" Margin="0,0,12,0"/>
+                <Border Height="1" Background="{DynamicResource PhMuted}" Opacity="0.6" VerticalAlignment="Center"/>
+              </DockPanel>
+              <TextBlock x:Name="SearchHiddenLimited" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
+              <StackPanel x:Name="SearchHiddenHost"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
 
       <StackPanel x:Name="LeftColumn" Grid.Row="1" Margin="0,0,44,0">
         <StackPanel x:Name="Sec_Banner" Margin="0,0,0,22">
@@ -259,21 +358,25 @@
         </Grid>
         <Border x:Name="GpCard" Padding="0,0,0,12">
           <StackPanel>
+            <WrapPanel x:Name="SubsTabs" Margin="0,0,0,4"/>
             <TextBlock x:Name="GpStatus" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,0,0,6"/>
             <ItemsControl x:Name="GpList" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" Foreground="{DynamicResource PhText}" Cursor="Hand">
+                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" ToolTip="{Binding Title}" Foreground="{DynamicResource PhText}" Cursor="Hand">
                     <Button.Template>
                       <ControlTemplate TargetType="Button">
                         <DockPanel Background="Transparent" Margin="0,6">
                           <Border DockPanel.Dock="Left" Width="96" Height="45" CornerRadius="5" Margin="0,0,12,0" Background="{DynamicResource PhTrack}">
                             <Image Source="{Binding Image}" Stretch="Uniform"/>
                           </Border>
-                          <TextBlock DockPanel.Dock="Right" Text="{Binding Until}" Foreground="{DynamicResource PhMuted}" VerticalAlignment="Center"/>
-                          <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
-                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding Shop}" FontSize="13.5" Foreground="{DynamicResource PhMuted}"/>
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" ClipToBounds="True" TextTrimming="CharacterEllipsis" LineHeight="19" LineStackingStrategy="BlockLineHeight" MaxHeight="38"/>
+                            <!-- Wird es eng, kuerzt sich der Store, nie das Datum -->
+                            <DockPanel HorizontalAlignment="Left">
+                              <TextBlock DockPanel.Dock="Right" Text="{Binding UntilText}" FontSize="13.5" Foreground="{DynamicResource PhMuted}"/>
+                              <TextBlock Text="{Binding Shop}" FontSize="13.5" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource PhMuted}"/>
+                            </DockPanel>
                           </StackPanel>
                         </DockPanel>
                       </ControlTemplate>
@@ -311,17 +414,20 @@
             <ItemsControl x:Name="FreeList" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" Foreground="{DynamicResource PhText}" Cursor="Hand">
+                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" ToolTip="{Binding Title}" Foreground="{DynamicResource PhText}" Cursor="Hand">
                     <Button.Template>
                       <ControlTemplate TargetType="Button">
                         <DockPanel Background="Transparent" Margin="0,6">
                           <Border DockPanel.Dock="Left" Width="96" Height="45" CornerRadius="5" Margin="0,0,12,0" Background="{DynamicResource PhTrack}">
                             <Image Source="{Binding Image}" Stretch="Uniform"/>
                           </Border>
-                          <TextBlock DockPanel.Dock="Right" Text="{Binding Until}" Foreground="{DynamicResource PhMuted}" VerticalAlignment="Center"/>
-                          <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
-                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding Shop}" FontSize="13.5" Foreground="{DynamicResource PhMuted}"/>
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" ClipToBounds="True" TextTrimming="CharacterEllipsis" LineHeight="19" LineStackingStrategy="BlockLineHeight" MaxHeight="38"/>
+                            <!-- Wird es eng, kuerzt sich der Store, nie das Datum -->
+                            <DockPanel HorizontalAlignment="Left">
+                              <TextBlock DockPanel.Dock="Right" Text="{Binding UntilText}" FontSize="13.5" Foreground="{DynamicResource PhMuted}"/>
+                              <TextBlock Text="{Binding Shop}" FontSize="13.5" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource PhMuted}"/>
+                            </DockPanel>
                           </StackPanel>
                         </DockPanel>
                       </ControlTemplate>

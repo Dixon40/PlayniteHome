@@ -41,6 +41,25 @@ namespace PlayniteHome
         // Neueste Version zuerst. Bei jeder neuen Version hier ergaenzen.
         private static readonly Release[] Releases =
         {
+            new Release { Version = new Version(0, 60, 0), Changes = new[]
+            {
+                New("Live-Suche oben auf der Startseite: Treffer erscheinen als Cover, schon beim Tippen",
+                    "Live search at the top of the home page: matches appear as covers while you type"),
+                New("Knopf \"Versteckte\" in der Suche zeigt versteckte Spiele getrennt an (auch dauerhaft einstellbar)",
+                    "\"Hidden\" button in the search shows hidden games separately (can be kept on in the settings)"),
+                New("Neue Kachel \"Abonnements\" mit Reitern für Game Pass, EA Play, Ubisoft+ und Prime Gaming (ersetzt \"Neu im PC Game Pass\")",
+                    "New \"Subscriptions\" tile with tabs for Game Pass, EA Play, Ubisoft+ and Prime Gaming (replaces \"New on PC Game Pass\")"),
+                New("\"Abonnements\" und \"Gerade kostenlos\" stehen nebeneinander, wenn genug Platz ist",
+                    "\"Subscriptions\" and the free games sit side by side when there is enough room"),
+                New("Umschalter für die Breite der Startseite oben rechts (bei breiten Fenstern)",
+                    "Home page width switch at the top right (in wide windows)"),
+                New("Plus und Minus an jeder Cover-Reihe: Zeilen hinzufügen oder entfernen",
+                    "Plus and minus on every cover row to add or remove lines"),
+                Fixed("Das Banner wechselt nicht mehr weiter, solange Playnite minimiert ist",
+                    "The banner no longer keeps changing while Playnite is minimized"),
+                Fixed("Lange Namen bei kostenlosen Spielen gehen in eine zweite Zeile, das Datum steht hinter dem Store",
+                    "Long names of free games wrap to a second line, the date follows the store")
+            } },
             new Release { Version = new Version(0, 51, 0), Changes = new[]
             {
                 New("Menü \"⋯\" an der Beschreibung: Schriftgröße bis +6 und Bilder/Videos oder alles zentrieren",

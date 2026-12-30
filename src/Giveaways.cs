@@ -26,6 +26,13 @@ namespace PlayniteHome
         public string Title { get; set; }
         public string Shop { get; set; }
         public string Until { get; set; }
+
+        // Steht hinter dem Store in derselben Zeile
+        public string UntilText
+        {
+            get { return string.IsNullOrEmpty(Until) ? "" : "  \u00B7  " + Until; }
+        }
+
         public string Url { get; set; }
         public object Image { get; set; }
     }

@@ -28,7 +28,8 @@ namespace PlayniteHome
         {
             if (stickyScroll == null) { return; }
 
-            var left = Find<StackPanel>("LeftColumn");
+            // Beim Suchen stehen links die Treffer
+            var left = Find<StackPanel>(Searching ? "SearchPanel" : "LeftColumn");
             var right = Find<StackPanel>("RightColumn");
             var page = right.Parent as FrameworkElement;
 

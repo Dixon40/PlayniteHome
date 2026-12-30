@@ -201,11 +201,14 @@ namespace PlayniteHome
         private void StartEdit()
         {
             ClosePopup();
+            ClearSearch();
             editBackup = settings.Options.Copy();
             openChoice = null;
             openRow = null;
             editing = true;
+            ApplyLayout(); // alles untereinander
             ShowEditControls();
+            ShowRows(); // ohne Plus und Minus
             Decorate();
         }
 
@@ -237,7 +240,9 @@ namespace PlayniteHome
         private void ShowEditControls()
         {
             UpdateStickyColumn();
+            ShowWidthSwitch();
             Find<FrameworkElement>("EditBar").Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
+            Find<FrameworkElement>("SearchBox").Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
             Find<FrameworkElement>("EditButton").Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
             Find<FrameworkElement>("ConfigButton").Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
             if (editing)
@@ -257,7 +262,7 @@ namespace PlayniteHome
             ShowFreeState();
             ShowGamePassState();
             LoadFreeGames();
-            LoadGamePass();
+            LoadSubscriptions(false);
             slideTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds));
         }
 
@@ -449,7 +454,7 @@ namespace PlayniteHome
                 var controls = new StackPanel { Orientation = Orientation.Horizontal };
                 DockPanel.SetDock(controls, Dock.Right);
                 controls.Children.Add(Label(Loc.T("LOCPH_EditLines"), false, 12));
-                controls.Children.Add(Stepper(() => row.Lines, v => row.Lines = v, 1, 6, 1, inPopup));
+                controls.Children.Add(Stepper(() => row.Lines, v => row.Lines = v, 1, CoverRowOption.MaxLines, 1, inPopup));
                 controls.Children.Add(Small(UpGlyph, true, "LOCPH_EditUp", () => MoveRow(row, -1, target, inPopup)));
                 controls.Children.Add(Small(DownGlyph, true, "LOCPH_EditDown", () => MoveRow(row, 1, target, inPopup)));
                 var gear = Small(GearGlyph, true, "LOCPH_EditRowOptions", () =>
@@ -763,6 +768,10 @@ namespace PlayniteHome
                 else if (key == "GamePass")
                 {
                     Option(content, "LOCPH_EditEntries", Stepper(() => options.GamePassCount, v => options.GamePassCount = v, 1, 20, 1, true));
+                    Option(content, "LOCPH_SubsGamePass", Switch(options.SubsGamePass, v => options.SubsGamePass = v, true));
+                    Option(content, "LOCPH_SubsEa", Switch(options.SubsEa, v => options.SubsEa = v, true));
+                    Option(content, "LOCPH_SubsUbisoft", Switch(options.SubsUbisoft, v => options.SubsUbisoft = v, true));
+                    Option(content, "LOCPH_SubsPrime", Switch(options.SubsPrime, v => options.SubsPrime = v, true));
                 }
                 else if (key == "Unlocks")
                 {

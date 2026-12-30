@@ -72,7 +72,6 @@ namespace PlayniteHome
         private DispatcherTimer slideTimer;
         private FogLayer fog;
         private bool freeLoading;
-        private bool gamePassLoading;
         private readonly List<Slide> slides = new List<Slide>();
         private UserControl view;
         private int index;
@@ -132,6 +131,8 @@ namespace PlayniteHome
             InitStickyColumn(main);
             InitPageWidth(main);
             InitCards();
+            InitPair();
+            InitSubscriptions();
             main.PreviewMouseWheel += (x, e) =>
             {
                 // Kleine Listen innerhalb der Seite (z. B. Filterauswahl) behalten ihr eigenes Scrollen
@@ -220,6 +221,10 @@ namespace PlayniteHome
                     CloseStats();
                     e.Handled = true;
                 }
+                else if (CancelSearch())
+                {
+                    e.Handled = true;
+                }
             };
             Find<Button>("DetailTextMenu").Click += (x, e) => Run(OpenTextMenu);
             Find<Button>("DetailPlayButton").Click += (x, e) => Run(() => StartOrInstall(detailId));
@@ -257,12 +262,13 @@ namespace PlayniteHome
             InitEditMode();
             InitSuggest();
             InitStats();
+            InitSearch();
 
             slideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds)) };
             slideTimer.Tick += (x, e) =>
             {
-                // Pause, solange die Maus auf dem Banner ist oder ein Overlay offen ist
-                if (!editing && IsSectionVisible("Banner") && !Find<FrameworkElement>("Hero").IsMouseOver &&
+                // Pause, solange die Maus auf dem Banner ist, ein Overlay offen ist oder niemand Home sieht
+                if (!OutOfSight() && !editing && !Searching && IsSectionVisible("Banner") && !Find<FrameworkElement>("Hero").IsMouseOver &&
                     Find<FrameworkElement>("Overlay").Visibility != Visibility.Visible &&
                     Find<FrameworkElement>("AchOverlay").Visibility != Visibility.Visible && !StatsOpen)
                 {
@@ -297,17 +303,15 @@ namespace PlayniteHome
                 settings.Options.GamePassCollapsed = !settings.Options.GamePassCollapsed;
                 settings.EndEdit();
                 ShowGamePassState();
+                LoadSubscriptions(false); // zugeklappt wird nichts abgerufen
             });
             ShowGamePassState();
-            Find<Button>("GpRefreshButton").Click += (x, e) => LoadGamePass();
-            Find<Button>("GpSourceButton").Click += (x, e) =>
-                Run(() => OpenUrl("https://www.xbox.com/" + Loc.T("LOCPH_Culture") + "/xbox-game-pass/pc-game-pass"));
 
             freeTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
             freeTimer.Tick += (x, e) =>
             {
                 LoadFreeGames();
-                LoadGamePass();
+                LoadSubscriptions(false);
             };
             Find<Button>("FreeRefreshButton").Click += (x, e) => LoadFreeGames();
             Find<Button>("SourceButton").Click += (x, e) => Run(() => OpenUrl("https://www.gamerpower.com/"));
@@ -327,7 +331,7 @@ namespace PlayniteHome
             {
                 Run(Refresh);
                 LoadFreeGames();
-                LoadGamePass();
+                LoadSubscriptions(false);
                 freeTimer.Start();
                 slideTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds));
                 slideTimer.Start();
@@ -541,7 +545,7 @@ namespace PlayniteHome
             ApplyLayout();
             Refresh();
             LoadFreeGames();
-            LoadGamePass();
+            LoadSubscriptions(false);
             slideTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds));
         }
 
@@ -559,6 +563,7 @@ namespace PlayniteHome
             Find<ColumnDefinition>("SideColumn").Width = new GridLength(showSide ? 320 : 0);
             left.Margin = new Thickness(0, 0, showSide ? 44 : 0, 0);
             right.Visibility = showSide ? Visibility.Visible : Visibility.Collapsed;
+            Find<FrameworkElement>("SearchPanel").Margin = left.Margin;
             ApplyPageWidth();
             ApplyCardState();
         }
@@ -566,11 +571,26 @@ namespace PlayniteHome
         private void Arrange(Panel column, IEnumerable<SectionOption> sections)
         {
             column.Children.Clear();
+            var main = column.Name == "LeftColumn";
+            if (main)
+            {
+                pair.Children.Clear();
+                ArrangePair(); // hebt die gemeinsame Hoehe auf
+            }
+
+            var beside = main && IsPair(sections);
             foreach (var section in sections)
             {
                 var element = Find<FrameworkElement>("Sec_" + section.Key);
                 element.Visibility = section.Visible ? Visibility.Visible : Visibility.Collapsed;
-                column.Children.Add(element);
+                if (beside && (section.Key == "GamePass" || section.Key == "Free"))
+                {
+                    AddToPair(column, element);
+                }
+                else
+                {
+                    column.Children.Add(element);
+                }
             }
         }
 
@@ -598,43 +618,6 @@ namespace PlayniteHome
             Find<FrameworkElement>("GpRefreshButton").Visibility = visibility;
             var arrow = Find<System.Windows.Shapes.Path>("GpArrow");
             ((RotateTransform)arrow.RenderTransform).Angle = collapsed ? -90 : 0;
-        }
-
-        private async void LoadGamePass()
-        {
-            if (gamePassLoading || !IsSectionVisible("GamePass"))
-            {
-                return;
-            }
-
-            gamePassLoading = true;
-            var status = Find<TextBlock>("GpStatus");
-            status.Text = Loc.T("LOCPH_Loading");
-            try
-            {
-                var games = await GamePassService.LoadAsync(Loc.T("LOCPH_Culture"));
-                Log.Info("PC Game Pass geladen: " + games.Count + " Spiele");
-                Find<ItemsControl>("GpList").ItemsSource = games.Take(Math.Max(1, settings.Options.GamePassCount))
-                    .Select(g => new GiveawayCard
-                    {
-                        Title = g.Title,
-                        Shop = "PC Game Pass",
-                        Until = g.Added == null ? "" : Loc.F("LOCPH_Since", Loc.Date(g.Added.Value)),
-                        Url = g.Url,
-                        Image = g.Image
-                    }).ToList();
-                status.Text = (games.Count == 0 ? Loc.T("LOCPH_NoGames") : "") +
-                    Loc.F("LOCPH_AsOf", DateTime.Now.ToString("HH:mm"));
-            }
-            catch (Exception ex)
-            {
-                Log.Warn(ex, "Playnite Home: PC Game Pass nicht abrufbar");
-                status.Text = Loc.F("LOCPH_Failed", ex.Message);
-            }
-            finally
-            {
-                gamePassLoading = false;
-            }
         }
 
         private async void LoadFreeGames()
@@ -752,6 +735,10 @@ namespace PlayniteHome
             if (StatsOpen)
             {
                 Find<Button>("StatsCloseButton").Focus();
+            }
+            else if (Searching)
+            {
+                Find<TextBox>("SearchText").Focus();
             }
         }
 
@@ -926,34 +913,22 @@ namespace PlayniteHome
         private void BuildRows(List<Game> games)
         {
             var host = Find<StackPanel>("RowHost");
-            var template = (DataTemplate)view.Resources["CoverRow"];
-            var count = Math.Max(5, Math.Min(50, settings.Options.RecentCount));
+            var created = new List<CoverRowView>(); // rows kennt bis zum Schluss noch die Spaltenzahl
             host.Children.Clear();
-            rows.Clear();
 
             foreach (var option in settings.Options.CoverRows.Where(r => r.Visible))
             {
                 try
                 {
-                    string title;
-                    var list = CoverSource.Games(api, games, option, Math.Max(count, option.Lines * 12), out title);
-                    if (list == null || list.Count == 0)
+                    var row = CreateRow(option, games, null);
+                    if (row == null)
                     {
                         continue;
                     }
 
-                    var row = new CoverRowView(template, option.Key, title, list.Count, option.Lines);
-                    var rowField = "row:" + option.Key;
-                    row.Toggled += () => Run(() =>
-                    {
-                        ToggleField(rowField);
-                        ShowRows();
-                    });
-                    rows.Add(row);
+                    created.Add(row);
                     host.Children.Add(row.Root);
-                    row.Hover = settings.Options.CoverHover;
-                    row.PlayOnHover = settings.Options.CoverPlayButton;
-                    FillRow(row, list);
+                    FillRow(row, row.Games);
                 }
                 catch (Exception ex)
                 {
@@ -961,7 +936,13 @@ namespace PlayniteHome
                 }
             }
 
+            rows.Clear();
+            rows.AddRange(created);
             ShowRows();
+            if (Searching)
+            {
+                UpdateSearch(true); // Spielzeiten und Einstellungen auch bei den Treffern
+            }
         }
 
         // Texte sofort, die Cover werden im Hintergrund geladen
@@ -977,30 +958,41 @@ namespace PlayniteHome
                     PlayText = g.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install"),
                     DoneVisibility = IsDone(g) ? Visibility.Visible : Visibility.Collapsed
                 }).ToList();
-                row.List.ItemsSource = cards;
 
+                // Schon geladene Cover sofort zeigen, dann blinkt beim Neuaufbau nichts
                 var paths = games.Select(g => g.CoverImage).ToList();
+                SetCovers(cards, paths);
+                row.List.ItemsSource = cards;
                 var missing = paths.Where(p => !string.IsNullOrEmpty(p) && !coverCache.ContainsKey(p)).Distinct().ToList();
+                if (missing.Count == 0)
+                {
+                    return;
+                }
+
                 var loaded = await System.Threading.Tasks.Task.Run(() => missing.Select(p => new { Path = p, Image = LoadImage(p, 360) }).ToList());
                 foreach (var item in loaded)
                 {
                     coverCache[item.Path] = item.Image;
                 }
 
-                for (var i = 0; i < cards.Count; i++)
-                {
-                    ImageSource image;
-                    if (!string.IsNullOrEmpty(paths[i]) && coverCache.TryGetValue(paths[i], out image))
-                    {
-                        cards[i].Cover = image;
-                    }
-                }
-
+                SetCovers(cards, paths);
                 row.List.ItemsSource = cards.ToList();
             }
             catch (Exception ex)
             {
                 Log.Warn(ex, "Playnite Home: Cover nicht ladbar");
+            }
+        }
+
+        private void SetCovers(List<GameCard> cards, List<string> paths)
+        {
+            for (var i = 0; i < cards.Count; i++)
+            {
+                ImageSource image;
+                if (!string.IsNullOrEmpty(paths[i]) && coverCache.TryGetValue(paths[i], out image))
+                {
+                    cards[i].Cover = image;
+                }
             }
         }
 
@@ -1024,7 +1016,17 @@ namespace PlayniteHome
                 row.Root.Visibility = !collapsed || row == selected ? Visibility.Visible : Visibility.Collapsed;
                 row.SetFramed(!collapsed);
                 // Mit Tabs gibt es keine Ueberschrift und damit auch nichts einzuklappen
-                row.SetState(!collapsed, !collapsed && IsFieldCollapsed("row:" + row.Key));
+                var folded = !collapsed && IsFieldCollapsed("row:" + row.Key);
+                row.SetState(!collapsed, folded);
+                if (collapsed || folded || editing)
+                {
+                    row.Stepper.MoveTo(null);
+                }
+                else
+                {
+                    row.ShowStepperInHeader();
+                }
+
                 if (!collapsed)
                 {
                     continue;
@@ -1058,6 +1060,13 @@ namespace PlayniteHome
                 });
                 tabs.Children.Add(tab);
             }
+
+            // Hinter dem letzten Tab, gilt fuer die gewaehlte Reihe
+            if (collapsed && selected != null && !editing)
+            {
+                selected.Stepper.Root.Margin = new Thickness(0, 0, 0, 4);
+                selected.Stepper.MoveTo(tabs);
+            }
         }
 
         private void SetRowView(bool tabs)
@@ -1082,6 +1091,21 @@ namespace PlayniteHome
                 button.Background = Brushes.Transparent;
                 button.SetResourceReference(Control.ForegroundProperty, "PhText");
             }
+        }
+
+        // Minimiert oder ausgeblendet, zum Beispiel waehrend ein Spiel laeuft
+        private bool OutOfSight()
+        {
+            // Als Overlay haengt Home am Hauptfenster, dann zaehlt auch dessen Zustand
+            for (var window = Window.GetWindow(view); window != null; window = window.Owner)
+            {
+                if (!window.IsVisible || window.WindowState == WindowState.Minimized)
+                {
+                    return true;
+                }
+            }
+
+            return !view.IsVisible;
         }
 
         private void MoveSlide(int direction)
