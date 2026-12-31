@@ -2,7 +2,7 @@
  "version": 1,
  "lists": {
   "gamepass-de": {
-   "checked": "2026-12-31T11:13:42Z",
+   "checked": "2026-12-31T19:57:37Z",
    "games": [
     {
      "title": "Doki Doki Literature Club Plus!",
@@ -127,7 +127,7 @@
    ]
   },
   "gamepass-en": {
-   "checked": "2026-12-31T11:13:42Z",
+   "checked": "2026-12-31T19:57:37Z",
    "games": [
     {
      "title": "Doki Doki Literature Club Plus!",
@@ -252,7 +252,7 @@
    ]
   },
   "prime": {
-   "checked": "2026-12-31T11:13:42Z",
+   "checked": "2026-12-31T19:57:37Z",
    "games": [
     {
      "title": "Construction Simulator 3",
@@ -313,14 +313,14 @@
    ]
   },
   "free": {
-   "checked": "2026-12-31T11:13:42Z",
+   "checked": "2026-12-31T19:57:37Z",
    "games": [
     {
-     "title": "Another Crab's Treasure (Epic Games) Giveaway",
+     "title": "PAYDAY 3 (Epic Games) Giveaway",
      "shop": "Epic Games Store",
-     "until": "2026-12-31 23:59:00",
-     "url": "https://www.gamerpower.com/open/another-crabs-treasure-epic-games-giveaway",
-     "image": "https://www.gamerpower.com/offers/1/6b352b122c532.jpg"
+     "until": "2027-01-07 23:59:00",
+     "url": "https://www.gamerpower.com/open/payday-3-epic-games-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/6b367c9252a53.jpg"
     },
     {
      "title": "Anna's Quest (GOG) Giveaway",
