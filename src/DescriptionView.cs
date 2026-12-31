@@ -37,6 +37,10 @@ namespace PlayniteHome
             public string Image;
             public string Video;
             public Border Box;
+
+            // Fuer den Ruhemodus: was gerade gezeigt wird
+            public string ImageFile;
+            public string VideoFile;
         }
 
         private static readonly Guid SteamPlugin = new Guid("cb91dfc9-b977-43bf-8e70-55f4e7e9b3b8");
@@ -48,10 +52,14 @@ namespace PlayniteHome
         private readonly IPlayniteAPI api;
         private readonly List<MediaElement> players = new List<MediaElement>();
         private readonly HashSet<Border> mediaBoxes = new HashSet<Border>();
+        private readonly RestGate gate;
+        private List<Media> shown = new List<Media>();
+        private bool animate;
         private int version;
 
-        public DescriptionView(StackPanel host, IPlayniteAPI api)
+        public DescriptionView(StackPanel host, IPlayniteAPI api, RestGate gate)
         {
+            this.gate = gate;
             this.host = host;
             this.api = api;
             // Lokale Bilder nur aus dem Playnite-Datenordner
@@ -91,7 +99,39 @@ namespace PlayniteHome
             version++;
             foreach (var player in players) { player.Close(); }
             players.Clear();
+            shown = new List<Media>();
             host.Children.Clear();
+        }
+
+        // Bilder, GIFs und Videos freigeben. Die Felder behalten ihre Hoehe, damit nichts verrutscht
+        public void Rest()
+        {
+            foreach (var player in players) { player.Close(); }
+            players.Clear();
+            foreach (var media in shown)
+            {
+                if (media.Box.Child == null) { continue; }
+
+                media.Box.MinHeight = media.Box.ActualHeight;
+                media.Box.MinWidth = media.Box.ActualWidth;
+                media.Box.Child = null;
+            }
+        }
+
+        public void Wake()
+        {
+            foreach (var media in shown)
+            {
+                ShowImage(media, media.ImageFile, animate);
+                if (media.VideoFile == null) { FreeSize(media.Box); }
+                else { ShowVideo(media, media.VideoFile); }
+            }
+        }
+
+        private static void FreeSize(Border box)
+        {
+            box.ClearValue(FrameworkElement.MinHeightProperty);
+            box.ClearValue(FrameworkElement.MinWidthProperty);
         }
 
         // Groessere Bilder und Videos werden auf diese Breite verkleinert
@@ -173,6 +213,8 @@ namespace PlayniteHome
                 var current = version;
                 var appId = SteamAppId(game);
                 var list = Build(ExpandPlaceholders(game.Description, appId));
+                shown = list;
+                animate = animations;
                 if (list.Count == 0) { appId = null; }
                 ApplyLook();
 
@@ -182,6 +224,7 @@ namespace PlayniteHome
                     if (media.Image == null) { continue; }
 
                     var file = await Fetch(media.Image);
+                    await gate.Awake;
                     if (current != version) { return; }
                     ShowImage(media, file, animations);
                 }
@@ -207,6 +250,7 @@ namespace PlayniteHome
                     if (media.Video == null) { continue; }
 
                     var file = await Fetch(media.Video);
+                    await gate.Awake;
                     if (current != version) { return; }
                     ShowVideo(media, file);
                 }
@@ -378,6 +422,7 @@ namespace PlayniteHome
 
         private static void ShowImage(Media media, string file, bool animations)
         {
+            media.ImageFile = file;
             if (file == null) { return; }
 
             try
@@ -461,6 +506,7 @@ namespace PlayniteHome
 
         private void ShowVideo(Media media, string file)
         {
+            media.VideoFile = file;
             if (file == null) { return; }
 
             var still = media.Box.Child;
@@ -473,6 +519,7 @@ namespace PlayniteHome
                 StretchDirection = StretchDirection.DownOnly,
                 Source = new Uri(file)
             };
+            player.MediaOpened += (s, e) => FreeSize(media.Box);
             player.MediaEnded += (s, e) =>
             {
                 player.Position = TimeSpan.FromMilliseconds(1);
@@ -483,7 +530,9 @@ namespace PlayniteHome
                 Log.Error(e.ErrorException, "Playnite Home");
                 players.Remove(player);
                 player.Close();
+                media.VideoFile = null;
                 media.Box.Child = still;
+                FreeSize(media.Box);
             };
 
             players.Add(player);

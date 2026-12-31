@@ -30,23 +30,22 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 ### Funktionen
 
-**Neu in 0.60**
-- **Live-Suche** oben auf der Startseite: Treffer erscheinen schon beim Tippen als Cover, versteckte Spiele auf Knopfdruck getrennt darunter
-- **Abonnements** mit Reitern für Game Pass und Prime Gaming, auf Wunsch auch EA Play und Ubisoft+
-- „Abonnements“ und „Gerade kostenlos“ stehen **nebeneinander**, wenn genug Platz ist
-- **Breite umschalten** direkt auf der Startseite (bei breiten Fenstern)
-- **Plus und Minus** an jeder Cover-Reihe für mehr oder weniger Zeilen
+**Neu in 0.61**
+- **Banner anpassen**: Bildausschnitt für jedes Spiel mit der Maus verschieben und zoomen oder das ganze Bild zeigen, die Originalbilder bleiben unverändert
+- **Deine Woche** mit einer Liste aller gespielten Spiele, auf Wunsch nur für einen Tag \*\*
+- **Wochenübersicht**: Spiele nach Tagen, auch für frühere Wochen \*\*
+- **Ruhemodus**: Beim Spielen gibt Home seine Bilder aus dem Arbeitsspeicher frei und lädt sie danach wieder
 
 **Spiele**
 - **Spieldetails** mit Kino-Banner, Spiellogo, Info-Schildchen, formatierter Beschreibung mit Bildern, GIFs und Videos sowie Screenshots \*\*\*
 - **Spiele-Nebel**: Hintergründe installierter Spiele blenden leicht ein und aus
-- **Großes Banner** mit neu hinzugefügten, zuletzt gespielten und noch nicht gespielten Spielen
+- **Großes Banner** mit neu hinzugefügten, zuletzt gespielten und noch nicht gespielten Spielen, Bildausschnitt je Spiel einstellbar
 - **Bearbeitungsmodus** direkt auf der Startseite (Stift-Knopf): Kacheln verschieben, ein- und ausblenden und einstellen
 - **Was spiele ich heute?** mit passenden Vorschlägen und Würfel
-- **Deine Woche** mit Spielzeit, Vergleich zur Vorwoche und Spiel der Woche \*\*
+- **Deine Woche** mit Spielzeit, Vergleich zur Vorwoche, Spiel der Woche, Spieleliste und Wochenübersicht \*\*
 - **Cover-Reihen** für Installiert (nach Installationsdatum, experimentell), Zuletzt gespielt, Favoriten, Neu hinzugefügt, Nicht gespielt (zufällig) und zwei Filterpresets, per Tabs umschaltbar oder untereinander, per Pfeil blätterbar (5 bis 50 Cover, Standard 20)
 - **Spielzeiten von HowLongToBeat** in Details und Banner sowie im Reiter „Spielzeit“ (siehe benötigte Addons)
-- **Live-Suche** über die ganze Bibliothek
+- **Live-Suche** über die ganze Bibliothek, Treffer erscheinen beim Tippen als Cover, versteckte Spiele auf Knopfdruck
 - **Abonnements** (nur PC): neu im Game Pass (deutscher Markt), EA Play und EA Play Pro, Ubisoft+ sowie Prime-Gaming-Spiele zum Behalten. Jeder Reiter ist abschaltbar, EA Play und Ubisoft+ sind standardmäßig aus
 - **Gerade kostenlos** bei Steam, Epic Games Store, GOG und IndieGala (ohne reine Handyspiele)
 - **Cover-Effekte** beim Überfahren mit der Maus (Vergrößern, Anheben, Bildzoom), auf Wunsch mit Spielen/Installieren-Knopf
@@ -74,7 +73,7 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 - Home als normale Ansicht oder als Overlay öffnen, auf Wunsch direkt beim Start
 - Overlays verschieben und in der Größe ändern
 - Breite der Startseite: Normal, Breit oder Volle Breite
-- Felder der rechten Spalte und Cover-Reihen einklappen
+- Felder der rechten Spalte und Cover-Reihen einklappen, Zeilen je Cover-Reihe mit Plus und Minus
 - Beschreibung über das „⋯“-Menü anpassen: Schriftgröße bis +6, Bilder/Videos oder alles zentriert
 - Deutsch und Englisch, passend zur Spracheinstellung von Playnite (weitere Sprachen kommen demnächst)
 
@@ -96,7 +95,7 @@ Um PlayniteHome richtig zu nutzen benötigst du folgende Addons.
 | Addon | Wofür | Link |
 |---|---|---|
 | Playnite Achievements | Erfolge, Diagramm, zuletzt freigeschaltet | [justin-delano/PlayniteAchievements](https://github.com/justin-delano/PlayniteAchievements) |
-| GameActivity | „Deine Woche“ und „Stunden je Monat“ | [Lacro59/playnite-gameactivity-plugin](https://github.com/Lacro59/playnite-gameactivity-plugin) |
+| GameActivity | „Deine Woche“, „Wochenübersicht“ und „Stunden je Monat“ | [Lacro59/playnite-gameactivity-plugin](https://github.com/Lacro59/playnite-gameactivity-plugin) |
 | HowLongToBeat | Spielzeiten in Details, Banner und Reiter „Spielzeit“ | [Lacro59 (Original)](https://github.com/Lacro59/playnite-howlongtobeat-plugin) · [Walteppich (Fork)](https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615) |
 | Screenshot Utilities (optional) | Screenshots in den Spieldetails | [HerrKnarz/Playnite-Extensions](https://github.com/HerrKnarz/Playnite-Extensions) |
 | Extra Metadata Loader (optional) | Spiellogo in den Spieldetails | [darklinkpower/PlayniteExtensionsCollection](https://github.com/darklinkpower/PlayniteExtensionsCollection) |
@@ -109,23 +108,22 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 ### Features
 
-**New in 0.60**
-- **Live search** at the top of the home page: matches appear as covers while you type, hidden games separately below at the push of a button
-- **Subscriptions** with tabs for Game Pass and Prime Gaming, optionally also EA Play and Ubisoft+
-- "Subscriptions" and the free games sit **side by side** when there is enough room
-- **Switch the width** right on the home page (in wide windows)
-- **Plus and minus** on every cover row for more or fewer lines
+**New in 0.61**
+- **Adjust banner**: move and zoom the picture for every game with the mouse, or show the whole picture, your original pictures stay untouched
+- **Your week** with a list of all games you played, optionally for a single day \*\*
+- **Week overview**: games by day, for earlier weeks as well \*\*
+- **Sleep mode**: while you play, Home frees the memory used by its pictures and loads them again afterwards
 
 **Games**
 - **Game details** with cinema banner, game logo, info chips, formatted description with images, GIFs and videos, and screenshots \*\*\*
 - **Game fog**: backgrounds of installed games fade softly in and out
-- **Large banner** with recently added, recently played and unplayed games
+- **Large banner** with recently added, recently played and unplayed games, picture adjustable for each game
 - **Edit mode** right on the home page (pencil button): drag, show, hide and configure tiles
 - **What should I play?** with matching suggestions and a dice
-- **Your week** with playtime, comparison with last week and game of the week \*\*
+- **Your week** with playtime, comparison with last week, game of the week, game list and week overview \*\*
 - **Cover rows** for installed (by install date, experimental), recently played, favorites, recently added, not played (random) and two filter presets, switchable via tabs or stacked, scrollable with arrows (5 to 50 covers, default 20)
 - **HowLongToBeat playtimes** in details and banner, plus a "Playtime" tab (see required add-ons)
-- **Live search** across your whole library
+- **Live search** across your whole library, matches appear as covers while you type, hidden games at the push of a button
 - **Subscriptions** (PC only): new on Game Pass (German market), EA Play and EA Play Pro, Ubisoft+ and Prime Gaming games to keep. Every tab can be turned off, EA Play and Ubisoft+ are off by default
 - **Currently free** on Steam, Epic Games Store, GOG and IndieGala (mobile-only games excluded)
 - **Cover hover effects** (enlarge, lift, image zoom) with an optional play/install button
@@ -153,7 +151,7 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 - Open Home as a regular view or as an overlay, optionally at startup
 - Move and resize overlays
 - Home page width: normal, wide or full width
-- Collapse cards in the right column and cover rows
+- Collapse cards in the right column and cover rows, add or remove lines per cover row with plus and minus
 - Adjust the description with the "⋯" menu: font size up to +6, center images/videos or everything
 - English and German, following the Playnite language setting (More Language soon)
 
@@ -175,7 +173,7 @@ To get the most out of PlayniteHome you need the following add-ons.
 | Add-on | Used for | Link |
 |---|---|---|
 | Playnite Achievements | Achievements, chart, recently unlocked | [justin-delano/PlayniteAchievements](https://github.com/justin-delano/PlayniteAchievements) |
-| GameActivity | "Your week" and "Hours per month" | [Lacro59/playnite-gameactivity-plugin](https://github.com/Lacro59/playnite-gameactivity-plugin) |
+| GameActivity | "Your week", "Week overview" and "Hours per month" | [Lacro59/playnite-gameactivity-plugin](https://github.com/Lacro59/playnite-gameactivity-plugin) |
 | HowLongToBeat | Playtimes in details, banner and the "Playtime" tab | [Lacro59 (original)](https://github.com/Lacro59/playnite-howlongtobeat-plugin) · [Walteppich (fork)](https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615) |
 | Screenshot Utilities (optional) | Screenshots in the game details | [HerrKnarz/Playnite-Extensions](https://github.com/HerrKnarz/Playnite-Extensions) |
 | Extra Metadata Loader (optional) | Game logo in the game details | [darklinkpower/PlayniteExtensionsCollection](https://github.com/darklinkpower/PlayniteExtensionsCollection) |
@@ -199,6 +197,8 @@ build.bat "D:\Playnite"
 ### Notes
 
 - The subscription lists come from undocumented sources (Microsoft, EA, Ubisoft) and a community feed (LootScraper). They may stop working at any time.
+- Game Pass, Prime Gaming and the free games are read from a list that a script in this repository updates regularly. If it is missing or too old, Playnite Home asks the sources directly.
+- Banner adjustments are stored in `banners.json` in the data folder of Playnite Home. Pictures and game data in Playnite are not changed.
 - The EA Play and Ubisoft+ tabs are off by default, because the terms of use of EA and Ubisoft do not clearly say whether a program may fetch these lists. Turn them on in the settings at your own responsibility.
 - EA and Ubisoft do not say when a game joined. Playnite Home remembers the list and marks games that are added later with a date.
 - Restart, game launch and the sidebar position rely on Playnite internals. A Playnite update may break them.

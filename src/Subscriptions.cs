@@ -4,7 +4,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace PlayniteHome
 {
@@ -134,33 +133,23 @@ namespace PlayniteHome
 
         private static GiveawayCard ToCard(SubscriptionGame game)
         {
-            return new GiveawayCard
+            var card = new GiveawayCard
             {
                 Title = game.Title,
                 Shop = game.Level,
                 Until = game.Until != null ? Loc.F("LOCPH_Until", Loc.Date(game.Until.Value))
                     : game.Since != null ? Loc.F("LOCPH_Since", Loc.Date(game.Since.Value))
                     : game.Released != null ? Loc.F("LOCPH_Released", Loc.Date(game.Released.Value)) : "",
-                Url = game.Url,
-                Image = SmallImage(game.Image)
+                Url = game.Url
             };
+            RemoteImages.Show(card, game.Image);
+            return card;
         }
 
-        // Nur in Anzeigegroesse entpacken, die Vorlagen sind teils sehr gross
-        private static object SmallImage(string url)
+        // Heute genuegt die Uhrzeit
+        private static string AsOf(DateTime time)
         {
-            Uri uri;
-            if (!Uri.TryCreate(url, UriKind.Absolute, out uri))
-            {
-                return null;
-            }
-
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.UriSource = uri;
-            image.DecodePixelWidth = 200;
-            image.EndInit();
-            return image;
+            return Loc.F("LOCPH_AsOf", (time.Date == DateTime.Today ? "" : Loc.Date(time) + ", ") + time.ToString("HH:mm"));
         }
 
         // force: auch neu laden, wenn der Stand noch frisch ist
@@ -175,16 +164,26 @@ namespace PlayniteHome
                 return;
             }
 
+            var culture = Loc.T("LOCPH_Culture");
+            var shared = SubscriptionSources.SharedKey(tab.Key, culture);
+            if (tab.Games == null && shared != null)
+            {
+                // Bis die neue Liste da ist, steht schon die vom letzten Mal da
+                var stored = SharedLists.Stored(shared);
+                tab.Games = stored == null ? null : stored.Games;
+            }
+
             tab.Loading = true;
             Run(ShowSubscriptions);
             try
             {
-                var games = await SubscriptionSources.LoadAsync(tab.Key, Loc.T("LOCPH_Culture"));
-                Log.Info("Abo " + tab.Key + " geladen: " + games.Count + " Spiele");
+                var result = await SubscriptionSources.LoadAsync(tab.Key, culture, force);
+                var games = result.Games;
+                Log.Info("Abo " + tab.Key + " geladen: " + games.Count + " Spiele, Stand " + result.AsOf);
                 tab.Games = games.Take(20).ToList(); // mehr lassen die Einstellungen nicht zu
                 tab.Loaded = DateTime.Now;
                 tab.Status = (games.Count == 0 ? Loc.T("LOCPH_NoGames") : "") +
-                    Loc.F("LOCPH_AsOf", DateTime.Now.ToString("HH:mm"));
+                    AsOf(result.AsOf);
             }
             catch (Exception ex)
             {

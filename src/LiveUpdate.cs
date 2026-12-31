@@ -133,6 +133,7 @@ namespace PlayniteHome
             view.Dispatcher.BeginInvoke(new Action(() => Run(() =>
             {
                 gamePending = true;
+                UpdateRest(); // Banner und Nebel laufen wieder
                 UpdateData();
                 lateStep = 0;
                 lateTimer.Stop();
@@ -159,9 +160,7 @@ namespace PlayniteHome
         private void UpdateData()
         {
             // Unsichtbar oder waehrend eines Spiels wird nichts geladen, das holt Resume nach
-            var window = Window.GetWindow(view);
-            if (!view.IsVisible || (window != null && window.WindowState == WindowState.Minimized) ||
-                api.Database.Games.Any(g => g.IsRunning))
+            if (asleep || OutOfSight() || api.Database.Games.Any(g => g.IsRunning))
             {
                 return;
             }

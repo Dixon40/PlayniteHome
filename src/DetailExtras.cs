@@ -52,10 +52,12 @@ namespace PlayniteHome
         private int index;
         private int version;
         private int largeVersion;
+        private readonly RestGate gate;
 
         public DetailExtras(IPlayniteAPI api, Image logo, TextBlock title, WrapPanel chips,
-            FrameworkElement card, TextBlock count, StackPanel thumbs, Grid viewer)
+            FrameworkElement card, TextBlock count, StackPanel thumbs, Grid viewer, RestGate gate)
         {
+            this.gate = gate;
             this.api = api;
             this.logo = logo;
             this.title = title;
@@ -230,6 +232,7 @@ namespace PlayniteHome
                     var shot = shots[i];
                     var source = First(shot.DownloadedThumbnailPath, shot.ThumbnailPath, shot.DownloadedPath, shot.Path);
                     var file = source == null ? null : await DescriptionView.Fetch(source);
+                    await gate.Awake;
                     if (current != version) { return; }
 
                     var image = file == null ? null : Load(file, 240);
@@ -252,7 +255,7 @@ namespace PlayniteHome
             {
                 try
                 {
-                    var group = Serialization.FromJsonFile<ShotGroup>(file);
+                    var group = Serialization.FromJson<ShotGroup>(AddonFile.Read(file));
                     if (group == null || group.IgnoreGame || group.Screenshots == null) { continue; }
 
                     list.AddRange(group.Screenshots.Where(IsScreenshot).OrderBy(x => x.SortOrder));
@@ -334,6 +337,7 @@ namespace PlayniteHome
                 }
 
                 bitmap.Freeze();
+                ImageSourceInfo.Remember(bitmap, () => Load(file, height));
                 return bitmap;
             }
             catch (Exception ex)

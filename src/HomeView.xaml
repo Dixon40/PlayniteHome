@@ -188,7 +188,9 @@
             </Button>
           </StackPanel>
         </Border>
-        <TextBlock DockPanel.Dock="Left" Text="{DynamicResource LOCPH_Home}" FontSize="23.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <!-- Der negative Rand gleicht die Hoehe aus, damit der Inhalt darunter nicht nach unten rutscht -->
+        <Image x:Name="HomeLogo" DockPanel.Dock="Left" Height="56" Margin="-3,-10,0,-10" Stretch="Uniform" VerticalAlignment="Center"
+               RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False" AutomationProperties.Name="{DynamicResource LOCPH_Home}"/>
         <!-- Live-Suche; die Vorlage haelt Aenderungen des Playnite-Themes fern -->
         <Border x:Name="SearchBox" WindowChrome.IsHitTestVisibleInChrome="True" MaxWidth="460" Height="36" Margin="24,0" CornerRadius="8" BorderThickness="1"
                 Background="{DynamicResource PhButtonBg}" Cursor="IBeam">
@@ -269,6 +271,7 @@
             </Image>
             <Grid x:Name="SlideContent">
               <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+          <Border x:Name="HeroBack" CornerRadius="10" Visibility="Collapsed"/>
           <Border x:Name="HeroImage" CornerRadius="10"/>
           <Border CornerRadius="10">
             <Border.Background>
@@ -306,6 +309,19 @@
                   Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="-18,7,0,7"/>
           <Button x:Name="NextButton" Style="{StaticResource Flat}" Content="›" FontSize="23.5" Width="14" Padding="0,0,0,4"
                   Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,7,-18,7"/>
+          <Button x:Name="BannerEditButton" ToolTip="{DynamicResource LOCPH_BannerEdit}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0" Padding="9,7">
+            <Button.Style>
+              <Style TargetType="Button" BasedOn="{StaticResource Flat}">
+                <Setter Property="Opacity" Value="0.55"/>
+                <Style.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="1"/>
+                  </Trigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+            <TextBlock Text="&#xE7A8;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
+          </Button>
         </Grid>
         <TextBlock x:Name="Dots" HorizontalAlignment="Center" Foreground="{DynamicResource PhMuted}" FontSize="11.5" Margin="0,10"/>
 
@@ -363,7 +379,7 @@
             <ItemsControl x:Name="GpList" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" ToolTip="{Binding Title}" Foreground="{DynamicResource PhText}" Cursor="Hand">
+                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" Foreground="{DynamicResource PhText}" Cursor="Hand">
                     <Button.Template>
                       <ControlTemplate TargetType="Button">
                         <DockPanel Background="Transparent" Margin="0,6">
@@ -414,7 +430,7 @@
             <ItemsControl x:Name="FreeList" Focusable="False">
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" ToolTip="{Binding Title}" Foreground="{DynamicResource PhText}" Cursor="Hand">
+                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" Foreground="{DynamicResource PhText}" Cursor="Hand">
                     <Button.Template>
                       <ControlTemplate TargetType="Button">
                         <DockPanel Background="Transparent" Margin="0,6">
@@ -492,8 +508,11 @@
           <Border Style="{StaticResource Card}">
             <StackPanel>
               <DockPanel>
+                <Button x:Name="WeekOpenButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" ToolTip="{DynamicResource LOCPH_WeekOverview}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Padding="9,5" Margin="10,0,0,0">
+                  <TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" FontSize="13"/>
+                </Button>
                 <TextBlock x:Name="WeekRange" DockPanel.Dock="Right" FontSize="13.5" Foreground="{DynamicResource PhMuted}" VerticalAlignment="Center"/>
-                <TextBlock Text="{DynamicResource LOCPH_SectionWeek}" FontSize="17.5" FontWeight="SemiBold"/>
+                <TextBlock Text="{DynamicResource LOCPH_SectionWeek}" FontSize="17.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
               </DockPanel>
               <TextBlock x:Name="WeekStatus" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
               <StackPanel x:Name="WeekBody">
@@ -518,6 +537,15 @@
                     </StackPanel>
                   </DockPanel>
                 </Button>
+                <StackPanel x:Name="WeekListPart" Margin="0,12,0,0">
+                  <Button x:Name="WeekListButton" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" FontSize="13.5" Padding="12,5"/>
+                  <StackPanel x:Name="WeekListBody" Margin="0,10,0,0">
+                    <TextBlock x:Name="WeekListTitle" FontSize="13.5" FontWeight="SemiBold" Margin="4,0,0,4"/>
+                    <ScrollViewer MaxHeight="376" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                      <StackPanel x:Name="WeekList"/>
+                    </ScrollViewer>
+                  </StackPanel>
+                </StackPanel>
                 <TextBlock x:Name="WeekStreak" Margin="0,12,0,0" TextWrapping="Wrap"/>
               </StackPanel>
             </StackPanel>
@@ -670,6 +698,173 @@
       <Button x:Name="EditDoneButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_EditDone}" Background="#4CC2FF" Foreground="Black" FontWeight="SemiBold" Padding="18,5"/>
     </StackPanel>
   </Border>
+
+  <Grid x:Name="BannerOverlay" Visibility="Collapsed">
+    <Border x:Name="BannerShade" Background="#99000000"/>
+    <Border Background="{DynamicResource PhOverlayBg}" BorderBrush="{DynamicResource PhCardBorder}" BorderThickness="1"
+            CornerRadius="12" Margin="40,24" MaxWidth="1040" MaxHeight="900">
+      <Grid x:Name="BannerArea">
+        <Control x:Name="BannerSky" Visibility="Collapsed" IsHitTestVisible="False" Focusable="False" IsTabStop="False"/>
+        <!-- Liegt ueber der Verschiebeleiste am oberen Rand, sonst faengt sie die Klicks ab -->
+        <StackPanel Panel.ZIndex="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,22,70,0"
+                    Height="{Binding ActualHeight, ElementName=BannerCloseButton}">
+          <Button x:Name="BannerFormat0" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerNow}" ToolTip="{DynamicResource LOCPH_BannerFormatHint}" FontSize="12.5" Padding="9,4" Margin="4,0,0,0" VerticalAlignment="Center"/>
+          <Button x:Name="BannerFormat1" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerNarrow}" ToolTip="{DynamicResource LOCPH_BannerFormatHint}" FontSize="12.5" Padding="9,4" Margin="4,0,0,0" VerticalAlignment="Center"/>
+          <Button x:Name="BannerFormat2" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerWide}" ToolTip="{DynamicResource LOCPH_BannerFormatHint}" FontSize="12.5" Padding="9,4" Margin="4,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+        <DockPanel Margin="22">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button x:Name="BannerCloseButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="✕" ToolTip="{DynamicResource LOCPH_Close}" Padding="10,4"/>
+            <TextBlock Text="{DynamicResource LOCPH_BannerEdit}" FontSize="25.5" FontWeight="Bold" Margin="0,0,220,0" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+          <!-- Vorschau in echter Bannergroesse, die Viewbox verkleinert sie -->
+          <Viewbox x:Name="BannerPreviewBox" DockPanel.Dock="Top" Stretch="Uniform" MaxHeight="340">
+            <Grid x:Name="BannerPreview" Width="940" Height="345" Background="Transparent" Cursor="SizeAll" WindowChrome.IsHitTestVisibleInChrome="True">
+              <Border CornerRadius="10" Background="{DynamicResource PhTrack}"/>
+              <Border x:Name="PreviewBack" CornerRadius="10" Visibility="Collapsed"/>
+              <Border x:Name="PreviewImage" CornerRadius="10"/>
+              <Border CornerRadius="10" IsHitTestVisible="False">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#E6101218" Offset="0"/>
+                    <GradientStop Color="#00101218" Offset="0.75"/>
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+              <StackPanel Margin="70,0,70,32" VerticalAlignment="Bottom" IsHitTestVisible="False">
+                <TextBlock x:Name="PreviewTitle" Foreground="White" FontSize="35.5" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,0,0,18"/>
+                <StackPanel Orientation="Horizontal">
+                  <Button Style="{StaticResource Flat}" Background="#4CC2FF" Foreground="Black" Margin="0,0,8,0" Content="{DynamicResource LOCPH_Play}" Focusable="False"/>
+                  <Button Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_Details}" Focusable="False"/>
+                </StackPanel>
+              </StackPanel>
+            </Grid>
+          </Viewbox>
+          <DockPanel DockPanel.Dock="Top" Margin="0,12,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button x:Name="BannerWhole" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerWhole}" FontSize="13.5" Padding="11,5" Margin="6,0,0,0"/>
+              <Button x:Name="BannerFill" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerFill}" FontSize="13.5" Padding="11,5" Margin="6,0,0,0"/>
+              <Button x:Name="BannerUndo" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerUndo}" ToolTip="{DynamicResource LOCPH_BannerUndoHint}" FontSize="13.5" Padding="11,5" Margin="6,0,0,0"/>
+              <Button x:Name="BannerReset" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerReset}" ToolTip="{DynamicResource LOCPH_BannerResetHint}" FontSize="13.5" Padding="11,5" Margin="6,0,0,0"/>
+            </StackPanel>
+            <TextBlock Text="Zoom" FontSize="13.5" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock x:Name="BannerPercent" DockPanel.Dock="Right" FontSize="13.5" Foreground="{DynamicResource PhMuted}" VerticalAlignment="Center" Width="48" Margin="10,0,0,0"/>
+            <Slider x:Name="BannerZoom" Minimum="0" Maximum="4" SmallChange="0.05" LargeChange="0.25" IsMoveToPointEnabled="True" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"/>
+          </DockPanel>
+          <TextBlock x:Name="BannerStatus" DockPanel.Dock="Top" FontSize="12.5" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,8,0,10"/>
+          <DockPanel DockPanel.Dock="Top">
+            <Button x:Name="BannerOnly" DockPanel.Dock="Right" Style="{StaticResource Flat}" FontSize="13.5" Padding="12,6" Margin="10,0,0,0"/>
+            <Border WindowChrome.IsHitTestVisibleInChrome="True" Height="34" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource PhCardBorder}" Background="{DynamicResource PhButtonBg}">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource PhMuted}" VerticalAlignment="Center" Margin="12,0,8,0"/>
+                <Grid>
+                  <TextBlock x:Name="BannerSearchHint" Text="{DynamicResource LOCPH_SearchHint}" Foreground="{DynamicResource PhMuted}" VerticalAlignment="Center" Margin="2,0,0,0" IsHitTestVisible="False"/>
+                  <TextBox x:Name="BannerSearch" Style="{x:Null}" AutomationProperties.Name="{DynamicResource LOCPH_SearchHint}" MaxLength="100" FontSize="14"
+                           Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PhText}" CaretBrush="{DynamicResource PhText}" VerticalContentAlignment="Center">
+                    <TextBox.Template>
+                      <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}">
+                          <ScrollViewer x:Name="PART_ContentHost" Style="{x:Null}" Focusable="False" VerticalAlignment="Center"/>
+                        </Border>
+                      </ControlTemplate>
+                    </TextBox.Template>
+                  </TextBox>
+                </Grid>
+              </DockPanel>
+            </Border>
+          </DockPanel>
+          <WrapPanel x:Name="BannerLetters" DockPanel.Dock="Top" Margin="0,8,0,6"/>
+          <ListBox x:Name="BannerList" Style="{x:Null}" Foreground="{DynamicResource PhText}" Background="Transparent" BorderThickness="0"
+                   WindowChrome.IsHitTestVisibleInChrome="True" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
+            <ListBox.Template>
+              <ControlTemplate TargetType="ListBox">
+                <ScrollViewer x:Name="ListScroll" CanContentScroll="True" Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <ItemsPresenter/>
+                </ScrollViewer>
+              </ControlTemplate>
+            </ListBox.Template>
+            <ListBox.ItemContainerStyle>
+              <Style TargetType="ListBoxItem">
+                <Setter Property="OverridesDefaultStyle" Value="True"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                      <Border x:Name="Box" Background="Transparent" CornerRadius="5" Padding="10,5" Margin="0,0,6,0">
+                        <ContentPresenter/>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="Box" Property="Background" Value="{DynamicResource PhButtonBg}"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                          <Setter TargetName="Box" Property="Background" Value="#664CC2FF"/>
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{DynamicResource LOCPH_BannerAdjusted}" Visibility="{Binding Mark}" FontSize="12.5" Foreground="{DynamicResource PhAccent}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                  <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Grid>
+    </Border>
+  </Grid>
+
+  <Grid x:Name="WeekOverlay" Visibility="Collapsed">
+    <Border x:Name="WeekShade" Background="#99000000"/>
+    <Border Background="{DynamicResource PhOverlayBg}" BorderBrush="{DynamicResource PhCardBorder}" BorderThickness="1"
+            CornerRadius="12" Margin="40" MaxWidth="720" MaxHeight="760">
+      <Grid x:Name="WeekArea">
+        <Control x:Name="WeekSky" Visibility="Collapsed" IsHitTestVisible="False" Focusable="False" IsTabStop="False"/>
+        <DockPanel Margin="22">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <Button x:Name="WeekCloseButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="✕" ToolTip="{DynamicResource LOCPH_Close}"
+                    Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Padding="10,4"/>
+            <TextBlock Text="{DynamicResource LOCPH_WeekOverview}" FontSize="25.5" FontWeight="Bold"/>
+          </DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <Button x:Name="WeekPrevButton" Style="{StaticResource Flat}" ToolTip="{DynamicResource LOCPH_WeekPrev}"
+                    Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Padding="12,5">
+              <TextBlock Text="‹" FontSize="19" LineHeight="20" LineStackingStrategy="BlockLineHeight"/>
+            </Button>
+            <Grid Width="230">
+              <TextBlock x:Name="WeekViewRange" FontSize="16.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <Button x:Name="WeekNextButton" Style="{StaticResource Flat}" ToolTip="{DynamicResource LOCPH_WeekNext}"
+                    Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Padding="12,5">
+              <TextBlock Text="›" FontSize="19" LineHeight="20" LineStackingStrategy="BlockLineHeight"/>
+            </Button>
+            <Button x:Name="WeekNowButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_WeekNow}"
+                    Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" FontSize="13.5" Padding="12,6"/>
+          </DockPanel>
+          <ScrollViewer x:Name="WeekScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,8,0">
+              <Border Style="{StaticResource Card}">
+                <StackPanel>
+                  <TextBlock x:Name="WeekViewTotal" FontSize="29.5" FontWeight="Bold"/>
+                  <TextBlock x:Name="WeekViewChange" FontSize="13.5" TextWrapping="Wrap"/>
+                  <UniformGrid x:Name="WeekViewChart" Rows="1" Height="90" Margin="0,12,0,4"/>
+                  <UniformGrid x:Name="WeekViewDays" Rows="1"/>
+                </StackPanel>
+              </Border>
+              <TextBlock x:Name="WeekViewNone" Text="{DynamicResource LOCPH_WeekNone}" Foreground="{DynamicResource PhMuted}" HorizontalAlignment="Center" Margin="0,10,0,16"/>
+              <StackPanel x:Name="WeekViewList"/>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Grid>
+    </Border>
+  </Grid>
 
   <Grid x:Name="StatsOverlay" Visibility="Collapsed">
     <Border x:Name="StatsShade" Background="#99000000"/>

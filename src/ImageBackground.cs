@@ -23,6 +23,17 @@ namespace PlayniteHome
         private static string cacheKey;
         private static BitmapSource cache;
 
+        public static ImageSource[] Loaded()
+        {
+            return cache == null ? new ImageSource[0] : new ImageSource[] { cache };
+        }
+
+        public static void Release()
+        {
+            cacheKey = null;
+            cache = null;
+        }
+
         // Gibt den neuen Dateinamen zurueck
         public static string Import(string source)
         {

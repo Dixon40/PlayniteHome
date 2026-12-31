@@ -225,6 +225,8 @@ namespace PlayniteHome
         public PanelRect DetailRect { get; set; }
         public PanelRect AchievementRect { get; set; }
         public PanelRect StatsRect { get; set; }
+        public PanelRect WeekRect { get; set; }
+        public PanelRect BannerRect { get; set; }
         public PanelRect HomeRect { get; set; }
         public bool Fade { get; set; }
         public bool FreeCollapsed { get; set; }
@@ -340,6 +342,8 @@ namespace PlayniteHome
             copy.DetailRect = DetailRect; // werden nur ersetzt, nie veraendert
             copy.AchievementRect = AchievementRect;
             copy.StatsRect = StatsRect;
+            copy.WeekRect = WeekRect;
+            copy.BannerRect = BannerRect;
             copy.HomeRect = HomeRect;
             copy.MainSections = MainSections;
             copy.SideSections = SideSections;
@@ -982,10 +986,9 @@ namespace PlayniteHome
         // Setzt der Update-Button der Startseite
         internal static bool OpenInfoTab;
 
-        private static void ShowLogo(UserControl view)
+        internal static void ShowLogo(System.Windows.Controls.Image image, string resource)
         {
-            var image = view.FindName("InfoLogo") as System.Windows.Controls.Image;
-            using (var stream = typeof(HomeSettings).Assembly.GetManifestResourceStream("Logo.png"))
+            using (var stream = typeof(HomeSettings).Assembly.GetManifestResourceStream(resource))
             {
                 if (image == null || stream == null)
                 {
@@ -1428,7 +1431,7 @@ namespace PlayniteHome
   </DockPanel>
 </UserControl>";
             var view = (UserControl)XamlReader.Parse(xaml);
-            ShowLogo(view);
+            ShowLogo(view.FindName("InfoLogo") as System.Windows.Controls.Image, "Logo.png");
             if (OpenInfoTab)
             {
                 OpenInfoTab = false;

@@ -26,7 +26,9 @@ namespace PlayniteHome
             Properties = new GenericPluginProperties { HasSettings = true };
             Log.Init(GetPluginUserDataPath());
             InstallDates.Init(GetPluginUserDataPath());
+            BannerStore.Init(GetPluginUserDataPath());
             KnownSubscriptions.Init(GetPluginUserDataPath());
+            SharedLists.Init(GetPluginUserDataPath());
             DescriptionView.Init(GetPluginUserDataPath());
             ImageBackground.Folder = GetPluginUserDataPath();
         }
@@ -44,6 +46,21 @@ namespace PlayniteHome
 
         // Offene Home-Seiten frischen danach ihre Daten auf
         internal static event Action GameEnded;
+
+        // Ein Spiel laeuft jetzt, offene Home-Seiten gehen in den Ruhemodus
+        internal static event Action GameLaunched;
+
+        public override void OnGameStarted(OnGameStartedEventArgs args)
+        {
+            var handler = GameLaunched;
+            if (handler != null)
+            {
+                handler();
+            }
+
+            // Auch wenn Home geschlossen ist, bleiben sonst gemeinsam genutzte Bilder im Speicher
+            Application.Current.Dispatcher.BeginInvoke(new Action(SharedMemory.Release));
+        }
 
         public override void OnGameStopped(OnGameStoppedEventArgs args)
         {

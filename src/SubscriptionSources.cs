@@ -43,13 +43,15 @@ namespace PlayniteHome
     {
         private class Client : WebClient
         {
+            public int Timeout = 30000;
+
             protected override WebRequest GetWebRequest(Uri address)
             {
                 var request = base.GetWebRequest(address);
                 var http = request as HttpWebRequest;
                 if (http != null)
                 {
-                    http.Timeout = 30000;
+                    http.Timeout = Timeout;
                     http.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
                 }
 
@@ -60,34 +62,65 @@ namespace PlayniteHome
         // Austauschbar, damit sich das Auswerten ohne Internet pruefen laesst
         internal static Func<string, string> Download = Request;
 
+        public static byte[] DownloadData(Uri uri)
+        {
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            using (var client = new Client { Timeout = 10000 }) // danach folgt ein neuer Versuch
+            {
+                client.Headers[HttpRequestHeader.UserAgent] = "PlayniteHome/0.61";
+                return client.DownloadData(uri);
+            }
+        }
+
         private static string Request(string url)
         {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             using (var client = new Client())
             {
+                if (url.StartsWith("https://raw.githubusercontent.com/"))
+                {
+                    client.Timeout = 10000; // dort gibt es einen Ausweichweg
+                }
+
                 client.Encoding = Encoding.UTF8;
-                client.Headers[HttpRequestHeader.UserAgent] = "PlayniteHome/0.60";
+                client.Headers[HttpRequestHeader.UserAgent] = "PlayniteHome/0.61";
                 return client.DownloadString(url);
             }
         }
 
-        public static async Task<List<SubscriptionGame>> LoadAsync(string key, string culture)
+        // Name der Liste in der Datei auf GitHub. EA und Ubisoft fragt jeder selbst ab
+        public static string SharedKey(string key, string culture)
         {
-            if (key == "GamePass")
+            return key == "Prime" ? "prime"
+                : key != "GamePass" ? null
+                : culture.StartsWith("de", StringComparison.OrdinalIgnoreCase) ? "gamepass-de" : "gamepass-en";
+        }
+
+        public static Task<ListResult> LoadAsync(string key, string culture, bool force)
+        {
+            var shared = SharedKey(key, culture);
+            if (shared != null)
             {
-                var games = await GamePassService.LoadAsync(culture);
-                return games.Select(g => new SubscriptionGame
-                {
-                    Title = g.Title,
-                    Level = "PC Game Pass",
-                    Since = g.Added,
-                    Url = g.Url,
-                    Image = g.Image
-                }).ToList();
+                return SharedLists.LoadAsync(shared, force, () => key == "Prime" ? LoadPrime() : LoadGamePass(culture));
             }
 
-            return await Task.Run(() =>
-                key == "Ea" ? LoadEa(culture) : key == "Ubisoft" ? LoadUbisoft(culture) : LoadPrime());
+            return Task.Run(() => new ListResult
+            {
+                Games = key == "Ea" ? LoadEa(culture) : LoadUbisoft(culture),
+                AsOf = DateTime.Now
+            });
+        }
+
+        private static List<SubscriptionGame> LoadGamePass(string culture)
+        {
+            return GamePassService.LoadAsync(culture).GetAwaiter().GetResult().Select(g => new SubscriptionGame
+            {
+                Title = g.Title,
+                Level = "PC Game Pass",
+                Since = g.Added,
+                Url = g.Url,
+                Image = g.Image
+            }).ToList();
         }
 
         // Zuerst, was neu dazugekommen ist, danach nach Erscheinungsdatum

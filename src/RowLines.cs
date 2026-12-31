@@ -19,14 +19,15 @@ namespace PlayniteHome
 
         public LineStepper(Style style)
         {
-            Less = Create(style, "M2,7 L12,7", "LOCPH_LinesLess");
-            More = Create(style, "M2,7 L12,7 M7,2 L7,12", "LOCPH_LinesMore");
+            Less = Create(style, "M1,5 L9,5", "LOCPH_LinesLess");
+            More = Create(style, "M1,5 L9,5 M5,1 L5,9", "LOCPH_LinesMore");
             number = new TextBlock
             {
-                MinWidth = 16,
+                MinWidth = 13,
+                FontSize = 12,
                 TextAlignment = TextAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-                FontWeight = FontWeights.SemiBold
+                FontWeight = FontWeights.Normal
             };
             number.SetResourceReference(TextBlock.ForegroundProperty, "PhText");
             number.SetResourceReference(FrameworkElement.ToolTipProperty, "LOCPH_EditLines");
@@ -37,13 +38,17 @@ namespace PlayniteHome
             line.Children.Add(More);
             Root = new Border { Child = line, CornerRadius = new CornerRadius(5), VerticalAlignment = VerticalAlignment.Center };
             Root.SetResourceReference(Border.BackgroundProperty, "PhButtonBg");
+            // Zurueckhaltend, erst unter der Maus in voller Staerke
+            Root.Opacity = 0.65;
+            Root.MouseEnter += (x, e) => Root.Opacity = 1;
+            Root.MouseLeave += (x, e) => Root.Opacity = 0.65;
         }
 
         private static Button Create(Style style, string shape, string tip)
         {
-            var icon = new Path { Data = Geometry.Parse(shape), Width = 14, Height = 14, StrokeThickness = 1.8 };
+            var icon = new Path { Data = Geometry.Parse(shape), Width = 10, Height = 10, Stretch = Stretch.None, StrokeThickness = 1.4 };
             icon.SetResourceReference(Shape.StrokeProperty, "PhText");
-            var button = new Button { Style = style, Content = icon, Background = Brushes.Transparent, Padding = new Thickness(10, 7, 10, 7) };
+            var button = new Button { Style = style, Content = icon, Background = Brushes.Transparent, Padding = new Thickness(8, 5, 8, 5) };
             button.SetResourceReference(FrameworkElement.ToolTipProperty, tip);
             return button;
         }

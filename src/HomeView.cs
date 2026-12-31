@@ -17,13 +17,40 @@ using Playnite.SDK.Models;
 
 namespace PlayniteHome
 {
-    public class NextCard
+    // Karte, deren Bild wechseln kann, ohne die Liste neu aufzubauen
+    public abstract class PictureCard : System.ComponentModel.INotifyPropertyChanged
+    {
+        private ImageSource picture;
+
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+
+        internal ImageSource Picture
+        {
+            get { return picture; }
+            set
+            {
+                picture = value;
+                var changed = PropertyChanged;
+                if (changed != null)
+                {
+                    changed(this, new System.ComponentModel.PropertyChangedEventArgs("")); // alle Felder
+                }
+            }
+        }
+    }
+
+    public class NextCard : PictureCard
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
         public string Note { get; set; }
         public string Hours { get; set; }
-        public ImageSource Cover { get; set; }
+
+        public ImageSource Cover
+        {
+            get { return Picture; }
+            set { Picture = value; }
+        }
     }
 
     public class GameCard
@@ -36,7 +63,7 @@ namespace PlayniteHome
         public string PlayText { get; set; }
     }
 
-    public class UnlockCard
+    public class UnlockCard : PictureCard
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
@@ -45,7 +72,12 @@ namespace PlayniteHome
         public string Description { get; set; }
         public double Opacity { get; set; }
         public string Percent { get; set; }
-        public ImageSource Icon { get; set; }
+
+        public ImageSource Icon
+        {
+            get { return Picture; }
+            set { Picture = value; }
+        }
     }
 
     internal class Slide
@@ -104,6 +136,7 @@ namespace PlayniteHome
                 view = (UserControl)XamlReader.Load(stream);
             }
 
+            HomeSettings.ShowLogo(Find<Image>("HomeLogo"), "HomeLogo.png");
             Find<Button>("PrevButton").Click += (s, e) => Run(() => MoveSlide(-1));
             Find<Button>("NextButton").Click += (s, e) => Run(() => MoveSlide(1));
             Find<Button>("LibraryButton").Click += (s, e) => Run(() =>
@@ -183,15 +216,21 @@ namespace PlayniteHome
             Find<Button>("DaysButton").Click += (s, e) => Run(() => { byMonth = false; ShowChart(); });
             Find<Button>("MonthsButton").Click += (s, e) => Run(() => { byMonth = true; ShowChart(); });
 
-            description = new DescriptionView(Find<StackPanel>("DetailDescription"), api);
+            description = new DescriptionView(Find<StackPanel>("DetailDescription"), api, gate);
             banner = new DetailBanner(Find<Grid>("DetailBanner"), Find<ScrollViewer>("DetailScroll"), Find<Grid>("DetailArea"));
             extras = new DetailExtras(api, Find<Image>("DetailLogo"), Find<TextBlock>("DetailTitle"), Find<WrapPanel>("DetailChips"),
-                Find<Border>("DetailShots"), Find<TextBlock>("DetailShotCount"), Find<StackPanel>("DetailShotList"), Find<Grid>("ShotOverlay"));
+                Find<Border>("DetailShots"), Find<TextBlock>("DetailShotCount"), Find<StackPanel>("DetailShotList"), Find<Grid>("ShotOverlay"), gate);
             Find<Button>("BackButton").Click += (x, e) => CloseDetails();
             Find<Border>("OverlayShade").MouseLeftButtonUp += (x, e) => CloseDetails();
             view.PreviewKeyDown += (x, e) =>
             {
                 if (extras.HandleKey(e.Key))
+                {
+                    e.Handled = true;
+                    return;
+                }
+
+                if (HandleWeekKey(e.Key))
                 {
                     e.Handled = true;
                     return;
@@ -214,6 +253,16 @@ namespace PlayniteHome
                     Find<FrameworkElement>("AchOverlay").Visibility == Visibility.Visible)
                 {
                     CloseDetails();
+                    e.Handled = true;
+                }
+                else if (BannerOpen)
+                {
+                    CloseBanner();
+                    e.Handled = true;
+                }
+                else if (WeekOpen)
+                {
+                    CloseWeek();
                     e.Handled = true;
                 }
                 else if (StatsOpen)
@@ -257,20 +306,22 @@ namespace PlayniteHome
             ApplyTheme();
             fog = new FogLayer(Find<Canvas>("FogLayer"), api, () =>
                 Find<FrameworkElement>("Overlay").Visibility == Visibility.Visible ||
-                Find<FrameworkElement>("AchOverlay").Visibility == Visibility.Visible || StatsOpen);
+                Find<FrameworkElement>("AchOverlay").Visibility == Visibility.Visible || StatsOpen || WeekOpen || BannerOpen || playing);
             ApplyFog();
             InitEditMode();
             InitSuggest();
             InitStats();
+            InitWeek();
+            InitBanner();
             InitSearch();
 
             slideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds)) };
             slideTimer.Tick += (x, e) =>
             {
                 // Pause, solange die Maus auf dem Banner ist, ein Overlay offen ist oder niemand Home sieht
-                if (!OutOfSight() && !editing && !Searching && IsSectionVisible("Banner") && !Find<FrameworkElement>("Hero").IsMouseOver &&
+                if (!OutOfSight() && !playing && !editing && !Searching && IsSectionVisible("Banner") && !Find<FrameworkElement>("Hero").IsMouseOver &&
                     Find<FrameworkElement>("Overlay").Visibility != Visibility.Visible &&
-                    Find<FrameworkElement>("AchOverlay").Visibility != Visibility.Visible && !StatsOpen)
+                    Find<FrameworkElement>("AchOverlay").Visibility != Visibility.Visible && !StatsOpen && !WeekOpen && !BannerOpen)
                 {
                     Run(() => MoveSlide(1));
                 }
@@ -310,10 +361,16 @@ namespace PlayniteHome
             freeTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
             freeTimer.Tick += (x, e) =>
             {
+                if (asleep)
+                {
+                    newsDue = true; // holt Wake nach
+                    return;
+                }
+
                 LoadFreeGames();
                 LoadSubscriptions(false);
             };
-            Find<Button>("FreeRefreshButton").Click += (x, e) => LoadFreeGames();
+            Find<Button>("FreeRefreshButton").Click += (x, e) => LoadFreeGames(true);
             Find<Button>("SourceButton").Click += (x, e) => Run(() => OpenUrl("https://www.gamerpower.com/"));
 
             // Klicks auf ein kostenloses Spiel
@@ -329,6 +386,7 @@ namespace PlayniteHome
 
             view.Loaded += (s, e) =>
             {
+                Run(Wake); // falls die Ansicht im Ruhemodus ausgehaengt wurde
                 Run(Refresh);
                 LoadFreeGames();
                 LoadSubscriptions(false);
@@ -337,6 +395,7 @@ namespace PlayniteHome
                 slideTimer.Start();
                 fog.Start();
                 StartLiveUpdate();
+                Run(StartRest);
             };
             view.Unloaded += (s, e) =>
             {
@@ -344,6 +403,7 @@ namespace PlayniteHome
                 slideTimer.Stop();
                 fog.Stop();
                 StopLiveUpdate();
+                StopRest();
             };
             return view;
         }
@@ -394,6 +454,8 @@ namespace PlayniteHome
                 ShowThemeAnimation("DetailSky", settings.Options.ThemeOverlays);
                 ShowThemeAnimation("AchSky", settings.Options.ThemeOverlays);
                 ShowThemeAnimation("StatsSky", settings.Options.ThemeOverlays);
+                ShowThemeAnimation("WeekSky", settings.Options.ThemeOverlays);
+                ShowThemeAnimation("BannerSky", settings.Options.ThemeOverlays);
                 return;
             }
 
@@ -401,6 +463,8 @@ namespace PlayniteHome
             ShowThemeAnimation("DetailSky", false);
             ShowThemeAnimation("AchSky", false);
             ShowThemeAnimation("StatsSky", false);
+            ShowThemeAnimation("WeekSky", false);
+            ShowThemeAnimation("BannerSky", false);
 
             foreach (var entry in settings.Options.DarkMode ? DarkColors : LightColors)
             {
@@ -418,6 +482,8 @@ namespace PlayniteHome
                 HomeBackground.Show(Find<Control>("DetailSky"), options, options.ThemeOverlays);
                 HomeBackground.Show(Find<Control>("AchSky"), options, options.ThemeOverlays);
                 HomeBackground.Show(Find<Control>("StatsSky"), options, options.ThemeOverlays);
+                HomeBackground.Show(Find<Control>("WeekSky"), options, options.ThemeOverlays);
+                HomeBackground.Show(Find<Control>("BannerSky"), options, options.ThemeOverlays);
                 foreach (var entry in HomeBackground.Colors(options))
                 {
                     view.Resources[entry.Key] = new SolidColorBrush(entry.Value);
@@ -620,7 +686,23 @@ namespace PlayniteHome
             ((RotateTransform)arrow.RenderTransform).Angle = collapsed ? -90 : 0;
         }
 
-        private async void LoadFreeGames()
+        private void ShowFreeGames(List<SubscriptionGame> games)
+        {
+            Find<ItemsControl>("FreeList").ItemsSource = games.Take(12).Select(g =>
+            {
+                var card = new GiveawayCard
+                {
+                    Title = g.Title,
+                    Shop = g.Level,
+                    Until = GiveawayService.Until(g.Until),
+                    Url = g.Url
+                };
+                RemoteImages.Show(card, g.Image);
+                return card;
+            }).ToList();
+        }
+
+        private async void LoadFreeGames(bool force = false)
         {
             if (freeLoading || !IsSectionVisible("Free"))
             {
@@ -632,18 +714,17 @@ namespace PlayniteHome
             status.Text = Loc.T("LOCPH_Loading");
             try
             {
-                var games = await GiveawayService.LoadAsync();
-                Log.Info("Kostenlose Spiele geladen: " + games.Count);
-                Find<ItemsControl>("FreeList").ItemsSource = games.Take(12).Select(g => new GiveawayCard
+                // Bis die neue Liste da ist, steht schon die vom letzten Mal da
+                var stored = Find<ItemsControl>("FreeList").ItemsSource == null ? SharedLists.Stored("free") : null;
+                if (stored != null)
                 {
-                    Title = g.title,
-                    Shop = GiveawayService.Shops(g),
-                    Until = GiveawayService.Until(g.end_date),
-                    Url = g.open_giveaway_url,
-                    Image = g.thumbnail
-                }).ToList();
-                status.Text = (games.Count == 0 ? Loc.T("LOCPH_NoOffers") : "") +
-                    Loc.F("LOCPH_AsOf", DateTime.Now.ToString("HH:mm"));
+                    ShowFreeGames(stored.Games);
+                }
+
+                var result = await GiveawayService.LoadAsync(force);
+                Log.Info("Kostenlose Spiele geladen: " + result.Games.Count + ", Stand " + result.AsOf);
+                ShowFreeGames(result.Games);
+                status.Text = (result.Games.Count == 0 ? Loc.T("LOCPH_NoOffers") : "") + AsOf(result.AsOf);
             }
             catch (Exception ex)
             {
@@ -732,7 +813,11 @@ namespace PlayniteHome
             banner.Stop();
             Find<FrameworkElement>("Overlay").Visibility = Visibility.Collapsed;
             Find<FrameworkElement>("AchOverlay").Visibility = Visibility.Collapsed;
-            if (StatsOpen)
+            if (WeekOpen)
+            {
+                Find<Button>("WeekCloseButton").Focus();
+            }
+            else if (StatsOpen)
             {
                 Find<Button>("StatsCloseButton").Focus();
             }
@@ -766,6 +851,7 @@ namespace PlayniteHome
         private void OpenInLibrary(Guid id)
         {
             CloseStats();
+            CloseWeek();
             api.MainView.SwitchToLibraryView();
             closeHost();
             // Die Detailansicht zeigt das ausgewaehlte Spiel immer an
@@ -939,6 +1025,7 @@ namespace PlayniteHome
             rows.Clear();
             rows.AddRange(created);
             ShowRows();
+            TrimCovers();
             if (Searching)
             {
                 UpdateSearch(true); // Spielzeiten und Einstellungen auch bei den Treffern
@@ -964,23 +1051,41 @@ namespace PlayniteHome
                 SetCovers(cards, paths);
                 row.List.ItemsSource = cards;
                 var missing = paths.Where(p => !string.IsNullOrEmpty(p) && !coverCache.ContainsKey(p)).Distinct().ToList();
-                if (missing.Count == 0)
+                if (missing.Count == 0 || asleep)
                 {
                     return;
                 }
 
                 var loaded = await System.Threading.Tasks.Task.Run(() => missing.Select(p => new { Path = p, Image = LoadImage(p, 360) }).ToList());
+                if (asleep)
+                {
+                    return; // das Aufwachen laedt neu
+                }
+
                 foreach (var item in loaded)
                 {
                     coverCache[item.Path] = item.Image;
                 }
 
                 SetCovers(cards, paths);
+                TrimCovers(); // die Reihe kann inzwischen ersetzt sein
                 row.List.ItemsSource = cards.ToList();
             }
             catch (Exception ex)
             {
                 Log.Warn(ex, "Playnite Home: Cover nicht ladbar");
+            }
+        }
+
+        // Nur Cover behalten, die gerade in einer Reihe oder der Suche stehen. Sonst sammeln sich
+        // die frueherer Zufallsauswahlen und Suchtreffer an
+        private void TrimCovers()
+        {
+            var used = new HashSet<string>(rows.SelectMany(r => r.Games).Concat(searchGames)
+                .Select(g => g.CoverImage).Where(p => !string.IsNullOrEmpty(p)));
+            foreach (var path in coverCache.Keys.Where(p => !used.Contains(p)).ToList())
+            {
+                coverCache.Remove(path);
             }
         }
 
@@ -1204,10 +1309,7 @@ namespace PlayniteHome
                 Loc.F("LOCPH_Played", FormatTime(game.Playtime));
             Find<Button>("PlayButton").Content = game.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install");
 
-            var image = LoadImage(game.BackgroundImage, SlideDecodeHeight) ?? LoadImage(game.CoverImage, SlideDecodeHeight);
-            Find<Border>("HeroImage").Background = image == null
-                ? (Brush)Brushes.DimGray
-                : new ImageBrush(image) { Stretch = Stretch.UniformToFill };
+            ShowHeroImage(game);
 
             ShowHeroProgress(game.Id);
             ShowHeroHltb(game);
@@ -1468,6 +1570,7 @@ namespace PlayniteHome
                 image.UriSource = new Uri(path);
                 image.EndInit();
                 image.Freeze();
+                ImageSourceInfo.Remember(image, () => LoadIcon(path));
                 return image;
             }
             catch (Exception ex)
@@ -1499,6 +1602,7 @@ namespace PlayniteHome
                 image.UriSource = new Uri(path);
                 image.EndInit();
                 image.Freeze();
+                ImageSourceInfo.Remember(image, () => LoadImage(databasePath, decodeHeight));
                 return image;
             }
             catch (Exception ex)

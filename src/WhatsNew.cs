@@ -41,6 +41,27 @@ namespace PlayniteHome
         // Neueste Version zuerst. Bei jeder neuen Version hier ergaenzen.
         private static readonly Release[] Releases =
         {
+            new Release { Version = new Version(0, 61, 0), Changes = new[]
+            {
+                New("Banner anpassen: Bildausschnitt für jedes Spiel mit der Maus verschieben und zoomen oder das ganze Bild zeigen (Knopf oben rechts am Banner). Deine Originalbilder bleiben unverändert",
+                    "Adjust banner: move and zoom the picture for every game with the mouse, or show the whole picture (button at the top right of the banner). Your original pictures stay untouched"),
+                New("\"Deine Woche\" zeigt auf Wunsch alle Spiele der Woche, ein Klick auf einen Tagesbalken nur die Spiele dieses Tages",
+                    "\"Your week\" can list all games of the week, click a day bar to see only the games of that day"),
+                New("Neues Fenster \"Wochenübersicht\": Spiele nach Tagen, auch für frühere Wochen",
+                    "New \"Week overview\" window: games by day, for earlier weeks as well"),
+                New("Ruhemodus: Beim Spielen gibt Home seine Bilder aus dem Arbeitsspeicher frei und lädt sie danach wieder",
+                    "Sleep mode: while you play, Home frees the memory used by its pictures and loads them again afterwards"),
+                New("Logo auf der Startseite",
+                    "Logo on the home page"),
+                New("Game Pass, Prime Gaming und \"Gerade kostenlos\" kommen jetzt aus einer Liste auf GitHub. Fehlt sie, fragt Home die Quellen wie bisher direkt",
+                    "Game Pass, Prime Gaming and the free games now come from a list on GitHub. If it is missing, Home asks the sources directly as before"),
+                New("Plus und Minus an den Cover-Reihen sind kleiner und unauffälliger",
+                    "Plus and minus on the cover rows are smaller and less obtrusive"),
+                Fixed("Fehlende Bilder bei \"Abonnements\" und \"Gerade kostenlos\" werden automatisch erneut geladen",
+                    "Missing pictures in \"Subscriptions\" and the free games are loaded again automatically"),
+                Fixed("Home sperrt die Dateien anderer Addons beim Lesen nicht mehr",
+                    "Home no longer locks the files of other add-ons while reading them")
+            } },
             new Release { Version = new Version(0, 60, 0), Changes = new[]
             {
                 New("Live-Suche oben auf der Startseite: Treffer erscheinen als Cover, schon beim Tippen",

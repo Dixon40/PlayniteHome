@@ -273,6 +273,34 @@
     <sys:String x:Key="LOCPH_WeekSessions" xml:space="preserve">{0} in {1} sessions</sys:String>
     <sys:String x:Key="LOCPH_WeekStreak" xml:space="preserve">Played {0} days in a row</sys:String>
     <sys:String x:Key="LOCPH_WeekNoAddon" xml:space="preserve">This tile needs the GameActivity add-on.</sys:String>
+    <sys:String x:Key="LOCPH_BannerEdit" xml:space="preserve">Adjust banner</sys:String>
+    <sys:String x:Key="LOCPH_BannerNow" xml:space="preserve">Current</sys:String>
+    <sys:String x:Key="LOCPH_BannerNarrow" xml:space="preserve">Narrow</sys:String>
+    <sys:String x:Key="LOCPH_BannerWide" xml:space="preserve">Wide</sys:String>
+    <sys:String x:Key="LOCPH_BannerFormatHint" xml:space="preserve">Preview only: how the banner looks at this width</sys:String>
+    <sys:String x:Key="LOCPH_BannerWhole" xml:space="preserve">Whole picture</sys:String>
+    <sys:String x:Key="LOCPH_BannerFill" xml:space="preserve">Fill</sys:String>
+    <sys:String x:Key="LOCPH_BannerUndo" xml:space="preserve">Undo</sys:String>
+    <sys:String x:Key="LOCPH_BannerUndoHint" xml:space="preserve">Back to how it was when you selected the game</sys:String>
+    <sys:String x:Key="LOCPH_BannerReset" xml:space="preserve">Reset</sys:String>
+    <sys:String x:Key="LOCPH_BannerResetHint" xml:space="preserve">Remove the adjustment: picture centered, area filled</sys:String>
+    <sys:String x:Key="LOCPH_BannerAdjusted" xml:space="preserve">adjusted</sys:String>
+    <sys:String x:Key="LOCPH_BannerOnly" xml:space="preserve">Adjusted only ({0})</sys:String>
+    <sys:String x:Key="LOCPH_BannerHelp" xml:space="preserve">Drag the picture with the mouse, zoom with the mouse wheel. Changes are saved right away, your original picture stays untouched.</sys:String>
+    <sys:String x:Key="LOCPH_BannerNoImage" xml:space="preserve">This game has neither a background picture nor a cover.</sys:String>
+    <sys:String x:Key="LOCPH_BannerFailed" xml:space="preserve">The adjustment could not be saved. See the log file for details.</sys:String>
+    <sys:String x:Key="LOCPH_WeekOverview" xml:space="preserve">Week overview</sys:String>
+    <sys:String x:Key="LOCPH_WeekPrev" xml:space="preserve">Previous week</sys:String>
+    <sys:String x:Key="LOCPH_WeekNext" xml:space="preserve">Next week</sys:String>
+    <sys:String x:Key="LOCPH_WeekNow" xml:space="preserve">This week</sys:String>
+    <sys:String x:Key="LOCPH_WeekListShow" xml:space="preserve">Show all {0} games</sys:String>
+    <sys:String x:Key="LOCPH_WeekListShowOne" xml:space="preserve">Show the game played</sys:String>
+    <sys:String x:Key="LOCPH_WeekListHide" xml:space="preserve">Hide list</sys:String>
+    <sys:String x:Key="LOCPH_WeekRangeYear" xml:space="preserve">{0:MMM d} – {1:MMM d, yyyy}</sys:String>
+    <sys:String x:Key="LOCPH_WeekBeforeMore" xml:space="preserve">▲ {0} more than the week before</sys:String>
+    <sys:String x:Key="LOCPH_WeekBeforeLess" xml:space="preserve">▼ {0} less than the week before</sys:String>
+    <sys:String x:Key="LOCPH_WeekBeforeSame" xml:space="preserve">Same as the week before</sys:String>
+    <sys:String x:Key="LOCPH_WeekNone" xml:space="preserve">Nothing was played this week.</sys:String>
     <sys:String x:Key="LOCPH_StatsTitle" xml:space="preserve">Statistics</sys:String>
     <sys:String x:Key="LOCPH_StatsGames" xml:space="preserve">Games</sys:String>
     <sys:String x:Key="LOCPH_StatsInstalled" xml:space="preserve">Installed</sys:String>

@@ -77,7 +77,7 @@ namespace PlayniteHome
     {
         private const int MaxHits = 48; // mehr Cover auf einmal machen das Tippen traege
 
-        private readonly HashSet<string> searchCovers = new HashSet<string>();
+        private List<Game> searchGames = new List<Game>(); // Treffer, deren Cover zu sehen sind
         private DispatcherTimer searchTimer;
         private string searchNeedle = "";
         private List<Guid> searchShown;
@@ -181,7 +181,8 @@ namespace PlayniteHome
                 Find<StackPanel>("SearchHost").Children.Clear();
                 Find<StackPanel>("SearchHiddenHost").Children.Clear();
                 searchShown = null;
-                TrimSearchCovers(new List<Game>());
+                searchGames = new List<Game>();
+                TrimCovers();
                 return;
             }
 
@@ -226,7 +227,8 @@ namespace PlayniteHome
             }
 
             searchShown = ids;
-            TrimSearchCovers(hits.Concat(hidden).ToList());
+            searchGames = hits.Concat(hidden).ToList();
+            TrimCovers();
             ShowHits("SearchHost", hits);
             ShowHits("SearchHiddenHost", hidden);
         }
@@ -253,14 +255,6 @@ namespace PlayniteHome
             row.SetState(false, false);
             host.Children.Add(row.Root);
             FillRow(row, games);
-        }
-
-        // Cover frueherer Treffer wieder freigeben, sonst waechst der Speicher mit jeder Suche
-        private void TrimSearchCovers(List<Game> shown)
-        {
-            var current = new HashSet<string>(shown.Select(g => g.CoverImage).Where(p => !string.IsNullOrEmpty(p)));
-            searchCovers.RemoveWhere(p => !current.Contains(p) && coverCache.Remove(p));
-            searchCovers.UnionWith(current.Where(p => !coverCache.ContainsKey(p)));
         }
     }
 }

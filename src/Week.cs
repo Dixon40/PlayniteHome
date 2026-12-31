@@ -61,7 +61,7 @@ namespace PlayniteHome
                     Tuple<DateTime, List<PlaySession>> cached;
                     if (!cache.TryGetValue(path, out cached) || cached.Item1 != changed)
                     {
-                        var file = Serialization.FromJson<ActivityFile>(File.ReadAllText(path));
+                        var file = Serialization.FromJson<ActivityFile>(AddonFile.Read(path));
                         var items = file == null || file.Items == null ? new List<ActivityItem>() : file.Items;
                         cached = Tuple.Create(changed, items
                             .Where(x => x != null && x.ElapsedSeconds > 0)
@@ -118,6 +118,7 @@ namespace PlayniteHome
             status.Visibility = sessions == null ? Visibility.Visible : Visibility.Collapsed;
             body.Visibility = sessions == null ? Visibility.Collapsed : Visibility.Visible;
             Find<TextBlock>("WeekRange").Text = "";
+            Find<FrameworkElement>("WeekOpenButton").Visibility = body.Visibility;
             if (sessions == null)
             {
                 status.Text = Loc.T("LOCPH_WeekNoAddon");
@@ -138,56 +139,15 @@ namespace PlayniteHome
             Find<TextBlock>("WeekRange").Text = Loc.F("LOCPH_WeekRange", monday, monday.AddDays(6));
             Find<TextBlock>("WeekTotal").Text = FormatTime((ulong)total);
 
-            var change = Find<TextBlock>("WeekChange");
-            var difference = total - before;
-            if (Math.Abs(difference) < 60)
+            ShowChange(Find<TextBlock>("WeekChange"), total - before, "LOCPH_Week");
+            weekKnown = known;
+            weekSessions = sessions;
+            weekMonday = monday;
+            ShowWeekDays();
+            ShowWeekList();
+            if (WeekOpen)
             {
-                change.Text = Loc.T("LOCPH_WeekSame");
-                change.SetResourceReference(TextBlock.ForegroundProperty, "PhMuted");
-            }
-            else
-            {
-                change.Text = Loc.F(difference > 0 ? "LOCPH_WeekMore" : "LOCPH_WeekLess", FormatTime((ulong)Math.Abs(difference)));
-                if (difference > 0)
-                {
-                    change.Foreground = new SolidColorBrush(Color.FromRgb(0x3C, 0xC4, 0x7C));
-                }
-                else
-                {
-                    change.SetResourceReference(TextBlock.ForegroundProperty, "PhMuted");
-                }
-            }
-
-            var chart = Find<System.Windows.Controls.Primitives.UniformGrid>("WeekChart");
-            var labels = Find<System.Windows.Controls.Primitives.UniformGrid>("WeekDays");
-            chart.Children.Clear();
-            labels.Children.Clear();
-            var days = Enumerable.Range(0, 7)
-                .Select(i => week.Where(s => s.Day == monday.AddDays(i)).Sum(s => s.Seconds)).ToList();
-            var max = Math.Max(1, days.Max());
-            for (var i = 0; i < 7; i++)
-            {
-                var day = monday.AddDays(i);
-                var bar = new Border
-                {
-                    Height = days[i] == 0 ? 3 : 8 + 52.0 * days[i] / max,
-                    Margin = new Thickness(2, 0, 2, 0),
-                    CornerRadius = new CornerRadius(2),
-                    VerticalAlignment = VerticalAlignment.Bottom,
-                    ToolTip = Loc.Date(day) + ": " + FormatTime((ulong)days[i])
-                };
-                bar.SetResourceReference(Border.BackgroundProperty, days[i] == 0 ? "PhTrack" : "PhAccent");
-                chart.Children.Add(bar);
-
-                var label = new TextBlock
-                {
-                    Text = Loc.Culture.DateTimeFormat.GetShortestDayName(day.DayOfWeek),
-                    FontSize = 12.5,
-                    TextAlignment = TextAlignment.Center,
-                    FontWeight = day == today ? FontWeights.Bold : FontWeights.Normal
-                };
-                label.SetResourceReference(TextBlock.ForegroundProperty, day == today ? "PhText" : "PhMuted");
-                labels.Children.Add(label);
+                ShowWeekView();
             }
 
             var button = Find<Button>("WeekGame");

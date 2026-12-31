@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Net;
@@ -21,8 +22,12 @@ namespace PlayniteHome
         public string instructions { get; set; }
     }
 
-    public class GiveawayCard
+    public class GiveawayCard : INotifyPropertyChanged
     {
+        private object image;
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
         public string Title { get; set; }
         public string Shop { get; set; }
         public string Until { get; set; }
@@ -34,7 +39,23 @@ namespace PlayniteHome
         }
 
         public string Url { get; set; }
-        public object Image { get; set; }
+
+        internal string ImageUrl { get; set; }
+
+        // Kommt nach, sobald das Bild geladen ist
+        public object Image
+        {
+            get { return image; }
+            set
+            {
+                image = value;
+                var changed = PropertyChanged;
+                if (changed != null)
+                {
+                    changed(this, new PropertyChangedEventArgs("Image"));
+                }
+            }
+        }
     }
 
     // Kostenlose Spiele (Daten von GamerPower.com)
@@ -43,28 +64,37 @@ namespace PlayniteHome
         private const string Url =
             "https://www.gamerpower.com/api/filter?platform=steam.epic-games-store.gog.drm-free&type=game&sort-by=date";
 
-        public static Task<List<Giveaway>> LoadAsync()
+        public static Task<ListResult> LoadAsync(bool force)
         {
-            return Task.Run(() =>
+            return SharedLists.LoadAsync("free", force, () => LoadDirect().Select(x => new SubscriptionGame
             {
-                ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-                using (var client = new WebClient())
+                Title = x.title,
+                Level = Shops(x),
+                Until = SharedLists.Date(x.end_date),
+                Url = x.open_giveaway_url,
+                Image = x.thumbnail
+            }).ToList());
+        }
+
+        private static List<Giveaway> LoadDirect()
+        {
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            using (var client = new WebClient())
+            {
+                client.Encoding = Encoding.UTF8;
+                client.Headers[HttpRequestHeader.UserAgent] = "PlayniteHome/0.5";
+                var json = client.DownloadString(Url).Trim();
+
+                // Ohne Angebote kommt ein Statusobjekt statt einer Liste
+                if (!json.StartsWith("["))
                 {
-                    client.Encoding = Encoding.UTF8;
-                    client.Headers[HttpRequestHeader.UserAgent] = "PlayniteHome/0.5";
-                    var json = client.DownloadString(Url).Trim();
-
-                    // Ohne Angebote kommt ein Statusobjekt statt einer Liste
-                    if (!json.StartsWith("["))
-                    {
-                        return new List<Giveaway>();
-                    }
-
-                    return Serialization.FromJson<List<Giveaway>>(json)
-                        .Where(x => !IsMobile(x) && (IsKnownShop(x) || IsIndieGala(x)))
-                        .ToList();
+                    return new List<Giveaway>();
                 }
-            });
+
+                return Serialization.FromJson<List<Giveaway>>(json)
+                    .Where(x => !IsMobile(x) && (IsKnownShop(x) || IsIndieGala(x)))
+                    .ToList();
+            }
         }
 
         private static bool Contains(string text, string part)
@@ -108,12 +138,9 @@ namespace PlayniteHome
             return shops.Count > 0 ? string.Join(", ", shops) : text;
         }
 
-        public static string Until(string endDate)
+        public static string Until(DateTime? date)
         {
-            DateTime date;
-            return DateTime.TryParse(endDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out date)
-                ? Loc.F("LOCPH_Until", Loc.Date(date))
-                : Loc.T("LOCPH_NoEndDate");
+            return date != null ? Loc.F("LOCPH_Until", Loc.Date(date.Value)) : Loc.T("LOCPH_NoEndDate");
         }
     }
 

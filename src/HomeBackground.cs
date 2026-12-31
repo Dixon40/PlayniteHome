@@ -200,6 +200,16 @@ namespace PlayniteHome
             return brush;
         }
 
+        public static List<ImageSource> Loaded()
+        {
+            return new List<ImageSource>(images.Values);
+        }
+
+        public static void Release()
+        {
+            images.Clear();
+        }
+
         private static ImageSource LoadImage(string name)
         {
             ImageSource cached;

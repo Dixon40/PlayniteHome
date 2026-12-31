@@ -71,7 +71,7 @@ namespace PlayniteHome
                     return cached.Item2;
                 }
 
-                var entry = Read(File.ReadAllText(path));
+                var entry = Read(AddonFile.Read(path));
                 cache[path] = Tuple.Create(changed, entry);
                 return entry;
             }

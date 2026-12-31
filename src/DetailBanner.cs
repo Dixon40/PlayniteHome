@@ -90,6 +90,25 @@ namespace PlayniteHome
             stage.BeginAnimation(UIElement.OpacityProperty,
                 new DoubleAnimation(0, 0.92, TimeSpan.FromMilliseconds(800)) { EasingFunction = ease });
 
+            Drift();
+            sweep.BeginAnimation(TranslateTransform.XProperty,
+                new DoubleAnimation(-1, 1, TimeSpan.FromMilliseconds(1400)) { BeginTime = TimeSpan.FromMilliseconds(350) });
+        }
+
+        // Ruhemodus: Das Bild selbst gibt HomeView frei
+        public void Rest()
+        {
+            zoom.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            zoom.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        }
+
+        public void Wake()
+        {
+            if (host.Visibility == Visibility.Visible) { Drift(); }
+        }
+
+        private void Drift()
+        {
             // Langsame Kamerafahrt, hin und zurueck
             var drift = new DoubleAnimation(1.06, 1.16, TimeSpan.FromSeconds(22))
             {
@@ -99,16 +118,12 @@ namespace PlayniteHome
             };
             zoom.BeginAnimation(ScaleTransform.ScaleXProperty, drift);
             zoom.BeginAnimation(ScaleTransform.ScaleYProperty, drift);
-
-            sweep.BeginAnimation(TranslateTransform.XProperty,
-                new DoubleAnimation(-1, 1, TimeSpan.FromMilliseconds(1400)) { BeginTime = TimeSpan.FromMilliseconds(350) });
         }
 
         public void Stop()
         {
             host.Visibility = Visibility.Collapsed;
-            zoom.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-            zoom.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            Rest();
             sweep.BeginAnimation(TranslateTransform.XProperty, null);
             picture.Background = null;
         }

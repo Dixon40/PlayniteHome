@@ -20,6 +20,7 @@ if not exist out mkdir out
   /reference:"%FW%\System.Windows.Forms.dll" ^
   /resource:src\HomeView.xaml,HomeView.xaml ^
   /resource:src\Logo.png,Logo.png ^
+  /resource:src\HomeLogo.png,HomeLogo.png ^
   /resource:src\Background.xaml,Background.xaml ^
   /resource:src\Backgrounds\wave-a.png,Background.wave-a.png ^
   /resource:src\Backgrounds\wave-b.png,Background.wave-b.png ^
