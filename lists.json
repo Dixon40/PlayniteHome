@@ -2,7 +2,7 @@
  "version": 1,
  "lists": {
   "gamepass-de": {
-   "checked": "2027-01-01T01:56:19Z",
+   "checked": "2027-01-01T11:21:44Z",
    "games": [
     {
      "title": "Doki Doki Literature Club Plus!",
@@ -107,12 +107,6 @@
      "image": "https://store-images.s-microsoft.com/image/apps.18642.14450105286512512.cab7ef72-07af-4401-aca5-e8636b61cce0.b3f4b247-a1e6-41c6-a339-db0c07c4fe15?w=200"
     },
     {
-     "title": "Arkheron (Game Preview)",
-     "added": "2026-11-27T15:00:00Z",
-     "url": "https://www.xbox.com/de-DE/games/store/x/9NFZHXPSB473",
-     "image": "https://store-images.s-microsoft.com/image/apps.21168.13589912066336146.960b6af0-616b-4327-891e-43879004fc77.167be877-9fc9-4eb7-abcc-67321ee8731c?w=200"
-    },
-    {
      "title": "Sniper Ghost Warrior Contracts 2",
      "added": "2026-11-24T00:00:00Z",
      "url": "https://www.xbox.com/de-DE/games/store/x/9NV8BWGH15GN",
@@ -123,11 +117,17 @@
      "added": "2026-11-17T00:00:00Z",
      "url": "https://www.xbox.com/de-DE/games/store/x/9N3P3TRJGWV0",
      "image": "https://store-images.s-microsoft.com/image/apps.173.14003155671712527.e2286374-c296-44cb-8b6c-1bb5b97b583a.5e64d97c-fef0-4890-869e-572b86e75412?w=200"
+    },
+    {
+     "title": "Grabbed by the Ghoulies™",
+     "added": "2026-11-12T21:00:00Z",
+     "url": "https://www.xbox.com/de-DE/games/store/x/BTHC2G28X9H4",
+     "image": "https://store-images.s-microsoft.com/image/apps.41069.70863828853700397.56ab1f4a-a316-4055-8172-52200337d56f.72337d92-a8dc-4082-9774-479feb7044ea?w=200"
     }
    ]
   },
   "gamepass-en": {
-   "checked": "2027-01-01T01:56:19Z",
+   "checked": "2027-01-01T11:21:44Z",
    "games": [
     {
      "title": "Doki Doki Literature Club Plus!",
@@ -232,12 +232,6 @@
      "image": "https://store-images.s-microsoft.com/image/apps.18642.14450105286512512.cab7ef72-07af-4401-aca5-e8636b61cce0.b3f4b247-a1e6-41c6-a339-db0c07c4fe15?w=200"
     },
     {
-     "title": "Arkheron (Game Preview)",
-     "added": "2026-11-27T15:00:00Z",
-     "url": "https://www.xbox.com/en-US/games/store/x/9NFZHXPSB473",
-     "image": "https://store-images.s-microsoft.com/image/apps.21168.13589912066336146.960b6af0-616b-4327-891e-43879004fc77.167be877-9fc9-4eb7-abcc-67321ee8731c?w=200"
-    },
-    {
      "title": "Sniper Ghost Warrior Contracts 2",
      "added": "2026-11-24T00:00:00Z",
      "url": "https://www.xbox.com/en-US/games/store/x/9NV8BWGH15GN",
@@ -248,11 +242,17 @@
      "added": "2026-11-17T00:00:00Z",
      "url": "https://www.xbox.com/en-US/games/store/x/9N3P3TRJGWV0",
      "image": "https://store-images.s-microsoft.com/image/apps.173.14003155671712527.e2286374-c296-44cb-8b6c-1bb5b97b583a.5e64d97c-fef0-4890-869e-572b86e75412?w=200"
+    },
+    {
+     "title": "Grabbed by the Ghoulies™",
+     "added": "2026-11-12T21:00:00Z",
+     "url": "https://www.xbox.com/en-US/games/store/x/BTHC2G28X9H4",
+     "image": "https://store-images.s-microsoft.com/image/apps.41069.70863828853700397.56ab1f4a-a316-4055-8172-52200337d56f.72337d92-a8dc-4082-9774-479feb7044ea?w=200"
     }
    ]
   },
   "prime": {
-   "checked": "2027-01-01T01:56:19Z",
+   "checked": "2027-01-01T11:21:44Z",
    "games": [
     {
      "title": "Construction Simulator 3",
@@ -313,14 +313,14 @@
    ]
   },
   "free": {
-   "checked": "2027-01-01T01:56:19Z",
+   "checked": "2027-01-01T11:21:44Z",
    "games": [
     {
-     "title": "PAYDAY 3 (Epic Games) Giveaway",
+     "title": "Another Crab's Treasure (Epic Games) Giveaway",
      "shop": "Epic Games Store",
-     "until": "2027-01-07 23:59:00",
-     "url": "https://www.gamerpower.com/open/payday-3-epic-games-giveaway",
-     "image": "https://www.gamerpower.com/offers/1/6b367c9252a53.jpg"
+     "until": "2026-12-31 23:59:00",
+     "url": "https://www.gamerpower.com/open/another-crabs-treasure-epic-games-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/6b352b122c532.jpg"
     },
     {
      "title": "Anna's Quest (GOG) Giveaway",
@@ -356,6 +356,13 @@
      "until": "2027-01-03 23:59:00",
      "url": "https://www.gamerpower.com/open/courier-of-the-dead-epic-games-giveaway",
      "image": "https://www.gamerpower.com/offers/1/6b21cfbee416f.jpg"
+    },
+    {
+     "title": "Bunnyhop (Epic Games) Giveaway",
+     "shop": "Epic Games Store",
+     "until": "2026-12-31 23:59:00",
+     "url": "https://www.gamerpower.com/open/bunnyhop-epic-games-giveaway",
+     "image": "https://www.gamerpower.com/offers/1/6b207153c5fa5.jpg"
     },
     {
      "title": "PInlody Midnight Gold (Epic Games) Giveaway",
