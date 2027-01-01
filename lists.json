@@ -2,7 +2,7 @@
  "version": 1,
  "lists": {
   "gamepass-de": {
-   "checked": "2026-12-31T19:57:37Z",
+   "checked": "2027-01-01T01:56:19Z",
    "games": [
     {
      "title": "Doki Doki Literature Club Plus!",
@@ -127,7 +127,7 @@
    ]
   },
   "gamepass-en": {
-   "checked": "2026-12-31T19:57:37Z",
+   "checked": "2027-01-01T01:56:19Z",
    "games": [
     {
      "title": "Doki Doki Literature Club Plus!",
@@ -252,7 +252,7 @@
    ]
   },
   "prime": {
-   "checked": "2026-12-31T19:57:37Z",
+   "checked": "2027-01-01T01:56:19Z",
    "games": [
     {
      "title": "Construction Simulator 3",
@@ -313,7 +313,7 @@
    ]
   },
   "free": {
-   "checked": "2026-12-31T19:57:37Z",
+   "checked": "2027-01-01T01:56:19Z",
    "games": [
     {
      "title": "PAYDAY 3 (Epic Games) Giveaway",
@@ -356,13 +356,6 @@
      "until": "2027-01-03 23:59:00",
      "url": "https://www.gamerpower.com/open/courier-of-the-dead-epic-games-giveaway",
      "image": "https://www.gamerpower.com/offers/1/6b21cfbee416f.jpg"
-    },
-    {
-     "title": "Bunnyhop (Epic Games) Giveaway",
-     "shop": "Epic Games Store",
-     "until": "2026-12-31 23:59:00",
-     "url": "https://www.gamerpower.com/open/bunnyhop-epic-games-giveaway",
-     "image": "https://www.gamerpower.com/offers/1/6b207153c5fa5.jpg"
     },
     {
      "title": "PInlody Midnight Gold (Epic Games) Giveaway",
