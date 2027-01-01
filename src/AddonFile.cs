@@ -1,4 +1,7 @@
+using System;
 using System.IO;
+using System.Linq;
+using Playnite.SDK;
 
 namespace PlayniteHome
 {
@@ -12,6 +15,13 @@ namespace PlayniteHome
             {
                 return reader.ReadToEnd();
             }
+        }
+
+        // Installiert und eingeschaltet? Deaktivierte Addons laedt Playnite nicht, ihre Dateien bleiben aber liegen
+        public static bool IsActive(IPlayniteAPI api, string id)
+        {
+            var addon = new Guid(id);
+            return api.Addons.Plugins.Any(x => x != null && x.Id == addon);
         }
     }
 }

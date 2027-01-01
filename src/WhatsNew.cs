@@ -41,6 +41,25 @@ namespace PlayniteHome
         // Neueste Version zuerst. Bei jeder neuen Version hier ergaenzen.
         private static readonly Release[] Releases =
         {
+            new Release { Version = new Version(0, 62, 0), Changes = new[]
+            {
+                New("Store-Ansicht: Der Knopf \"Store\" über den Cover-Reihen zeigt deine Spiele nach Store, als Cover oder als Liste. Abschaltbar in den Einstellungen",
+                    "Store view: the \"Store\" button above the cover rows shows your games by store, as covers or as a list. Can be turned off in the settings"),
+                New("\"Alles\" zeigt alle Stores auf einmal: je Store eine Cover-Reihe oder eine gemeinsame Liste. Sortierung und Zeilen merkt sich Home für jeden Store",
+                    "\"All\" shows every store at once: one cover row per store or a single list. Home remembers sorting and lines for each store"),
+                New("In der Store-Liste filtert ein Klick auf einen Buchstaben, rechts stehen Cover und Eckdaten zum Spiel unter der Maus",
+                    "In the store list, click a letter to filter. Cover and key facts of the game under the mouse appear on the right"),
+                New("Eigene Aufnahmen aus dem Addon Screenshots Visualizer in den Spieldetails, mit Umschalter \"Store\" / \"Eigene\"",
+                    "Your own captures from the Screenshots Visualizer add-on in the game details, with a \"Store\" / \"Mine\" switch"),
+                New("Spiele ohne Store heißen jetzt \"Lokal\" statt \"Playnite\"",
+                    "Games without a store are now called \"Local\" instead of \"Playnite\""),
+                New("Ist ein Screenshot-Addon in Playnite deaktiviert, zeigt Home seine Bilder nicht mehr",
+                    "Home no longer shows pictures from a screenshot add-on that is disabled in Playnite"),
+                Fixed("Nach dem Spielen springen die Cover-Reihen nicht mehr auf die erste Seite zurück",
+                    "Cover rows no longer jump back to the first page after you played a game"),
+                Fixed("Ruhemodus: Ein großer Screenshot bleibt nicht mehr im Speicher und taucht nach dem Aufwachen nicht mehr falsch auf",
+                    "Sleep mode: a large screenshot no longer stays in memory or reappears by mistake after waking up")
+            } },
             new Release { Version = new Version(0, 61, 0), Changes = new[]
             {
                 New("Banner anpassen: Bildausschnitt für jedes Spiel mit der Maus verschieben und zoomen oder das ganze Bild zeigen (Knopf oben rechts am Banner). Deine Originalbilder bleiben unverändert",

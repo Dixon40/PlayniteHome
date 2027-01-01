@@ -254,7 +254,7 @@ namespace PlayniteHome
             row.SetFramed(false);
             row.SetState(false, false);
             host.Children.Add(row.Root);
-            FillRow(row, games);
+            FillRow(row, games, true);
         }
     }
 }

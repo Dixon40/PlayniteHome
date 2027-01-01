@@ -30,12 +30,30 @@ namespace PlayniteHome
         public string DownloadedThumbnailPath { get; set; }
         public object Type { get; set; }
         public int SortOrder { get; set; }
+        public bool Own { get; set; } // aus "Screenshots Visualizer", Path ist dann eine lokale Datei
+    }
+
+    // Datei von "Screenshots Visualizer", "Modifed" heisst dort wirklich so
+    public class OwnShotFile
+    {
+        public List<OwnShot> Items { get; set; }
+    }
+
+    public class OwnShot
+    {
+        public string FileName { get; set; }
+        public DateTime Modifed { get; set; }
     }
 
     // Logo, Info-Schildchen und Screenshots in den Spieldetails
     internal sealed class DetailExtras
     {
         private const string ShotAddon = "485d682f-73e9-4d54-b16f-b8dd49e88f90";
+        public const string OwnAddon = "c6c8276f-91bf-48e5-a1d1-4bee0b493488";
+        private const int MaxShots = 40;
+
+        // Nur was Windows selbst anzeigen kann
+        private static readonly string[] OwnTypes = { ".jpg", ".jpeg", ".jfif", ".png", ".gif", ".bmp", ".webp", ".avif", ".heic" };
 
         private readonly IPlayniteAPI api;
         private readonly Dictionary<Guid, Task> requests = new Dictionary<Guid, Task>();
@@ -45,18 +63,35 @@ namespace PlayniteHome
         private readonly FrameworkElement card;
         private readonly TextBlock count;
         private readonly StackPanel thumbs;
+        private readonly FrameworkElement tabs;
+        private readonly Button storeTab;
+        private readonly Button ownTab;
+        private readonly ScrollViewer scroll;
+        private readonly HomeSettings settings;
         private readonly Grid viewer;
         private readonly Image large;
         private readonly TextBlock position;
-        private List<ShotEntry> shots = new List<ShotEntry>();
+        private List<ShotEntry> shots = new List<ShotEntry>(); // angezeigte Bilder
+        private List<ShotEntry> storeShots = new List<ShotEntry>();
+        private List<ShotEntry> ownShots = new List<ShotEntry>();
+        private bool ownShown;
+        private int listVersion;
         private int index;
         private int version;
         private int largeVersion;
         private readonly RestGate gate;
 
         public DetailExtras(IPlayniteAPI api, Image logo, TextBlock title, WrapPanel chips,
-            FrameworkElement card, TextBlock count, StackPanel thumbs, Grid viewer, RestGate gate)
+            FrameworkElement card, TextBlock count, StackPanel thumbs, Grid viewer, RestGate gate,
+            FrameworkElement tabs, Button storeTab, Button ownTab, ScrollViewer scroll, HomeSettings settings)
         {
+            this.tabs = tabs;
+            this.storeTab = storeTab;
+            this.ownTab = ownTab;
+            this.scroll = scroll;
+            this.settings = settings;
+            storeTab.Click += (s, e) => ChooseSource(false);
+            ownTab.Click += (s, e) => ChooseSource(true);
             this.gate = gate;
             this.api = api;
             this.logo = logo;
@@ -127,13 +162,19 @@ namespace PlayniteHome
         public void Clear()
         {
             version++;
+            listVersion++;
             CloseViewer();
+            gate.Forget(logo);
             logo.Source = null;
             logo.Visibility = Visibility.Collapsed;
             title.Visibility = Visibility.Visible;
             chips.Children.Clear();
             thumbs.Children.Clear();
             shots = new List<ShotEntry>();
+            storeShots = new List<ShotEntry>();
+            ownShots = new List<ShotEntry>();
+            ownShown = false;
+            tabs.Visibility = Visibility.Collapsed;
             card.Visibility = Visibility.Collapsed;
         }
 
@@ -186,32 +227,77 @@ namespace PlayniteHome
             try
             {
                 var current = version;
-                var list = ReadShots(game);
-                if (list.Count == 0)
+                var gameId = game.Id;
+                storeShots = ReadShots(game);
+                var own = AddonFile.IsActive(api, OwnAddon) ? await Task.Run(() => ReadOwnShots(gameId)) : new List<ShotEntry>();
+                if (current != version) { return; }
+
+                ownShots = own;
+                if (storeShots.Count > 0 || ownShots.Count > 0) { ShowSource(); }
+                if (storeShots.Count > 0) { return; }
+
+                var request = FetchShots(game);
+                if (request == null) { return; }
+
+                if (!request.IsCompleted && ownShots.Count == 0)
                 {
-                    var request = FetchShots(game);
-                    if (request == null) { return; }
-
-                    if (!request.IsCompleted)
-                    {
-                        count.Text = "\u2026";
-                        card.Visibility = Visibility.Visible;
-                    }
-
-                    await request;
-                    if (current != version) { return; }
-
-                    list = ReadShots(game);
-                    if (list.Count == 0)
-                    {
-                        card.Visibility = Visibility.Collapsed;
-                        return;
-                    }
+                    count.Text = "\u2026";
+                    card.Visibility = Visibility.Visible;
                 }
 
-                shots = list.Take(40).ToList();
-                count.Text = shots.Count.ToString();
+                await request;
+                if (current != version) { return; }
+
+                storeShots = ReadShots(game);
+                if (ownShots.Count == 0)
+                {
+                    if (storeShots.Count > 0) { ShowSource(); }
+                    else { card.Visibility = Visibility.Collapsed; }
+                }
+                else
+                {
+                    // Die eigenen Aufnahmen sind schon zu sehen und bleiben es, nur der Umschalter kommt dazu
+                    ShowSwitch();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Playnite Home");
+            }
+        }
+
+        private void ChooseSource(bool own)
+        {
+            if (own == ownShown) { return; }
+
+            settings.Options.ShotsOwn = own;
+            settings.EndEdit(); // merkt sich die Wahl
+            ShowSource();
+        }
+
+        // Umschalter nur, wenn das Spiel Bilder aus beiden Addons hat
+        private void ShowSwitch()
+        {
+            tabs.Visibility = storeShots.Count > 0 && ownShots.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            HomeView.MarkTab(storeTab, !ownShown);
+            HomeView.MarkTab(ownTab, ownShown);
+        }
+
+        // Bilder der gewaehlten Quelle, sonst die der anderen
+        private async void ShowSource()
+        {
+            try
+            {
+                var current = ++listVersion;
+                ownShown = ownShots.Count > 0 && (settings.Options.ShotsOwn || storeShots.Count == 0);
+                ShowSwitch();
+
+                var all = ownShown ? ownShots : storeShots;
+                shots = all.Take(MaxShots).ToList();
+                count.Text = ownShown && all.Count > MaxShots ? MaxShots + " / " + all.Count : shots.Count.ToString();
                 card.Visibility = Visibility.Visible;
+                thumbs.Children.Clear();
+                scroll.ScrollToTop();
 
                 var frames = new List<Border>();
                 for (var i = 0; i < shots.Count; i++)
@@ -227,15 +313,20 @@ namespace PlayniteHome
                     thumbs.Children.Add(frame);
                 }
 
+                var list = shots;
                 for (var i = 0; i < frames.Count; i++)
                 {
-                    var shot = shots[i];
-                    var source = First(shot.DownloadedThumbnailPath, shot.ThumbnailPath, shot.DownloadedPath, shot.Path);
-                    var file = source == null ? null : await DescriptionView.Fetch(source);
+                    var shot = list[i];
+                    var file = shot.Own ? shot.Path
+                        : await FetchFirst(shot.DownloadedThumbnailPath, shot.ThumbnailPath, shot.DownloadedPath, shot.Path);
                     await gate.Awake;
-                    if (current != version) { return; }
+                    if (current != listVersion) { return; }
 
-                    var image = file == null ? null : Load(file, 240);
+                    // Eigene Aufnahmen sind oft sehr gross, deshalb nicht im Fenster-Thread verkleinern
+                    var image = file == null ? null : await Task.Run(() => Load(file, 240));
+                    await gate.Awake;
+                    if (current != listVersion) { return; }
+
                     if (image != null) { frames[i].Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill }; }
                 }
             }
@@ -245,9 +336,46 @@ namespace PlayniteHome
             }
         }
 
+        private static async Task<string> FetchFirst(params string[] sources)
+        {
+            var source = First(sources);
+            return source == null ? null : await DescriptionView.Fetch(source);
+        }
+
+        // "Screenshots Visualizer" speichert je Spiel eine Datei mit den Pfaden der Aufnahmen
+        private List<ShotEntry> ReadOwnShots(Guid gameId)
+        {
+            try
+            {
+                var file = Path.Combine(OwnFolder(api), gameId + ".json");
+                var data = File.Exists(file) ? Serialization.FromJson<OwnShotFile>(AddonFile.Read(file)) : null;
+                if (data == null || data.Items == null) { return new List<ShotEntry>(); }
+
+                // Neueste zuerst, geloeschte Dateien und Videos nicht
+                return data.Items
+                    .Where(x => x != null && !string.IsNullOrEmpty(x.FileName) && OwnTypes.Contains(Path.GetExtension(x.FileName).ToLowerInvariant()))
+                    .OrderByDescending(x => x.Modifed)
+                    .Where(x => File.Exists(x.FileName))
+                    .Select(x => new ShotEntry { Path = x.FileName, Own = true })
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                Log.Warn(ex, "Eigene Aufnahmen nicht lesbar: " + gameId);
+                return new List<ShotEntry>();
+            }
+        }
+
+        public static string OwnFolder(IPlayniteAPI api)
+        {
+            return Path.Combine(api.Paths.ExtensionsDataPath, OwnAddon, "ScreenshotsVisualizer");
+        }
+
         private List<ShotEntry> ReadShots(Game game)
         {
             var list = new List<ShotEntry>();
+            if (!AddonFile.IsActive(api, ShotAddon)) { return list; }
+
             var folder = Path.Combine(api.Paths.ExtensionsDataPath, ShotAddon, game.Id.ToString());
             if (!Directory.Exists(folder)) { return list; }
 
@@ -370,12 +498,28 @@ namespace PlayniteHome
             {
                 var current = ++largeVersion;
                 position.Text = (index + 1) + " / " + shots.Count;
+                gate.Forget(large);
                 large.Source = null;
-                var source = First(shots[index].DownloadedPath, shots[index].Path);
-                var file = source == null ? null : await DescriptionView.Fetch(source);
+                var shot = shots[index];
+                var file = shot.Own ? shot.Path : await FetchFirst(shot.DownloadedPath, shot.Path);
                 if (current != largeVersion || file == null) { return; }
 
-                large.Source = Load(file, 0);
+                while (true)
+                {
+                    await gate.Awake;
+                    if (current != largeVersion) { return; }
+
+                    var image = await Task.Run(() => Load(file, 0));
+                    if (current != largeVersion) { return; }
+
+                    if (!gate.IsClosed)
+                    {
+                        large.Source = image;
+                        return;
+                    }
+
+                    image = null; // inzwischen eingeschlafen: nicht festhalten, nach dem Aufwachen neu laden
+                }
             }
             catch (Exception ex)
             {
@@ -387,6 +531,7 @@ namespace PlayniteHome
         {
             largeVersion++;
             viewer.Visibility = Visibility.Collapsed;
+            gate.Forget(large);
             large.Source = null;
         }
 

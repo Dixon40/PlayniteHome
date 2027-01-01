@@ -30,11 +30,11 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 ### Funktionen
 
-**Neu in 0.61**
-- **Banner anpassen**: Bildausschnitt für jedes Spiel mit der Maus verschieben und zoomen oder das ganze Bild zeigen, die Originalbilder bleiben unverändert
-- **Deine Woche** mit einer Liste aller gespielten Spiele, auf Wunsch nur für einen Tag \*\*
-- **Wochenübersicht**: Spiele nach Tagen, auch für frühere Wochen \*\*
-- **Ruhemodus**: Beim Spielen gibt Home seine Bilder aus dem Arbeitsspeicher frei und lädt sie danach wieder
+**Neu in 0.62**
+- **Store-Ansicht**: Der Knopf „Store“ über den Cover-Reihen zeigt deine Spiele nach Store, als Cover oder als Liste mit Buchstabenfilter und Infofeld
+- **Alles** zeigt alle Stores auf einmal, je Store eine Cover-Reihe mit eigener Sortierung oder eine gemeinsame Liste
+- **Eigene Screenshots** aus Screenshots Visualizer in den Spieldetails, umschaltbar zwischen „Store“ und „Eigene“ \*\*\*
+- Nach dem Spielen bleiben die Cover-Reihen auf ihrer Seite stehen
 
 **Spiele**
 - **Spieldetails** mit Kino-Banner, Spiellogo, Info-Schildchen, formatierter Beschreibung mit Bildern, GIFs und Videos sowie Screenshots \*\*\*
@@ -44,6 +44,7 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 - **Was spiele ich heute?** mit passenden Vorschlägen und Würfel
 - **Deine Woche** mit Spielzeit, Vergleich zur Vorwoche, Spiel der Woche, Spieleliste und Wochenübersicht \*\*
 - **Cover-Reihen** für Installiert (nach Installationsdatum, experimentell), Zuletzt gespielt, Favoriten, Neu hinzugefügt, Nicht gespielt (zufällig) und zwei Filterpresets, per Tabs umschaltbar oder untereinander, per Pfeil blätterbar (5 bis 50 Cover, Standard 20)
+- **Store-Ansicht** nach Steam, Epic, GOG und allen anderen Bibliotheken, mit „Alles“ und „Lokal“ (Spiele ohne Store), sortierbar nach Name, zuletzt gespielt und Spielzeit, auf Wunsch nur installierte
 - **Spielzeiten von HowLongToBeat** in Details und Banner sowie im Reiter „Spielzeit“ (siehe benötigte Addons)
 - **Live-Suche** über die ganze Bibliothek, Treffer erscheinen beim Tippen als Cover, versteckte Spiele auf Knopfdruck
 - **Abonnements** (nur PC): neu im Game Pass (deutscher Markt), EA Play und EA Play Pro, Ubisoft+ sowie Prime-Gaming-Spiele zum Behalten. Jeder Reiter ist abschaltbar, EA Play und Ubisoft+ sind standardmäßig aus
@@ -61,7 +62,7 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 \* Benötigt das Addon **Playnite Achievements**.<br>
 \*\* Benötigt das Addon **GameActivity**.<br>
-\*\*\* Benötigt das Addon **Screenshot Utilities**.
+\*\*\* Benötigt das Addon **Screenshot Utilities** (Bilder aus dem Store) oder **Screenshots Visualizer** (eigene Aufnahmen).
 
 **Anpassung**
 - Bereiche direkt auf der Startseite ein- und ausblenden und innerhalb ihrer Spalte verschieben
@@ -98,6 +99,7 @@ Um PlayniteHome richtig zu nutzen benötigst du folgende Addons.
 | GameActivity | „Deine Woche“, „Wochenübersicht“ und „Stunden je Monat“ | [Lacro59/playnite-gameactivity-plugin](https://github.com/Lacro59/playnite-gameactivity-plugin) |
 | HowLongToBeat | Spielzeiten in Details, Banner und Reiter „Spielzeit“ | [Lacro59 (Original)](https://github.com/Lacro59/playnite-howlongtobeat-plugin) · [Walteppich (Fork)](https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615) |
 | Screenshot Utilities (optional) | Screenshots in den Spieldetails | [HerrKnarz/Playnite-Extensions](https://github.com/HerrKnarz/Playnite-Extensions) |
+| Screenshots Visualizer (optional) | Eigene Aufnahmen in den Spieldetails | [Lacro59/playnite-screenshotsvisualizer-plugin](https://github.com/Lacro59/playnite-screenshotsvisualizer-plugin) |
 | Extra Metadata Loader (optional) | Spiellogo in den Spieldetails | [darklinkpower/PlayniteExtensionsCollection](https://github.com/darklinkpower/PlayniteExtensionsCollection) |
 
 Das Original von HowLongToBeat funktioniert nicht bei allen. Falls keine Zeiten ankommen, den Fork verwenden. Die Zeiten zuerst im Addon herunterladen; Playnite Home liest nur die gespeicherten Daten. Diese Addons stammen von Dritten und gehören nicht zu Playnite Home.
@@ -108,11 +110,11 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 ### Features
 
-**New in 0.61**
-- **Adjust banner**: move and zoom the picture for every game with the mouse, or show the whole picture, your original pictures stay untouched
-- **Your week** with a list of all games you played, optionally for a single day \*\*
-- **Week overview**: games by day, for earlier weeks as well \*\*
-- **Sleep mode**: while you play, Home frees the memory used by its pictures and loads them again afterwards
+**New in 0.62**
+- **Store view**: the "Store" button above the cover rows shows your games by store, as covers or as a list with letter filter and info panel
+- **All** shows every store at once, one cover row per store with its own sorting, or a single list
+- **Your own screenshots** from Screenshots Visualizer in the game details, switch between "Store" and "Mine" \*\*\*
+- Cover rows stay on their page after you played a game
 
 **Games**
 - **Game details** with cinema banner, game logo, info chips, formatted description with images, GIFs and videos, and screenshots \*\*\*
@@ -122,6 +124,7 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 - **What should I play?** with matching suggestions and a dice
 - **Your week** with playtime, comparison with last week, game of the week, game list and week overview \*\*
 - **Cover rows** for installed (by install date, experimental), recently played, favorites, recently added, not played (random) and two filter presets, switchable via tabs or stacked, scrollable with arrows (5 to 50 covers, default 20)
+- **Store view** for Steam, Epic, GOG and every other library, with "All" and "Local" (games without a store), sorted by name, last played or playtime, optionally installed games only
 - **HowLongToBeat playtimes** in details and banner, plus a "Playtime" tab (see required add-ons)
 - **Live search** across your whole library, matches appear as covers while you type, hidden games at the push of a button
 - **Subscriptions** (PC only): new on Game Pass (German market), EA Play and EA Play Pro, Ubisoft+ and Prime Gaming games to keep. Every tab can be turned off, EA Play and Ubisoft+ are off by default
@@ -139,7 +142,7 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 \* Requires the **Playnite Achievements** add-on.<br>
 \*\* Requires the **GameActivity** add-on.<br>
-\*\*\* Requires the **Screenshot Utilities** add-on.
+\*\*\* Requires the **Screenshot Utilities** add-on (store pictures) or **Screenshots Visualizer** (your own captures).
 
 **Customization**
 - Show, hide and drag sections within their column, right on the home page
@@ -176,6 +179,7 @@ To get the most out of PlayniteHome you need the following add-ons.
 | GameActivity | "Your week", "Week overview" and "Hours per month" | [Lacro59/playnite-gameactivity-plugin](https://github.com/Lacro59/playnite-gameactivity-plugin) |
 | HowLongToBeat | Playtimes in details, banner and the "Playtime" tab | [Lacro59 (original)](https://github.com/Lacro59/playnite-howlongtobeat-plugin) · [Walteppich (fork)](https://github.com/Walteppich/playnite-howlongtobeat-plugin/releases/tag/v3.13-sdk615) |
 | Screenshot Utilities (optional) | Screenshots in the game details | [HerrKnarz/Playnite-Extensions](https://github.com/HerrKnarz/Playnite-Extensions) |
+| Screenshots Visualizer (optional) | Your own captures in the game details | [Lacro59/playnite-screenshotsvisualizer-plugin](https://github.com/Lacro59/playnite-screenshotsvisualizer-plugin) |
 | Extra Metadata Loader (optional) | Game logo in the game details | [darklinkpower/PlayniteExtensionsCollection](https://github.com/darklinkpower/PlayniteExtensionsCollection) |
 
 The original HowLongToBeat add-on does not work for everyone. If no times arrive, use the fork. Download the times in the add-on first; Playnite Home only reads the stored data. These add-ons are made by third parties and are not part of Playnite Home.

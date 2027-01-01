@@ -37,6 +37,14 @@ namespace PlayniteHome
     {
         private TaskCompletionSource<bool> awake;
 
+        // Das Bild zeigt inzwischen etwas anderes oder nichts mehr, das freigegebene kommt nicht zurueck
+        public Action<Image> Forget = image => { };
+
+        public bool IsClosed
+        {
+            get { return awake != null; }
+        }
+
         public Task Awake
         {
             get { return awake == null ? (Task)Task.FromResult(true) : awake.Task; }
@@ -114,6 +122,7 @@ namespace PlayniteHome
         // Ein freigegebenes Bild und sein Platz
         private class ParkedImage
         {
+            public Image Target; // nur bei Image
             public Func<ImageSource> Load;
             public Action<ImageSource> Restore;
         }
@@ -129,6 +138,7 @@ namespace PlayniteHome
 
         private void StartRest()
         {
+            gate.Forget = ForgetParked;
             if (restTimer == null)
             {
                 restTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
@@ -341,6 +351,7 @@ namespace PlayniteHome
                 FillRow(row, row.Games);
             }
 
+            FillStoreCovers();
             if (Searching)
             {
                 UpdateSearch(true);
@@ -378,13 +389,22 @@ namespace PlayniteHome
         }
 
         // Gibt das Bild frei, wenn bekannt ist, wie es wiederkommt
-        private void Park(ImageSource image, Action<ImageSource> set)
+        private void Park(ImageSource image, Action<ImageSource> set, Image target = null)
         {
             var load = ImageSourceInfo.Loader(image);
             if (load != null)
             {
                 set(null);
-                parked.Add(new ParkedImage { Load = load, Restore = set });
+                parked.Add(new ParkedImage { Load = load, Restore = set, Target = target });
+            }
+        }
+
+        private void ForgetParked(Image picture)
+        {
+            if (parked.RemoveAll(p => p.Target == picture) > 0)
+            {
+                picture.MinWidth = 0;
+                picture.MinHeight = 0;
             }
         }
 
@@ -408,8 +428,11 @@ namespace PlayniteHome
                     // Der Platz bleibt frei, sonst verrutscht die Seite
                     picture.MinWidth = image == null ? width : 0;
                     picture.MinHeight = image == null ? height : 0;
-                    picture.Source = image;
-                });
+                    if (image == null || picture.Source == null)
+                    {
+                        picture.Source = image; // sonst steht dort schon ein neues Bild
+                    }
+                }, picture);
             }
 
             for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
@@ -440,8 +463,10 @@ namespace PlayniteHome
                     return;
                 }
 
-                parked.RemoveAt(0);
-                item.Restore(image);
+                if (parked.Remove(item))
+                {
+                    item.Restore(image);
+                }
             }
         }
     }

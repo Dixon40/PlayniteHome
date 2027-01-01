@@ -67,7 +67,7 @@ namespace PlayniteHome
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             using (var client = new Client { Timeout = 10000 }) // danach folgt ein neuer Versuch
             {
-                client.Headers[HttpRequestHeader.UserAgent] = "PlayniteHome/0.61";
+                client.Headers[HttpRequestHeader.UserAgent] = "PlayniteHome/0.62";
                 return client.DownloadData(uri);
             }
         }
@@ -83,7 +83,7 @@ namespace PlayniteHome
                 }
 
                 client.Encoding = Encoding.UTF8;
-                client.Headers[HttpRequestHeader.UserAgent] = "PlayniteHome/0.61";
+                client.Headers[HttpRequestHeader.UserAgent] = "PlayniteHome/0.62";
                 return client.DownloadString(url);
             }
         }

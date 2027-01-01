@@ -270,34 +270,43 @@ namespace PlayniteHome
                 list.SelectedItem = bannerGame;
             }
 
-            var letters = Find<WrapPanel>("BannerLetters");
+            ShowLetters("BannerLetters", list, shown.Select(x => x.Letter).ToList());
+            ShowBannerCount();
+        }
+
+        // ABC-Leiste: ein Klick springt in der Liste zum ersten Spiel mit diesem Buchstaben
+        private void ShowLetters(string panelName, Control list, List<char> names)
+        {
+            var letters = Find<WrapPanel>(panelName);
             letters.Children.Clear();
-            foreach (var letter in shown.Select(x => x.Letter).Distinct().OrderBy(x => x))
+            foreach (var letter in names.Distinct().OrderBy(x => x))
             {
-                var first = shown.FindIndex(x => x.Letter == letter);
-                var button = new Button
-                {
-                    Style = (Style)view.Resources["Flat"],
-                    Content = letter.ToString(CultureInfo.InvariantCulture),
-                    FontSize = 12.5,
-                    MinWidth = 26,
-                    Padding = new Thickness(6, 3, 6, 3),
-                    Margin = new Thickness(0, 0, 4, 4)
-                };
-                button.SetResourceReference(Control.BackgroundProperty, "PhButtonBg");
-                button.SetResourceReference(Control.ForegroundProperty, "PhText");
-                button.Click += (x, e) => Run(() =>
+                var first = names.IndexOf(letter);
+                letters.Children.Add(LetterButton(letter.ToString(CultureInfo.InvariantCulture), () =>
                 {
                     var scroll = list.Template.FindName("ListScroll", list) as ScrollViewer;
                     if (scroll != null)
                     {
                         scroll.ScrollToVerticalOffset(first); // zaehlt in Zeilen
                     }
-                });
-                letters.Children.Add(button);
+                }));
             }
+        }
 
-            ShowBannerCount();
+        private Button LetterButton(string text, Action click)
+        {
+            var button = new Button
+            {
+                Style = (Style)view.Resources["Flat"],
+                Content = text,
+                FontSize = 12.5,
+                MinWidth = 26,
+                Padding = new Thickness(6, 3, 6, 3),
+                Margin = new Thickness(0, 0, 4, 4)
+            };
+            MarkTab(button, false);
+            button.Click += (x, e) => Run(click);
+            return button;
         }
 
         private void ShowBannerCount()

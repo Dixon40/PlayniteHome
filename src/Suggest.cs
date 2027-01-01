@@ -71,7 +71,11 @@ namespace PlayniteHome
 
         private void MarkTab(string name, bool active)
         {
-            var tab = Find<Button>(name);
+            MarkTab(Find<Button>(name), active);
+        }
+
+        internal static void MarkTab(Button tab, bool active)
+        {
             if (active)
             {
                 tab.Background = new SolidColorBrush(Color.FromRgb(0x4C, 0xC2, 0xFF));

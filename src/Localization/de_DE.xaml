@@ -42,7 +42,7 @@
     <sys:String x:Key="LOCPH_SetDetailBanner" xml:space="preserve">Hintergrundbild des Spiels als Banner in den Details</sys:String>
     <sys:String x:Key="LOCPH_SetDetailLogo" xml:space="preserve">Spiellogo statt Titel (Extra Metadata Loader)</sys:String>
     <sys:String x:Key="LOCPH_SetDetailChips" xml:space="preserve">Info-Schildchen in den Details</sys:String>
-    <sys:String x:Key="LOCPH_SetDetailShots" xml:space="preserve">Screenshots in den Details (Screenshot Utilities)</sys:String>
+    <sys:String x:Key="LOCPH_SetDetailShots" xml:space="preserve">Screenshots in den Details (Screenshot Utilities, Screenshots Visualizer)</sys:String>
     <sys:String x:Key="LOCPH_DetailShots" xml:space="preserve">Screenshots</sys:String>
     <sys:String x:Key="LOCPH_ChipCritic" xml:space="preserve">Kritiker {0}</sys:String>
     <sys:String x:Key="LOCPH_ChipUser" xml:space="preserve">Spieler {0}</sys:String>
@@ -273,6 +273,26 @@
     <sys:String x:Key="LOCPH_WeekSessions" xml:space="preserve">{0} in {1} Sitzungen</sys:String>
     <sys:String x:Key="LOCPH_WeekStreak" xml:space="preserve">{0} Tage in Folge gespielt</sys:String>
     <sys:String x:Key="LOCPH_WeekNoAddon" xml:space="preserve">Für diese Kachel braucht es das Addon GameActivity.</sys:String>
+    <sys:String x:Key="LOCPH_Store" xml:space="preserve">Store</sys:String>
+    <sys:String x:Key="LOCPH_StoreTip" xml:space="preserve">Spiele nach Store anzeigen</sys:String>
+    <sys:String x:Key="LOCPH_StoreCovers" xml:space="preserve">Cover</sys:String>
+    <sys:String x:Key="LOCPH_StoreSort" xml:space="preserve">Sortieren:</sys:String>
+    <sys:String x:Key="LOCPH_StoreInstalledOnly" xml:space="preserve">Nur installierte</sys:String>
+    <sys:String x:Key="LOCPH_StoreNoGames" xml:space="preserve">In diesem Store ist gerade kein Spiel installiert.</sys:String>
+    <sys:String x:Key="LOCPH_StoreUnknown" xml:space="preserve">Unbekannter Store</sys:String>
+    <sys:String x:Key="LOCPH_StoreAll" xml:space="preserve">Alle</sys:String>
+    <sys:String x:Key="LOCPH_StoreEverything" xml:space="preserve">Alles</sys:String>
+    <sys:String x:Key="LOCPH_StoreEverythingTip" xml:space="preserve">Spiele aus allen Stores anzeigen</sys:String>
+    <sys:String x:Key="LOCPH_StoreLocal" xml:space="preserve">Lokal</sys:String>
+    <sys:String x:Key="LOCPH_StoreNoneInstalled" xml:space="preserve">Gerade ist kein Spiel installiert.</sys:String>
+    <sys:String x:Key="LOCPH_StoreInfoHint" xml:space="preserve">Ein Klick auf das Spiel öffnet alle Details.</sys:String>
+    <sys:String x:Key="LOCPH_StoreFactState" xml:space="preserve">Status</sys:String>
+    <sys:String x:Key="LOCPH_StoreNeverPlayed" xml:space="preserve">noch nicht gespielt</sys:String>
+    <sys:String x:Key="LOCPH_StoreFactHltb" xml:space="preserve">Hauptstory</sys:String>
+    <sys:String x:Key="LOCPH_StoreFactYear" xml:space="preserve">Erschienen</sys:String>
+    <sys:String x:Key="LOCPH_StoreFactDeveloper" xml:space="preserve">Entwickler</sys:String>
+    <sys:String x:Key="LOCPH_SetStores" xml:space="preserve">Store-Ansicht</sys:String>
+    <sys:String x:Key="LOCPH_SetShowStores" xml:space="preserve">Knopf „Store“ über den Cover-Reihen anzeigen</sys:String>
     <sys:String x:Key="LOCPH_BannerEdit" xml:space="preserve">Banner anpassen</sys:String>
     <sys:String x:Key="LOCPH_BannerNow" xml:space="preserve">Aktuell</sys:String>
     <sys:String x:Key="LOCPH_BannerNarrow" xml:space="preserve">Schmal</sys:String>
@@ -325,6 +345,12 @@
     <sys:String x:Key="LOCPH_InfoActivityButton" xml:space="preserve">Zu GameActivity</sys:String>
     <sys:String x:Key="LOCPH_InfoShots" xml:space="preserve">Screenshot Utilities: Screenshots in den Spieldetails (optional)</sys:String>
     <sys:String x:Key="LOCPH_InfoShotsButton" xml:space="preserve">Zu Screenshot Utilities</sys:String>
+    <sys:String x:Key="LOCPH_ShotsStore" xml:space="preserve">Store</sys:String>
+    <sys:String x:Key="LOCPH_ShotsOwn" xml:space="preserve">Eigene</sys:String>
+    <sys:String x:Key="LOCPH_ShotsStoreTip" xml:space="preserve">Bilder aus Screenshot Utilities</sys:String>
+    <sys:String x:Key="LOCPH_ShotsOwnTip" xml:space="preserve">Eigene Aufnahmen aus Screenshots Visualizer</sys:String>
+    <sys:String x:Key="LOCPH_InfoOwnShots" xml:space="preserve">Screenshots Visualizer: eigene Aufnahmen in den Spieldetails (optional)</sys:String>
+    <sys:String x:Key="LOCPH_InfoOwnShotsButton" xml:space="preserve">Zu Screenshots Visualizer</sys:String>
     <sys:String x:Key="LOCPH_InfoLogo" xml:space="preserve">Extra Metadata Loader: Spiellogos in den Spieldetails (optional)</sys:String>
     <sys:String x:Key="LOCPH_InfoLogoButton" xml:space="preserve">Zu Extra Metadata Loader</sys:String>
     <sys:String x:Key="LOCPH_AddonOk" xml:space="preserve">✓ Installiert, Daten gefunden</sys:String>

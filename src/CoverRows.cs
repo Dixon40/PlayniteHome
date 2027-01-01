@@ -329,6 +329,19 @@ namespace PlayniteHome
         public List<Game> Games;
         public LineStepper Stepper; // nur bei den Reihen der Startseite, nicht bei der Suche
         public event Action Arranged;
+        public event Action Moved; // andere Seite oder andere Breite
+        public int StartAt; // dieses Spiel bleibt auch nach einem Neuaufbau oder anderer Breite zu sehen
+
+        // Das erste sichtbare Spiel
+        public int First
+        {
+            get { return (int)Math.Round(offset / Item) * (lines == 1 ? 1 : lines); }
+        }
+
+        public int PageSize
+        {
+            get { return perPage * lines; }
+        }
 
         public int Columns
         {
@@ -472,6 +485,13 @@ namespace PlayniteHome
             Stepper.MoveTo(headerLine);
         }
 
+        // Weiterer Knopf rechts, links neben Plus und Minus
+        public void AddToHeader(FrameworkElement element)
+        {
+            DockPanel.SetDock(element, Dock.Right);
+            headerLine.Children.Add(element);
+        }
+
         private void Arrange(SizeChangedEventArgs e)
         {
             var width = e.NewSize.Width - 88; // ohne die Pfeile im Seitenrand
@@ -490,10 +510,10 @@ namespace PlayniteHome
             if (fits != perPage)
             {
                 perPage = fits;
-                offset = 0;
                 if (Arranged != null) { Arranged(); }
             }
 
+            offset = (lines == 1 ? StartAt : StartAt / PageSize * perPage) * Item;
             Scroll(0);
         }
 
@@ -607,6 +627,10 @@ namespace PlayniteHome
                 ? Math.Max(0, (total - perPage) * Item)
                 : Math.Max(0, ((total + perPage * lines - 1) / (perPage * lines) - 1) * perPage * Item);
             offset = Math.Max(0, Math.Min(max, offset + distance));
+            if (distance != 0)
+            {
+                StartAt = First;
+            }
 
             if (distance == 0)
             {
@@ -625,6 +649,7 @@ namespace PlayniteHome
             // Die Pfeile liegen im Seitenrand; Hidden haelt die Cover buendig an ihrem Platz
             left.Visibility = offset > 0 ? Visibility.Visible : Visibility.Hidden;
             right.Visibility = offset < max ? Visibility.Visible : Visibility.Hidden;
+            if (Moved != null) { Moved(); }
         }
     }
 }

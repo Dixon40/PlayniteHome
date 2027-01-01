@@ -134,6 +134,10 @@ namespace PlayniteHome
             FogStrength = 25;
             FogCount = 3;
             FogDuration = 16;
+            ShowStores = true;
+            StoreSort = "Name";
+            StoreLines = 1;
+            StoreOptions = new List<StoreOption>();
         }
 
         public int SlideSeconds { get; set; }
@@ -155,6 +159,16 @@ namespace PlayniteHome
         public bool CoverPlayButton { get; set; }
         public bool SearchHidden { get; set; } // Live-Suche beginnt mit offenem Auge
         public string SelectedRow { get; set; }
+
+        // Store-Ansicht anstelle der Cover-Reihen
+        public bool ShowStores { get; set; }
+        public bool StoreOpen { get; set; }
+        public string StoreKey { get; set; }
+        public bool StoreAsList { get; set; }
+        public string StoreSort { get; set; }
+        public bool StoreInstalledOnly { get; set; }
+        public int StoreLines { get; set; }
+        public List<StoreOption> StoreOptions { get; set; } // je Store, sonst gelten StoreSort und StoreLines
 
         public void EnsureSections()
         {
@@ -272,6 +286,7 @@ namespace PlayniteHome
         public bool DetailLogo { get; set; }
         public bool DetailChips { get; set; }
         public bool DetailShots { get; set; }
+        public bool ShotsOwn { get; set; } // Umschalter in den Details: eigene Aufnahmen statt Store-Bilder
         public bool GameFog { get; set; }
         public bool FogInstalledOnly { get; set; }
         public int FogStrength { get; set; }
@@ -324,6 +339,7 @@ namespace PlayniteHome
             copy.DetailLogo = DetailLogo;
             copy.DetailChips = DetailChips;
             copy.DetailShots = DetailShots;
+            copy.ShotsOwn = ShotsOwn;
             copy.GameFog = GameFog;
             copy.FogInstalledOnly = FogInstalledOnly;
             copy.FogStrength = FogStrength;
@@ -373,6 +389,15 @@ namespace PlayniteHome
             copy.CoverPlayButton = CoverPlayButton;
             copy.SearchHidden = SearchHidden;
             copy.SelectedRow = SelectedRow;
+            copy.ShowStores = ShowStores;
+            copy.StoreOpen = StoreOpen;
+            copy.StoreKey = StoreKey;
+            copy.StoreAsList = StoreAsList;
+            copy.StoreSort = StoreSort;
+            copy.StoreInstalledOnly = StoreInstalledOnly;
+            copy.StoreLines = StoreLines;
+            copy.StoreOptions = (StoreOptions ?? new List<StoreOption>())
+                .Select(o => new StoreOption { Key = o.Key, Sort = o.Sort, Lines = o.Lines }).ToList();
             copy.EnsureSections(); // legt eigene Kopien der Listen an
             return copy;
         }
@@ -475,6 +500,11 @@ namespace PlayniteHome
             }
         }
 
+        public string OwnShotsState
+        {
+            get { return AddonState(DetailExtras.OwnAddon, () => HasJson(DetailExtras.OwnFolder(plugin.PlayniteApi))); }
+        }
+
         public string LogoState
         {
             get
@@ -495,8 +525,7 @@ namespace PlayniteHome
         {
             try
             {
-                var addon = new Guid(id);
-                if (!plugin.PlayniteApi.Addons.Plugins.Any(x => x is Playnite.SDK.Plugins.Plugin && ((Playnite.SDK.Plugins.Plugin)x).Id == addon))
+                if (!AddonFile.IsActive(plugin.PlayniteApi, id))
                 {
                     return Loc.T("LOCPH_AddonMissing");
                 }
@@ -1037,6 +1066,8 @@ namespace PlayniteHome
     <CheckBox Content='{DynamicResource LOCPH_SetOverlay}' IsChecked='{Binding Options.OpenAsOverlay}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetSearch}' FontWeight='Bold' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetSearchHidden}' ToolTip='{DynamicResource LOCPH_SetSearchHiddenTip}' IsChecked='{Binding Options.SearchHidden}' Margin='0,0,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetStores}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetShowStores}' IsChecked='{Binding Options.ShowStores}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetOverlays}' FontWeight='Bold' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetRemember}' IsChecked='{Binding Options.RememberOverlays}' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetAnimations}' IsChecked='{Binding Options.DescriptionAnimations}' Margin='0,0,0,10'/>
@@ -1417,6 +1448,9 @@ namespace PlayniteHome
     <TextBlock Text='{DynamicResource LOCPH_InfoShots}' TextWrapping='Wrap' Margin='0,0,0,3'/>
     <TextBlock Text='{Binding ShotsState, Mode=OneWay}' FontWeight='SemiBold' TextWrapping='Wrap' Margin='0,0,0,7'/>
     <Button Content='{DynamicResource LOCPH_InfoShotsButton}' Tag='https://github.com/HerrKnarz/Playnite-Extensions' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,16'/>
+    <TextBlock Text='{DynamicResource LOCPH_InfoOwnShots}' TextWrapping='Wrap' Margin='0,0,0,3'/>
+    <TextBlock Text='{Binding OwnShotsState, Mode=OneWay}' FontWeight='SemiBold' TextWrapping='Wrap' Margin='0,0,0,7'/>
+    <Button Content='{DynamicResource LOCPH_InfoOwnShotsButton}' Tag='https://github.com/Lacro59/playnite-screenshotsvisualizer-plugin' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,16'/>
     <TextBlock Text='{DynamicResource LOCPH_InfoLogo}' TextWrapping='Wrap' Margin='0,0,0,3'/>
     <TextBlock Text='{Binding LogoState, Mode=OneWay}' FontWeight='SemiBold' TextWrapping='Wrap' Margin='0,0,0,7'/>
     <Button Content='{DynamicResource LOCPH_InfoLogoButton}' Tag='https://github.com/darklinkpower/PlayniteExtensionsCollection' HorizontalAlignment='Left' Padding='14,6' Margin='0,0,0,22'/>

@@ -53,12 +53,18 @@ namespace PlayniteHome
         }
     }
 
-    public class GameCard
+    public class GameCard : PictureCard
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
         public string PlayedText { get; set; }
-        public ImageSource Cover { get; set; }
+
+        public ImageSource Cover
+        {
+            get { return Picture; }
+            set { Picture = value; }
+        }
+
         public Visibility DoneVisibility { get; set; }
         public string PlayText { get; set; }
     }
@@ -219,7 +225,8 @@ namespace PlayniteHome
             description = new DescriptionView(Find<StackPanel>("DetailDescription"), api, gate);
             banner = new DetailBanner(Find<Grid>("DetailBanner"), Find<ScrollViewer>("DetailScroll"), Find<Grid>("DetailArea"));
             extras = new DetailExtras(api, Find<Image>("DetailLogo"), Find<TextBlock>("DetailTitle"), Find<WrapPanel>("DetailChips"),
-                Find<Border>("DetailShots"), Find<TextBlock>("DetailShotCount"), Find<StackPanel>("DetailShotList"), Find<Grid>("ShotOverlay"), gate);
+                Find<Border>("DetailShots"), Find<TextBlock>("DetailShotCount"), Find<StackPanel>("DetailShotList"), Find<Grid>("ShotOverlay"), gate,
+                Find<FrameworkElement>("DetailShotTabs"), Find<Button>("ShotStoreTab"), Find<Button>("ShotOwnTab"), Find<ScrollViewer>("DetailShotScroll"), settings);
             Find<Button>("BackButton").Click += (x, e) => CloseDetails();
             Find<Border>("OverlayShade").MouseLeftButtonUp += (x, e) => CloseDetails();
             view.PreviewKeyDown += (x, e) =>
@@ -313,6 +320,7 @@ namespace PlayniteHome
             InitStats();
             InitWeek();
             InitBanner();
+            InitStores();
             InitSearch();
 
             slideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds)) };
@@ -767,7 +775,7 @@ namespace PlayniteHome
         private void ShowDetailInfo(Game game)
         {
             Find<TextBlock>("DetailInfo").Text =
-                (game.Source != null ? game.Source.Name : "Playnite") + "   ·   " +
+                SourceName(game) + "   ·   " +
                 Loc.F("LOCPH_Played", FormatTime(game.Playtime)) +
                 (game.LastActivity != null ? "   ·   " + Loc.F("LOCPH_LastPlayed", Loc.Date(game.LastActivity.Value)) : "");
         }
@@ -1001,6 +1009,8 @@ namespace PlayniteHome
             var host = Find<StackPanel>("RowHost");
             var created = new List<CoverRowView>(); // rows kennt bis zum Schluss noch die Spaltenzahl
             host.Children.Clear();
+            LoadStores(games);
+            rowsFreed = StoreShown;
 
             foreach (var option in settings.Options.CoverRows.Where(r => r.Visible))
             {
@@ -1010,6 +1020,13 @@ namespace PlayniteHome
                     if (row == null)
                     {
                         continue;
+                    }
+
+                    // Nach dem Spielen nicht auf die erste Seite zurueckspringen
+                    var before = rows.FirstOrDefault(r => r.Key == row.Key);
+                    if (before != null && option.Sort != "Random")
+                    {
+                        row.StartAt = before.StartAt;
                     }
 
                     created.Add(row);
@@ -1032,22 +1049,33 @@ namespace PlayniteHome
             }
         }
 
+        private GameCard CreateCard(Game g)
+        {
+            return new GameCard
+            {
+                Id = g.Id,
+                Name = g.Name,
+                PlayedText = Loc.F("LOCPH_Played", FormatTime(g.Playtime)),
+                PlayText = g.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install"),
+                DoneVisibility = IsDone(g) ? Visibility.Visible : Visibility.Collapsed
+            };
+        }
+
         // Texte sofort, die Cover werden im Hintergrund geladen
-        private async void FillRow(CoverRowView row, List<Game> games)
+        private async void FillRow(CoverRowView row, List<Game> games, bool search = false)
         {
             try
             {
-                var cards = games.Select(g => new GameCard
-                {
-                    Id = g.Id,
-                    Name = g.Name,
-                    PlayedText = Loc.F("LOCPH_Played", FormatTime(g.Playtime)),
-                    PlayText = g.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install"),
-                    DoneVisibility = IsDone(g) ? Visibility.Visible : Visibility.Collapsed
-                }).ToList();
+                var cards = games.Select(CreateCard).ToList();
 
                 // Schon geladene Cover sofort zeigen, dann blinkt beim Neuaufbau nichts
                 var paths = games.Select(g => g.CoverImage).ToList();
+                if (rowsFreed && !search)
+                {
+                    row.List.ItemsSource = cards; // verdeckt, die Cover kommen erst mit dem Zurueckschalten
+                    return;
+                }
+
                 SetCovers(cards, paths);
                 row.List.ItemsSource = cards;
                 var missing = paths.Where(p => !string.IsNullOrEmpty(p) && !coverCache.ContainsKey(p)).Distinct().ToList();
@@ -1057,9 +1085,9 @@ namespace PlayniteHome
                 }
 
                 var loaded = await System.Threading.Tasks.Task.Run(() => missing.Select(p => new { Path = p, Image = LoadImage(p, 360) }).ToList());
-                if (asleep)
+                if (asleep || (rowsFreed && !search))
                 {
-                    return; // das Aufwachen laedt neu
+                    return; // das Aufwachen oder Zurueckschalten laedt neu
                 }
 
                 foreach (var item in loaded)
@@ -1081,7 +1109,8 @@ namespace PlayniteHome
         // die frueherer Zufallsauswahlen und Suchtreffer an
         private void TrimCovers()
         {
-            var used = new HashSet<string>(rows.SelectMany(r => r.Games).Concat(searchGames)
+            var used = new HashSet<string>((rowsFreed ? new List<CoverRowView>() : rows).SelectMany(r => r.Games)
+                .Concat(searchGames).Concat(storeRows.SelectMany(r => r.Kept))
                 .Select(g => g.CoverImage).Where(p => !string.IsNullOrEmpty(p)));
             foreach (var path in coverCache.Keys.Where(p => !used.Contains(p)).ToList())
             {
@@ -1172,12 +1201,15 @@ namespace PlayniteHome
                 selected.Stepper.Root.Margin = new Thickness(0, 0, 0, 4);
                 selected.Stepper.MoveTo(tabs);
             }
+
+            ShowStoreView();
         }
 
         private void SetRowView(bool tabs)
         {
-            if (settings.Options.RowsCollapsed == tabs) { return; }
+            if (settings.Options.RowsCollapsed == tabs && !StoreShown) { return; }
 
+            settings.Options.StoreOpen = false; // zurueck zu den Reihen
             settings.Options.RowsCollapsed = tabs;
             settings.EndEdit(); // speichert den Zustand
             ShowRows();
@@ -1303,7 +1335,7 @@ namespace PlayniteHome
 
             Find<TextBlock>("HeroLabel").Text = slides[index].Label;
             Find<TextBlock>("HeroTitle").Text = game.Name;
-            Find<TextBlock>("HeroSource").Text = game.Source != null ? game.Source.Name : "Playnite";
+            Find<TextBlock>("HeroSource").Text = SourceName(game);
             Find<TextBlock>("HeroInfo").Text =
                 (game.Added != null ? Loc.F("LOCPH_AddedOn", Loc.Date(game.Added.Value)) + "   " : "") +
                 Loc.F("LOCPH_Played", FormatTime(game.Playtime));

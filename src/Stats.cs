@@ -276,7 +276,7 @@ namespace PlayniteHome
             {
                 if (!byPlatform)
                 {
-                    AddTo(totals, game.Source != null ? game.Source.Name : "Playnite", 1);
+                    AddTo(totals, SourceName(game), 1);
                 }
                 else if (game.Platforms != null)
                 {
