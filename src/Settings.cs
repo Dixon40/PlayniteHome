@@ -135,6 +135,8 @@ namespace PlayniteHome
             FogCount = 3;
             FogDuration = 16;
             ShowStores = true;
+            EditGames = true;
+            CoverPlaytime = true;
             StoreSort = "Name";
             StoreLines = 1;
             StoreOptions = new List<StoreOption>();
@@ -157,8 +159,11 @@ namespace PlayniteHome
         public bool SuggestQuick { get; set; } // Reiter "Spielzeit"
         public int CoverHover { get; set; }
         public bool CoverPlayButton { get; set; }
+        public bool CoverPlaytime { get; set; } // Spielzeit unter dem Namen in den Cover-Reihen
         public bool SearchHidden { get; set; } // Live-Suche beginnt mit offenem Auge
         public string SelectedRow { get; set; }
+
+        public bool EditGames { get; set; } // Favorit und Status lassen sich in Home aendern
 
         // Store-Ansicht anstelle der Cover-Reihen
         public bool ShowStores { get; set; }
@@ -202,7 +207,7 @@ namespace PlayniteHome
                 }
             }
 
-            MainSections = SectionOption.Normalize(MainSections, "Banner", "Recent", "GamePass", "Free");
+            MainSections = SectionOption.Normalize(MainSections, "Banner", "Recent", "GamePass", "Free", "Recomps", "Upcoming");
             // "Als Naechstes" steckt jetzt als Reiter in "Was spiele ich heute?" und gibt dessen Platz vor
             if (SideSections != null && SideSections.All(x => x.Key != "Suggest"))
             {
@@ -244,6 +249,10 @@ namespace PlayniteHome
         public PanelRect HomeRect { get; set; }
         public bool Fade { get; set; }
         public bool FreeCollapsed { get; set; }
+        public bool RecompsCollapsed { get; set; }
+        public bool UpcomingCollapsed { get; set; }
+        public string UpcomingTab { get; set; } // Wanted oder Soon
+        public string RecompsTab { get; set; } // New, Updates oder Top
         public bool StartWithHome { get; set; }
         public bool OpenAsOverlay { get; set; }
         public bool DarkMode { get; set; }
@@ -355,6 +364,10 @@ namespace PlayniteHome
             copy.SubsUbisoft = SubsUbisoft;
             copy.SubsPrime = SubsPrime;
             copy.SubsTab = SubsTab;
+            copy.RecompsCollapsed = RecompsCollapsed;
+            copy.RecompsTab = RecompsTab;
+            copy.UpcomingCollapsed = UpcomingCollapsed;
+            copy.UpcomingTab = UpcomingTab;
             copy.DetailRect = DetailRect; // werden nur ersetzt, nie veraendert
             copy.AchievementRect = AchievementRect;
             copy.StatsRect = StatsRect;
@@ -387,9 +400,11 @@ namespace PlayniteHome
             copy.ShowWhatsNew = ShowWhatsNew;
             copy.LastSeenVersion = LastSeenVersion;
             copy.CoverPlayButton = CoverPlayButton;
+            copy.CoverPlaytime = CoverPlaytime;
             copy.SearchHidden = SearchHidden;
             copy.SelectedRow = SelectedRow;
             copy.ShowStores = ShowStores;
+            copy.EditGames = EditGames;
             copy.StoreOpen = StoreOpen;
             copy.StoreKey = StoreKey;
             copy.StoreAsList = StoreAsList;
@@ -1068,6 +1083,9 @@ namespace PlayniteHome
     <CheckBox Content='{DynamicResource LOCPH_SetSearchHidden}' ToolTip='{DynamicResource LOCPH_SetSearchHiddenTip}' IsChecked='{Binding Options.SearchHidden}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetStores}' FontWeight='Bold' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetShowStores}' IsChecked='{Binding Options.ShowStores}' Margin='0,0,0,22'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetEditGames}' FontWeight='Bold' Margin='0,0,0,10'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetEditGamesCheck}' IsChecked='{Binding Options.EditGames}' Margin='0,0,0,4'/>
+    <TextBlock Text='{DynamicResource LOCPH_SetEditGamesHint}' TextWrapping='Wrap' Opacity='0.7' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetOverlays}' FontWeight='Bold' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetRemember}' IsChecked='{Binding Options.RememberOverlays}' Margin='0,0,0,10'/>
     <CheckBox Content='{DynamicResource LOCPH_SetAnimations}' IsChecked='{Binding Options.DescriptionAnimations}' Margin='0,0,0,10'/>
@@ -1130,7 +1148,8 @@ namespace PlayniteHome
       <ComboBoxItem Content='{DynamicResource LOCPH_Hover2}'/>
       <ComboBoxItem Content='{DynamicResource LOCPH_Hover3}'/>
     </ComboBox>
-    <CheckBox Content='{DynamicResource LOCPH_SetHoverPlay}' IsChecked='{Binding Options.CoverPlayButton}' Margin='0,0,0,22'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetHoverPlay}' IsChecked='{Binding Options.CoverPlayButton}' Margin='0,0,0,8'/>
+    <CheckBox Content='{DynamicResource LOCPH_SetCoverPlaytime}' IsChecked='{Binding Options.CoverPlaytime}' Margin='0,0,0,22'/>
     <TextBlock Text='{DynamicResource LOCPH_SetBanner}' FontWeight='Bold' Margin='0,0,0,14'/>
     <DockPanel>
       <TextBlock DockPanel.Dock='Right' Text='{Binding Options.SlideCount}'/>

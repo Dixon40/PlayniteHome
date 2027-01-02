@@ -183,14 +183,9 @@ namespace PlayniteHome
             if (afterGame)
             {
                 // Zuletzt gespielt, Spielzeiten und Zahlen stehen sofort in Playnite
-                BuildRows(games);
+                BuildRows(games, false);
                 ShowTotals(games);
                 ShowPodium(games);
-            }
-
-            if (afterGame || newActivity)
-            {
-                LoadWeek(games);
             }
 
             if (afterGame || newAchievement)
@@ -206,6 +201,8 @@ namespace PlayniteHome
                     }
                 }
             }
+
+            LoadWeek(games); // nach den Erfolgen, denn die stehen mit in der Woche
 
             // Zum Pruefen, ob nach dem Spielende wirklich neue Daten ankamen
             Log.Info("Aktualisiert: Spielende=" + (afterGame ? "ja" : "nein") +

@@ -30,6 +30,7 @@ namespace PlayniteHome
         public string DownloadedThumbnailPath { get; set; }
         public object Type { get; set; }
         public int SortOrder { get; set; }
+        public DateTime Taken { get; set; } // nur bei eigenen Aufnahmen
         public bool Own { get; set; } // aus "Screenshots Visualizer", Path ist dann eine lokale Datei
     }
 
@@ -305,6 +306,7 @@ namespace PlayniteHome
                     var number = i;
                     var frame = new Border { Height = 84, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 4, 8), Cursor = Cursors.Hand };
                     frame.SetResourceReference(Border.BackgroundProperty, "PhIconBg");
+                    frame.ToolTip = TakenText(shots[i]);
                     frame.MouseLeftButtonUp += (s, e) => Open(number);
                     frame.MouseEnter += (s, e) => frame.Opacity = 0.75;
                     frame.MouseLeave += (s, e) => frame.Opacity = 1;
@@ -336,6 +338,15 @@ namespace PlayniteHome
             }
         }
 
+        // Aenderungsdatum der Bilddatei, wie es "Screenshots Visualizer" gespeichert hat
+        private static string TakenText(ShotEntry shot)
+        {
+            if (!shot.Own || shot.Taken == default(DateTime)) { return null; }
+
+            var time = shot.Taken.Kind == DateTimeKind.Utc ? shot.Taken.ToLocalTime() : shot.Taken;
+            return Loc.Date(time) + ", " + time.ToString("t", Loc.Culture);
+        }
+
         private static async Task<string> FetchFirst(params string[] sources)
         {
             var source = First(sources);
@@ -356,7 +367,7 @@ namespace PlayniteHome
                     .Where(x => x != null && !string.IsNullOrEmpty(x.FileName) && OwnTypes.Contains(Path.GetExtension(x.FileName).ToLowerInvariant()))
                     .OrderByDescending(x => x.Modifed)
                     .Where(x => File.Exists(x.FileName))
-                    .Select(x => new ShotEntry { Path = x.FileName, Own = true })
+                    .Select(x => new ShotEntry { Path = x.FileName, Own = true, Taken = x.Modifed })
                     .ToList();
             }
             catch (Exception ex)
@@ -497,7 +508,8 @@ namespace PlayniteHome
             try
             {
                 var current = ++largeVersion;
-                position.Text = (index + 1) + " / " + shots.Count;
+                var taken = TakenText(shots[index]);
+                position.Text = (index + 1) + " / " + shots.Count + (taken == null ? "" : "   \u00B7   " + taken);
                 gate.Forget(large);
                 large.Source = null;
                 var shot = shots[index];

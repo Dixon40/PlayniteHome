@@ -29,6 +29,8 @@ namespace PlayniteHome
             BannerStore.Init(GetPluginUserDataPath());
             KnownSubscriptions.Init(GetPluginUserDataPath());
             SharedLists.Init(GetPluginUserDataPath());
+            RecompService.Init(GetPluginUserDataPath());
+            UpcomingService.Init(GetPluginUserDataPath());
             DescriptionView.Init(GetPluginUserDataPath());
             ImageBackground.Folder = GetPluginUserDataPath();
         }

@@ -58,6 +58,7 @@ namespace PlayniteHome
         public Guid Id { get; set; }
         public string Name { get; set; }
         public string PlayedText { get; set; }
+        public Visibility PlayedVisibility { get; set; }
 
         public ImageSource Cover
         {
@@ -67,6 +68,13 @@ namespace PlayniteHome
 
         public Visibility DoneVisibility { get; set; }
         public string PlayText { get; set; }
+
+        // Goldener Stern: Favorit. Der leere Rahmen erscheint erst unter der Maus
+        public Visibility StarVisibility { get; set; }
+        public double StarOpacity { get; set; }
+        public Brush StarFill { get; set; }
+        public Brush StarStroke { get; set; }
+        public string StarTip { get; set; }
     }
 
     public class UnlockCard : PictureCard
@@ -207,7 +215,12 @@ namespace PlayniteHome
                 if (button != null && button.Tag is Guid)
                 {
                     var id = (Guid)button.Tag;
-                    if (button.Name == "CoverPlay")
+                    if (button.Name == "CoverStar")
+                    {
+                        e.Handled = true;
+                        Run(() => ToggleFavorite(id));
+                    }
+                    else if (button.Name == "CoverPlay")
                     {
                         e.Handled = true;
                         Run(() => StartOrInstall(id));
@@ -321,6 +334,7 @@ namespace PlayniteHome
             InitWeek();
             InitBanner();
             InitStores();
+            InitGameEdit();
             InitSearch();
 
             slideTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds)) };
@@ -365,6 +379,8 @@ namespace PlayniteHome
                 LoadSubscriptions(false); // zugeklappt wird nichts abgerufen
             });
             ShowGamePassState();
+            InitRecomps();
+            InitUpcoming();
 
             freeTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(30) };
             freeTimer.Tick += (x, e) =>
@@ -377,6 +393,8 @@ namespace PlayniteHome
 
                 LoadFreeGames();
                 LoadSubscriptions(false);
+                LoadRecomps(false);
+                LoadUpcoming(false);
             };
             Find<Button>("FreeRefreshButton").Click += (x, e) => LoadFreeGames(true);
             Find<Button>("SourceButton").Click += (x, e) => Run(() => OpenUrl("https://www.gamerpower.com/"));
@@ -398,6 +416,8 @@ namespace PlayniteHome
                 Run(Refresh);
                 LoadFreeGames();
                 LoadSubscriptions(false);
+                LoadRecomps(false);
+                LoadUpcoming(false);
                 freeTimer.Start();
                 slideTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds));
                 slideTimer.Start();
@@ -620,6 +640,8 @@ namespace PlayniteHome
             Refresh();
             LoadFreeGames();
             LoadSubscriptions(false);
+            LoadRecomps(false);
+            LoadUpcoming(false);
             slideTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds));
         }
 
@@ -648,18 +670,18 @@ namespace PlayniteHome
             var main = column.Name == "LeftColumn";
             if (main)
             {
-                pair.Children.Clear();
-                ArrangePair(); // hebt die gemeinsame Hoehe auf
+                ClearPairs();
             }
 
-            var beside = main && IsPair(sections);
+            var beside = main ? PairKeys(sections) : new List<string[]>();
             foreach (var section in sections)
             {
                 var element = Find<FrameworkElement>("Sec_" + section.Key);
                 element.Visibility = section.Visible ? Visibility.Visible : Visibility.Collapsed;
-                if (beside && (section.Key == "GamePass" || section.Key == "Free"))
+                var place = beside.FindIndex(x => x.Contains(section.Key));
+                if (place >= 0)
                 {
-                    AddToPair(column, element);
+                    AddToPair(column, pairs[place], element);
                 }
                 else
                 {
@@ -778,6 +800,7 @@ namespace PlayniteHome
                 SourceName(game) + "   ·   " +
                 Loc.F("LOCPH_Played", FormatTime(game.Playtime)) +
                 (game.LastActivity != null ? "   ·   " + Loc.F("LOCPH_LastPlayed", Loc.Date(game.LastActivity.Value)) : "");
+            ShowGameEdit(game);
         }
 
         private void ShowDetails(Guid id)
@@ -816,6 +839,7 @@ namespace PlayniteHome
         private void CloseDetails()
         {
             CloseTextMenu();
+            CloseStoreMenu();
             description.Clear();
             extras.Clear();
             banner.Stop();
@@ -976,7 +1000,7 @@ namespace PlayniteHome
                 Show(0);
             }
 
-            BuildRows(games);
+            BuildRows(games, false);
 
             LoadNextUp(games);
             LoadSuggestions(games);
@@ -1004,7 +1028,8 @@ namespace PlayniteHome
             Find<ColumnDefinition>("OpenColumn").Width = new GridLength(Math.Max(open, games.Count == 0 ? 1 : 0), GridUnitType.Star);
         }
 
-        private void BuildRows(List<Game> games)
+        // keepRandom: zufaellige Reihen nicht neu wuerfeln
+        private void BuildRows(List<Game> games, bool keepRandom)
         {
             var host = Find<StackPanel>("RowHost");
             var created = new List<CoverRowView>(); // rows kennt bis zum Schluss noch die Spaltenzahl
@@ -1016,15 +1041,15 @@ namespace PlayniteHome
             {
                 try
                 {
-                    var row = CreateRow(option, games, null);
+                    var before = rows.FirstOrDefault(r => r.Key == option.Key);
+                    var row = CreateRow(option, games, keepRandom ? before : null);
                     if (row == null)
                     {
                         continue;
                     }
 
                     // Nach dem Spielen nicht auf die erste Seite zurueckspringen
-                    var before = rows.FirstOrDefault(r => r.Key == row.Key);
-                    if (before != null && option.Sort != "Random")
+                    if (before != null && (keepRandom || option.Sort != "Random"))
                     {
                         row.StartAt = before.StartAt;
                     }
@@ -1056,8 +1081,14 @@ namespace PlayniteHome
                 Id = g.Id,
                 Name = g.Name,
                 PlayedText = Loc.F("LOCPH_Played", FormatTime(g.Playtime)),
+                PlayedVisibility = settings.Options.CoverPlaytime ? Visibility.Visible : Visibility.Collapsed,
                 PlayText = g.IsInstalled ? Loc.T("LOCPH_Play") : Loc.T("LOCPH_Install"),
-                DoneVisibility = IsDone(g) ? Visibility.Visible : Visibility.Collapsed
+                DoneVisibility = IsDone(g) ? Visibility.Visible : Visibility.Collapsed,
+                StarVisibility = settings.Options.EditGames ? Visibility.Visible : Visibility.Collapsed,
+                StarOpacity = g.Favorite ? 1 : 0,
+                StarFill = g.Favorite ? StarGold : Brushes.Transparent,
+                StarStroke = g.Favorite ? StarGold : Brushes.White,
+                StarTip = StarTip(g)
             };
         }
 

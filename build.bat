@@ -33,6 +33,8 @@ if not exist out mkdir out
   src\*.cs
 if errorlevel 1 goto failed
 copy /y extension.yaml out\ >nul
+copy /y icon.png out\ >nul
+if errorlevel 1 goto failed
 copy /y THIRD-PARTY.txt out\ >nul
 xcopy /y /i src\Localization out\Localization >nul
 if errorlevel 1 goto failed

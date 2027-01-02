@@ -83,6 +83,7 @@ namespace PlayniteHome
 
             Find<Button>("BannerWhole").Click += (x, e) => Run(() => ChangeBanner(c => c.Zoom = 0));
             Find<Button>("BannerFill").Click += (x, e) => Run(() => ChangeBanner(c => c.Zoom = 1));
+            Find<Button>("BannerMirror").Click += (x, e) => Run(() => ChangeBanner(c => c.Mirror()));
             Find<Button>("BannerUndo").Click += (x, e) => Run(() => ChangeBanner(c => TakeOver(c, bannerStart)));
             Find<Button>("BannerReset").Click += (x, e) => Run(() => ChangeBanner(c => TakeOver(c, new BannerCrop())));
             Find<Slider>("BannerZoom").ValueChanged += (x, e) =>
@@ -368,6 +369,7 @@ namespace PlayniteHome
             target.X = source.X;
             target.Y = source.Y;
             target.Zoom = source.Zoom;
+            target.Mirrored = source.Mirrored;
         }
 
         private void MoveBanner(Vector move)
@@ -411,6 +413,7 @@ namespace PlayniteHome
             bannerSetting = true;
             Find<Slider>("BannerZoom").Value = ready ? previewView.Crop.Zoom : 1;
             bannerSetting = false;
+            MarkTab("BannerMirror", ready && previewView.Crop.Mirrored);
             Find<TextBlock>("BannerPercent").Text = ready ? Math.Round(previewView.Percent) + " %" : "";
         }
 

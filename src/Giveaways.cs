@@ -35,7 +35,7 @@ namespace PlayniteHome
         // Steht hinter dem Store in derselben Zeile
         public string UntilText
         {
-            get { return string.IsNullOrEmpty(Until) ? "" : "  \u00B7  " + Until; }
+            get { return string.IsNullOrEmpty(Until) ? "" : string.IsNullOrEmpty(Shop) ? Until : "  \u00B7  " + Until; }
         }
 
         public string Url { get; set; }

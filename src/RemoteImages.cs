@@ -9,7 +9,7 @@ using System.Windows.Media.Imaging;
 
 namespace PlayniteHome
 {
-    // Vorschaubilder aus dem Internet fuer "Abonnements" und "Gerade kostenlos".
+    // Vorschaubilder aus dem Internet fuer "Abonnements", "Gerade kostenlos", "Recomps" und "Demnaechst".
     // WPF laedt Bilder zwar auch selbst, versucht es aber nur einmal und meldet Fehler nicht:
     // Direkt nach dem Start blieben die Bilder dann leer. Alle Aufrufe kommen aus dem Oberflaechen-Thread
     internal static class RemoteImages

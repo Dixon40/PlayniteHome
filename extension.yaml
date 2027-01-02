@@ -1,6 +1,7 @@
 Id: PlayniteHome_7c1f9a52
 Name: Playnite Home
-Author: Eigenbau
-Version: 0.62.0
+Author: Dixon40
+Version: 0.63.0
 Module: PlayniteHome.dll
+Icon: icon.png
 Type: GenericPlugin

@@ -41,6 +41,29 @@ namespace PlayniteHome
         // Neueste Version zuerst. Bei jeder neuen Version hier ergaenzen.
         private static readonly Release[] Releases =
         {
+            new Release { Version = new Version(0, 63, 0), Changes = new[]
+            {
+                New("Neue Kachel \"Demnächst\": kommende PC-Spiele mit Erscheinungsdatum von Steam, mit den Reitern \"Meistgewünscht\" und \"Bald\"",
+                    "New \"Coming soon\" tile: upcoming PC games with release dates from Steam, with the tabs \"Most wanted\" and \"Soon\""),
+                New("Neue Kachel \"Recomps\": PC-Umsetzungen von Konsolenspielen aus dem Katalog von RecompLauncher, mit \"Trend der Woche\", \"Neueste\" und \"Updates\"",
+                    "New \"Recomps\" tile: PC ports of console games from the RecompLauncher catalog, with \"Trending this week\", \"Newest\" and \"Updates\""),
+                New("\"Abonnements\", \"Gerade kostenlos\", \"Recomps\" und \"Demnächst\" stehen zu zweit nebeneinander, wenn sie aufeinander folgen und genug Platz ist",
+                    "\"Subscriptions\", the free games, \"Recomps\" and \"Coming soon\" sit side by side in pairs when they follow each other and there is enough room"),
+                New("\"Deine Woche\" und die Wochenübersicht zeigen, welche Erfolge du beim Spielen freigeschaltet hast",
+                    "\"Your week\" and the week overview show which achievements you unlocked while playing"),
+                New("Favorit (Stern) und Status direkt in Home ändern. Home ändert dabei nur das Feld, das du anklickst. Abschaltbar in den Einstellungen",
+                    "Change favorite (star) and completion status right in Home. Only the field you click is changed. Can be turned off in the settings"),
+                New("Banner anpassen: Bild spiegeln",
+                    "Adjust banner: mirror the picture"),
+                New("Datum und Uhrzeit bei eigenen Screenshots",
+                    "Date and time on your own screenshots"),
+                New("Spielzeit unter den Covern lässt sich ausblenden, in den Einstellungen oder unter \"Startseite bearbeiten\"",
+                    "Playtime below the covers can be hidden, in the settings or in edit mode"),
+                New("Haus-Symbol in der Addon-Liste von Playnite",
+                    "House icon in the add-on list of Playnite"),
+                Fixed("Die Standard-Status von Playnite werden auf Deutsch angezeigt, wenn Playnite auf Deutsch läuft",
+                    "The default completion statuses of Playnite are shown in German when Playnite runs in German")
+            } },
             new Release { Version = new Version(0, 62, 0), Changes = new[]
             {
                 New("Store-Ansicht: Der Knopf \"Store\" über den Cover-Reihen zeigt deine Spiele nach Store, als Cover oder als Liste. Abschaltbar in den Einstellungen",

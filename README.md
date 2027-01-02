@@ -6,9 +6,10 @@
 
 
 
+<h1 align="center">Playnite Home</h1>
+
 <p align="center">
-  
-  <em>A home page for Playnite 10 in desktop mode</em>
+  <em>A customizable home page extension for Playnite 10 in desktop mode: a dashboard for your game library with recently played games, playtime, achievements, free games and upcoming PC releases.</em>
 </p>
 
 <p align="center">
@@ -30,25 +31,29 @@ Playnite Home ergänzt die Seitenleiste von [Playnite](https://playnite.link/) u
 
 ### Funktionen
 
-**Neu in 0.62**
-- **Store-Ansicht**: Der Knopf „Store“ über den Cover-Reihen zeigt deine Spiele nach Store, als Cover oder als Liste mit Buchstabenfilter und Infofeld
-- **Alles** zeigt alle Stores auf einmal, je Store eine Cover-Reihe mit eigener Sortierung oder eine gemeinsame Liste
-- **Eigene Screenshots** aus Screenshots Visualizer in den Spieldetails, umschaltbar zwischen „Store“ und „Eigene“ \*\*\*
-- Nach dem Spielen bleiben die Cover-Reihen auf ihrer Seite stehen
+**Neu in 0.63**
+- **Demnächst**: kommende PC-Spiele mit Erscheinungsdatum von Steam, mit „Meistgewünscht“ und „Bald“
+- **Recomps**: PC-Umsetzungen von Konsolenspielen aus dem Katalog von RecompLauncher, mit „Trend der Woche“, „Neueste“ und „Updates“
+- **Erfolge in „Deine Woche“** und in der Wochenübersicht, direkt beim gespielten Spiel \* \*\*
+- **Favorit und Status** direkt in Home ändern
+- Banner spiegeln, Datum bei eigenen Screenshots, Spielzeit unter den Covern ausblendbar
 
 **Spiele**
 - **Spieldetails** mit Kino-Banner, Spiellogo, Info-Schildchen, formatierter Beschreibung mit Bildern, GIFs und Videos sowie Screenshots \*\*\*
 - **Spiele-Nebel**: Hintergründe installierter Spiele blenden leicht ein und aus
-- **Großes Banner** mit neu hinzugefügten, zuletzt gespielten und noch nicht gespielten Spielen, Bildausschnitt je Spiel einstellbar
+- **Großes Banner** mit neu hinzugefügten, zuletzt gespielten und noch nicht gespielten Spielen, Bildausschnitt je Spiel einstellbar und spiegelbar
 - **Bearbeitungsmodus** direkt auf der Startseite (Stift-Knopf): Kacheln verschieben, ein- und ausblenden und einstellen
 - **Was spiele ich heute?** mit passenden Vorschlägen und Würfel
-- **Deine Woche** mit Spielzeit, Vergleich zur Vorwoche, Spiel der Woche, Spieleliste und Wochenübersicht \*\*
+- **Deine Woche** mit Spielzeit, Vergleich zur Vorwoche, Spiel der Woche, Spieleliste, Wochenübersicht \*\* und freigeschalteten Erfolgen \*
 - **Cover-Reihen** für Installiert (nach Installationsdatum, experimentell), Zuletzt gespielt, Favoriten, Neu hinzugefügt, Nicht gespielt (zufällig) und zwei Filterpresets, per Tabs umschaltbar oder untereinander, per Pfeil blätterbar (5 bis 50 Cover, Standard 20)
 - **Store-Ansicht** nach Steam, Epic, GOG und allen anderen Bibliotheken, mit „Alles“ und „Lokal“ (Spiele ohne Store), sortierbar nach Name, zuletzt gespielt und Spielzeit, auf Wunsch nur installierte
 - **Spielzeiten von HowLongToBeat** in Details und Banner sowie im Reiter „Spielzeit“ (siehe benötigte Addons)
 - **Live-Suche** über die ganze Bibliothek, Treffer erscheinen beim Tippen als Cover, versteckte Spiele auf Knopfdruck
 - **Abonnements** (nur PC): neu im Game Pass (deutscher Markt), EA Play und EA Play Pro, Ubisoft+ sowie Prime-Gaming-Spiele zum Behalten. Jeder Reiter ist abschaltbar, EA Play und Ubisoft+ sind standardmäßig aus
 - **Gerade kostenlos** bei Steam, Epic Games Store, GOG und IndieGala (ohne reine Handyspiele)
+- **Recomps** für Windows: Trend der Woche, neueste Projekte und letzte Updates. Ein Klick öffnet die Projektseite
+- **Demnächst**: die meistgewünschten und die bald erscheinenden PC-Spiele auf Steam, sortiert nach Datum. Ein Klick öffnet die Steam-Seite
+- **Favorit und Status** in Home ändern (abschaltbar)
 - **Cover-Effekte** beim Überfahren mit der Maus (Vergrößern, Anheben, Bildzoom), auf Wunsch mit Spielen/Installieren-Knopf
 - **Eigenes Bild als Hintergrund** mit Zoom, Schwenk, Unschärfe, Abdunkeln, Sättigung, Farbton, Vignette und Partikeln (Schnee, Sterne, Bokeh)
 - **Was ist neu** nach jedem Update, jederzeit auch im Tab „Info“
@@ -110,25 +115,29 @@ Playnite Home adds a home page to the [Playnite](https://playnite.link/) sidebar
 
 ### Features
 
-**New in 0.62**
-- **Store view**: the "Store" button above the cover rows shows your games by store, as covers or as a list with letter filter and info panel
-- **All** shows every store at once, one cover row per store with its own sorting, or a single list
-- **Your own screenshots** from Screenshots Visualizer in the game details, switch between "Store" and "Mine" \*\*\*
-- Cover rows stay on their page after you played a game
+**New in 0.63**
+- **Coming soon**: upcoming PC games with release dates from Steam, with "Most wanted" and "Soon"
+- **Recomps**: PC ports of console games from the RecompLauncher catalog, with "Trending this week", "Newest" and "Updates"
+- **Achievements in "Your week"** and in the week overview, right below the game you played \* \*\*
+- Change **favorite and completion status** right in Home
+- Mirror the banner, dates on your own screenshots, playtime below the covers can be hidden
 
 **Games**
 - **Game details** with cinema banner, game logo, info chips, formatted description with images, GIFs and videos, and screenshots \*\*\*
 - **Game fog**: backgrounds of installed games fade softly in and out
-- **Large banner** with recently added, recently played and unplayed games, picture adjustable for each game
+- **Large banner** with recently added, recently played and unplayed games, picture adjustable and mirrorable for each game
 - **Edit mode** right on the home page (pencil button): drag, show, hide and configure tiles
 - **What should I play?** with matching suggestions and a dice
-- **Your week** with playtime, comparison with last week, game of the week, game list and week overview \*\*
+- **Your week** with playtime, comparison with last week, game of the week, game list, week overview \*\* and unlocked achievements \*
 - **Cover rows** for installed (by install date, experimental), recently played, favorites, recently added, not played (random) and two filter presets, switchable via tabs or stacked, scrollable with arrows (5 to 50 covers, default 20)
 - **Store view** for Steam, Epic, GOG and every other library, with "All" and "Local" (games without a store), sorted by name, last played or playtime, optionally installed games only
 - **HowLongToBeat playtimes** in details and banner, plus a "Playtime" tab (see required add-ons)
 - **Live search** across your whole library, matches appear as covers while you type, hidden games at the push of a button
 - **Subscriptions** (PC only): new on Game Pass (German market), EA Play and EA Play Pro, Ubisoft+ and Prime Gaming games to keep. Every tab can be turned off, EA Play and Ubisoft+ are off by default
 - **Currently free** on Steam, Epic Games Store, GOG and IndieGala (mobile-only games excluded)
+- **Recomps** for Windows: trending this week, newest projects and latest updates. A click opens the project page
+- **Coming soon**: the most wanted and the next upcoming PC games on Steam, sorted by date. A click opens the Steam page
+- Change **favorite and completion status** in Home (can be turned off)
 - **Cover hover effects** (enlarge, lift, image zoom) with an optional play/install button
 - **Your own image as background** with zoom, pan, blur, darken, saturation, tint, vignette and particles (snow, stars, bokeh)
 - **What's new** after every update, also available any time in the "Info" tab
@@ -202,6 +211,10 @@ build.bat "D:\Playnite"
 
 - The subscription lists come from undocumented sources (Microsoft, EA, Ubisoft) and a community feed (LootScraper). They may stop working at any time.
 - Game Pass, Prime Gaming and the free games are read from a list that a script in this repository updates regularly. If it is missing or too old, Playnite Home asks the sources directly.
+- The "Recomps" and "Coming soon" tiles ask RecompLauncher and Steam directly, on their own at most every 12 hours. Both use undocumented sources that may stop working at any time. Hidden or collapsed tiles fetch nothing.
+- Recomps are made by third parties. Playnite Home only links to the project pages and contains no game files. You need your own copy of the game.
+- "Coming soon" only lists games with a fixed release day. Games that Steam marks as adult only or with frequent nudity are left out.
+- Changing favorite or completion status in Home changes only that field in Playnite, and only when you click it.
 - Banner adjustments are stored in `banners.json` in the data folder of Playnite Home. Pictures and game data in Playnite are not changed.
 - The EA Play and Ubisoft+ tabs are off by default, because the terms of use of EA and Ubisoft do not clearly say whether a program may fetch these lists. Turn them on in the settings at your own responsibility.
 - EA and Ubisoft do not say when a game joined. Playnite Home remembers the list and marks games that are added later with a date.
@@ -223,7 +236,9 @@ Please open an [issue](https://github.com/Dixon40/PlayniteHome/issues) for bugs 
 - EA Play: Electronic Arts
 - Ubisoft+: Ubisoft Store
 - Prime Gaming: [LootScraper](https://github.com/eikowagenknecht/lootscraper)
+- Recomps: [RecompLauncher.com](https://recomplauncher.com/)
+- Kommende Spiele / Upcoming games: [Steam](https://store.steampowered.com/)
 - Animierte Hintergründe / Animated backgrounds: [Crossbar](https://github.com/danitesler/playnite-extensions/tree/main/src/themes/Crossbar) von / by danitesler, MIT ([THIRD-PARTY.txt](THIRD-PARTY.txt))
 
-Keine Verbindung zu Playnite, Microsoft, Xbox, Electronic Arts, Ubisoft, Amazon, Valve, Epic, GOG, GamerPower oder LootScraper.<br>
-<em>Not affiliated with Playnite, Microsoft, Xbox, Electronic Arts, Ubisoft, Amazon, Valve, Epic, GOG, GamerPower or LootScraper.</em>
+Keine Verbindung zu Playnite, Microsoft, Xbox, Electronic Arts, Ubisoft, Amazon, Valve, Epic, GOG, GamerPower, LootScraper oder RecompLauncher.<br>
+<em>Not affiliated with Playnite, Microsoft, Xbox, Electronic Arts, Ubisoft, Amazon, Valve, Epic, GOG, GamerPower, LootScraper or RecompLauncher.</em>

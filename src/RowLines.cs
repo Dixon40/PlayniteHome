@@ -110,7 +110,8 @@ namespace PlayniteHome
             if (previous != null && option.Sort == "Random")
             {
                 // Nicht neu wuerfeln: vorhandene Spiele behalten, nur neue anhaengen
-                list = previous.Games.Concat(list.Where(g => previous.Games.All(p => p.Id != g.Id))).Take(list.Count).ToList();
+                var valid = CoverSource.Ids(api, games, option);
+                list = previous.Games.Where(g => valid.Contains(g.Id)).Concat(list.Where(g => previous.Games.All(p => p.Id != g.Id))).Take(list.Count).ToList();
             }
 
             var more = list.Count >= limit && CoverSource.Available(api, games, option) > list.Count;
@@ -153,7 +154,7 @@ namespace PlayniteHome
             var next = CreateRow(option, games, row);
             if (next == null)
             {
-                BuildRows(games); // Spiele inzwischen entfernt
+                BuildRows(games, false); // Spiele inzwischen entfernt
                 return;
             }
 

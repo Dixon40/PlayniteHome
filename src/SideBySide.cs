@@ -6,54 +6,82 @@ using System.Windows.Controls;
 
 namespace PlayniteHome
 {
-    // "Neu im PC Game Pass" und "Gerade kostenlos" nebeneinander, wenn genug Platz ist
+    // "Abonnements", "Gerade kostenlos", "Recomps" und "Demnaechst" zu zweit nebeneinander, wenn genug Platz ist
     internal partial class HomeView
     {
         private const double PairGap = 66; // beide Rahmen ragen je 24 in den Rand, sichtbar bleiben 18
         private const double PairMinWidth = 746; // darunter wieder untereinander
 
-        private Grid pair;
-        private bool pairBeside;
+        // Bereich und sein Rahmen
+        private static readonly Dictionary<string, string> PairFrames = new Dictionary<string, string>
+        {
+            { "GamePass", "GamePassFrame" },
+            { "Free", "FreeFrame" },
+            { "Recomps", "RecompFrame" },
+            { "Upcoming", "UpcomingFrame" }
+        };
+
+        // Je zwei Kacheln teilen sich ein Gitter
+        private Grid[] pairs;
 
         private void InitPair()
         {
-            pair = new Grid();
-            pair.ColumnDefinitions.Add(new ColumnDefinition());
-            pair.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(PairGap) });
-            pair.ColumnDefinitions.Add(new ColumnDefinition());
-            pair.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            pair.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            pair.SizeChanged += (x, e) =>
+            pairs = new Grid[PairFrames.Count / 2];
+            for (var i = 0; i < pairs.Length; i++)
             {
-                if (e.WidthChanged) { Run(ArrangePair); }
-            };
+                var pair = new Grid();
+                pair.ColumnDefinitions.Add(new ColumnDefinition());
+                pair.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(PairGap) });
+                pair.ColumnDefinitions.Add(new ColumnDefinition());
+                pair.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                pair.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                pair.SizeChanged += (x, e) =>
+                {
+                    if (e.WidthChanged) { Run(() => ArrangePair(pair)); }
+                };
+                pairs[i] = pair;
+            }
 
-            foreach (var name in new[] { "GamePassFrame", "FreeFrame" })
+            foreach (var name in PairFrames.Values)
             {
                 // Oben ausgerichtet meldet der Inhalt seine echte Hoehe, auch wenn der Rahmen hoeher ist
                 var content = (FrameworkElement)Find<Border>(name).Child;
                 content.VerticalAlignment = VerticalAlignment.Top;
-                content.SizeChanged += (x, e) => Run(LevelPair);
+                content.SizeChanged += (x, e) => Run(LevelPairs);
             }
         }
 
-        // Nur wenn beide sichtbar sind und direkt aufeinander folgen. Im Bearbeitungsmodus
-        // steht alles untereinander, damit das Verschieben eindeutig bleibt
-        private bool IsPair(IEnumerable<SectionOption> sections)
+        // Sichtbare Kacheln, die direkt aufeinander folgen, immer zu zweit; eine uebrige bleibt
+        // in voller Breite. Im Bearbeitungsmodus steht alles untereinander, damit das
+        // Verschieben eindeutig bleibt
+        private List<string[]> PairKeys(IEnumerable<SectionOption> sections)
         {
-            if (editing)
+            var keys = sections.Where(x => x.Visible).Select(x => x.Key).ToList();
+            var found = new List<string[]>();
+            for (var i = 0; !editing && i + 1 < keys.Count; i++)
             {
-                return false;
+                if (PairFrames.ContainsKey(keys[i]) && PairFrames.ContainsKey(keys[i + 1]))
+                {
+                    found.Add(new[] { keys[i], keys[i + 1] });
+                    i++;
+                }
             }
 
-            var keys = sections.Where(x => x.Visible).Select(x => x.Key).ToList();
-            var free = keys.IndexOf("Free");
-            var pass = keys.IndexOf("GamePass");
-            return free >= 0 && pass >= 0 && Math.Abs(free - pass) == 1;
+            return found;
+        }
+
+        private void ClearPairs()
+        {
+            foreach (var pair in pairs)
+            {
+                pair.Children.Clear();
+            }
+
+            LevelPairs(); // hebt die gemeinsame Hoehe auf
         }
 
         // Der erste der beiden Bereiche steht links
-        private void AddToPair(Panel column, FrameworkElement section)
+        private void AddToPair(Panel column, Grid pair, FrameworkElement section)
         {
             if (pair.Children.Count == 0)
             {
@@ -61,36 +89,53 @@ namespace PlayniteHome
             }
 
             pair.Children.Add(section);
-            ArrangePair();
+            ArrangePair(pair);
         }
 
-        private void ArrangePair()
+        private static bool IsBeside(Grid pair)
         {
-            pairBeside = pair.Children.Count == 2 && pair.ActualWidth >= PairMinWidth;
+            return pair.Children.Count == 2 && pair.ActualWidth >= PairMinWidth;
+        }
+
+        private void ArrangePair(Grid pair)
+        {
+            var beside = IsBeside(pair);
             for (var i = 0; i < pair.Children.Count; i++)
             {
                 var section = pair.Children[i];
-                Grid.SetRow(section, pairBeside ? 0 : i);
-                Grid.SetColumn(section, pairBeside ? i * 2 : 0);
-                Grid.SetColumnSpan(section, pairBeside ? 1 : 3);
+                Grid.SetRow(section, beside ? 0 : i);
+                Grid.SetColumn(section, beside ? i * 2 : 0);
+                Grid.SetColumnSpan(section, beside ? 1 : 3);
             }
 
-            LevelPair();
+            LevelPairs();
         }
 
         // Beide Rahmen gleich hoch; ein eingeklappter bleibt klein
-        private void LevelPair()
+        private void LevelPairs()
         {
-            var pass = Find<Border>("GamePassFrame");
-            var free = Find<Border>("FreeFrame");
-            var height = 0.0;
-            if (pairBeside && !settings.Options.FreeCollapsed && !settings.Options.GamePassCollapsed)
+            var heights = PairFrames.Keys.ToDictionary(x => x, x => 0.0);
+            foreach (var pair in pairs.Where(IsBeside))
             {
-                height = Math.Max(NaturalHeight(pass), NaturalHeight(free));
+                var inside = PairFrames.Keys.Where(x => pair.Children.Contains(Find<FrameworkElement>("Sec_" + x))).ToList();
+                if (!inside.Any(IsNewsCollapsed))
+                {
+                    var height = inside.Max(x => NaturalHeight(Find<Border>(PairFrames[x])));
+                    inside.ForEach(x => heights[x] = height);
+                }
             }
 
-            pass.MinHeight = height;
-            free.MinHeight = height;
+            foreach (var item in PairFrames)
+            {
+                Find<Border>(item.Value).MinHeight = heights[item.Key];
+            }
+        }
+
+        private bool IsNewsCollapsed(string key)
+        {
+            var options = settings.Options;
+            return key == "Free" ? options.FreeCollapsed : key == "GamePass" ? options.GamePassCollapsed
+                : key == "Recomps" ? options.RecompsCollapsed : options.UpcomingCollapsed;
         }
 
         private static double NaturalHeight(Border frame)

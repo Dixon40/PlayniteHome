@@ -82,26 +82,7 @@ namespace PlayniteHome
             foreach (var tab in subscriptions.Where(t => t.Enabled(settings.Options)))
             {
                 var key = tab.Key;
-                var button = new Button
-                {
-                    Style = (Style)view.Resources["Flat"],
-                    Content = tab.Title,
-                    Padding = new Thickness(12, 4, 12, 5),
-                    Margin = new Thickness(0, 0, 6, 6)
-                };
-                if (tab == active)
-                {
-                    button.Background = new SolidColorBrush(Color.FromRgb(0x4C, 0xC2, 0xFF));
-                    button.Foreground = Brushes.Black;
-                    button.FontWeight = FontWeights.SemiBold;
-                }
-                else
-                {
-                    button.SetResourceReference(Control.BackgroundProperty, "PhButtonBg");
-                    button.SetResourceReference(Control.ForegroundProperty, "PhText");
-                }
-
-                button.Click += (x, e) => Run(() =>
+                bar.Children.Add(TabButton(tab.Title, tab == active, () =>
                 {
                     settings.Options.SubsTab = key;
                     if (!editing)
@@ -110,8 +91,7 @@ namespace PlayniteHome
                     }
 
                     LoadSubscriptions(false);
-                });
-                bar.Children.Add(button);
+                }));
             }
 
             var source = Find<Button>("GpSourceButton");

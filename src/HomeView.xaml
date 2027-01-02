@@ -107,6 +107,16 @@
                             <TextBlock Text="✓" Foreground="Black" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                           </Border>
                           <Border x:Name="HoverFrame" CornerRadius="8" BorderThickness="2" BorderBrush="{DynamicResource PhAccent}" Opacity="0" IsHitTestVisible="False"/>
+                          <Button x:Name="CoverStar" WindowChrome.IsHitTestVisibleInChrome="True" Style="{x:Null}" Tag="{Binding Id}" ToolTip="{Binding StarTip}" Visibility="{Binding StarVisibility}" Opacity="{Binding StarOpacity}" Focusable="False"
+                                  Cursor="Hand" MinWidth="0" MinHeight="0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6">
+                            <Button.Template>
+                              <ControlTemplate TargetType="Button">
+                                <Border Width="28" Height="28" CornerRadius="14" Background="#99000000">
+                                  <Path Width="20" Height="20" Data="M10,1.5 L12.5,7 L18.5,7.7 L14,11.8 L15.3,17.8 L10,14.7 L4.7,17.8 L6,11.8 L1.5,7.7 L7.5,7 Z" StrokeThickness="1.5" StrokeLineJoin="Round" Fill="{Binding StarFill}" Stroke="{Binding StarStroke}"/>
+                                </Border>
+                              </ControlTemplate>
+                            </Button.Template>
+                          </Button>
                           <Button x:Name="CoverPlay" WindowChrome.IsHitTestVisibleInChrome="True" Style="{x:Null}" Tag="{Binding Id}" Content="{Binding PlayText}" Visibility="Collapsed" Focusable="False"
                                   Cursor="Hand" MinWidth="0" MinHeight="0" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12">
                             <Button.Template>
@@ -119,8 +129,13 @@
                           </Button>
                         </Grid>
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="19" LineStackingStrategy="BlockLineHeight" MaxHeight="38" TextAlignment="Center" Margin="0,8,0,0"/>
-                        <TextBlock Text="{Binding PlayedText}" TextAlignment="Center" Foreground="{DynamicResource PhMuted}" FontSize="13.5"/>
+                        <TextBlock Text="{Binding PlayedText}" Visibility="{Binding PlayedVisibility}" TextAlignment="Center" Foreground="{DynamicResource PhMuted}" FontSize="13.5"/>
                       </StackPanel>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="CoverStar" Property="Opacity" Value="1"/>
+                        </Trigger>
+                      </ControlTemplate.Triggers>
                     </ControlTemplate>
                   </Button.Template>
                 </Button>
@@ -440,7 +455,10 @@
                   <!-- Cover und Eckdaten zu dem Spiel unter der Maus -->
                   <Border x:Name="StoreInfo" Grid.Column="1" CornerRadius="8" Margin="16,0,0,0" Padding="18" Background="{DynamicResource PhCardBg}" BorderBrush="{DynamicResource PhCardBorder}" BorderThickness="1" ClipToBounds="True">
                     <DockPanel>
-                      <TextBlock x:Name="StoreInfoName" DockPanel.Dock="Top" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="25" LineStackingStrategy="BlockLineHeight" MaxHeight="50" Margin="0,0,0,14"/>
+                      <DockPanel DockPanel.Dock="Top">
+                      <Button x:Name="StoreInfoStar" DockPanel.Dock="Right" Style="{StaticResource Flat}" Background="Transparent" Padding="5" Margin="10,-3,-4,0" VerticalAlignment="Top"/>
+                      <TextBlock x:Name="StoreInfoName" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" LineHeight="25" LineStackingStrategy="BlockLineHeight" MaxHeight="50" Margin="0,0,0,14"/>
+                      </DockPanel>
                       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
                         <Grid DockPanel.Dock="Left" Width="150" Height="200" VerticalAlignment="Top" Margin="0,0,18,0">
                           <Border CornerRadius="8" Background="{DynamicResource PhTrack}"/>
@@ -564,6 +582,116 @@
         </StackPanel>
         </Border>
         </StackPanel>
+
+        <StackPanel x:Name="Sec_Recomps" Margin="0,0,0,22">
+        <Border x:Name="RecompFrame" Style="{StaticResource Frame}">
+        <StackPanel>
+        <Grid Margin="0,0,0,10">
+          <Button x:Name="RecompToggle" Style="{StaticResource Flat}" Background="Transparent" Foreground="{DynamicResource PhText}" Padding="0,4" HorizontalAlignment="Left" ToolTip="{DynamicResource LOCPH_Toggle}">
+            <StackPanel Orientation="Horizontal">
+              <Path x:Name="RecompArrow" Data="M0,0 L12,0 L6,8 Z" Fill="{DynamicResource PhText}" VerticalAlignment="Center" Margin="0,0,10,0" RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
+              </Path>
+              <TextBlock Text="{DynamicResource LOCPH_SectionRecomps}" FontSize="18.5" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="RecompRefreshButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_Refresh}"
+                  Background="Transparent" Foreground="{DynamicResource PhAccent}" Padding="4" HorizontalAlignment="Right"/>
+        </Grid>
+        <Border x:Name="RecompCard" Padding="0,0,0,12">
+          <StackPanel>
+            <WrapPanel x:Name="RecompTabs" Margin="0,0,0,4"/>
+            <TextBlock x:Name="RecompStatus" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+            <ItemsControl x:Name="RecompList" Focusable="False">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" Foreground="{DynamicResource PhText}" Cursor="Hand">
+                    <Button.Template>
+                      <ControlTemplate TargetType="Button">
+                        <DockPanel Background="Transparent" Margin="0,6,14,6">
+                          <Border DockPanel.Dock="Left" Width="48" Height="64" CornerRadius="5" Margin="0,0,12,0" Background="{DynamicResource PhTrack}">
+                            <Image Source="{Binding Image}" Stretch="Uniform"/>
+                          </Border>
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Info}" Visibility="{Binding InfoVisibility}" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+                            <DockPanel HorizontalAlignment="Left">
+                              <TextBlock DockPanel.Dock="Right" Text="{Binding UntilText}" FontSize="13.5" Foreground="{DynamicResource PhMuted}"/>
+                              <TextBlock Text="{Binding Shop}" FontSize="13.5" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource PhMuted}"/>
+                            </DockPanel>
+                          </StackPanel>
+                        </DockPanel>
+                      </ControlTemplate>
+                    </Button.Template>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button x:Name="RecompSourceButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_SourceRecomps}" FontSize="12.5"
+                    Background="Transparent" Foreground="{DynamicResource PhMuted}" Padding="0,8,0,0" HorizontalAlignment="Left"/>
+          </StackPanel>
+        </Border>
+        </StackPanel>
+        </Border>
+        </StackPanel>
+
+        <StackPanel x:Name="Sec_Upcoming" Margin="0,0,0,22">
+        <Border x:Name="UpcomingFrame" Style="{StaticResource Frame}">
+        <StackPanel>
+        <Grid Margin="0,0,0,10">
+          <Button x:Name="UpcomingToggle" Style="{StaticResource Flat}" Background="Transparent" Foreground="{DynamicResource PhText}" Padding="0,4" HorizontalAlignment="Left" ToolTip="{DynamicResource LOCPH_Toggle}">
+            <StackPanel Orientation="Horizontal">
+              <Path x:Name="UpcomingArrow" Data="M0,0 L12,0 L6,8 Z" Fill="{DynamicResource PhText}" VerticalAlignment="Center" Margin="0,0,10,0" RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform><RotateTransform/></Path.RenderTransform>
+              </Path>
+              <TextBlock Text="{DynamicResource LOCPH_SectionUpcoming}" FontSize="18.5" FontWeight="SemiBold"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="UpcomingRefreshButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_Refresh}"
+                  Background="Transparent" Foreground="{DynamicResource PhAccent}" Padding="4" HorizontalAlignment="Right"/>
+        </Grid>
+        <Border x:Name="UpcomingCard" Padding="0,0,0,12">
+          <StackPanel>
+            <WrapPanel x:Name="UpcomingTabs" Margin="0,0,0,4"/>
+            <TextBlock x:Name="UpcomingStatus" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+            <ItemsControl x:Name="UpcomingList" Focusable="False">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Button WindowChrome.IsHitTestVisibleInChrome="True" Tag="{Binding Url}" Foreground="{DynamicResource PhText}" Cursor="Hand">
+                    <Button.Template>
+                      <ControlTemplate TargetType="Button">
+                        <DockPanel Background="Transparent" Margin="0,6,14,6">
+                          <Border DockPanel.Dock="Left" Width="96" Height="45" CornerRadius="5" Margin="0,0,12,0" Background="{DynamicResource PhTrack}">
+                            <Image Source="{Binding Image}" Stretch="Uniform"/>
+                          </Border>
+                          <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" ClipToBounds="True" TextTrimming="CharacterEllipsis" LineHeight="19" LineStackingStrategy="BlockLineHeight" MaxHeight="38"/>
+                            <!-- Wird es eng, kuerzt sich der Store, nie das Datum -->
+                            <DockPanel HorizontalAlignment="Left">
+                              <TextBlock DockPanel.Dock="Right" Text="{Binding UntilText}" FontSize="13.5" Foreground="{DynamicResource PhMuted}"/>
+                              <TextBlock Text="{Binding Shop}" FontSize="13.5" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource PhMuted}"/>
+                            </DockPanel>
+                          </StackPanel>
+                        </DockPanel>
+                      </ControlTemplate>
+                    </Button.Template>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button x:Name="UpcomingSourceButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_SourceSteam}" FontSize="12.5"
+                    Background="Transparent" Foreground="{DynamicResource PhMuted}" Padding="0,8,0,0" HorizontalAlignment="Left"/>
+          </StackPanel>
+        </Border>
+        </StackPanel>
+        </Border>
+        </StackPanel>
       </StackPanel>
 
       <StackPanel x:Name="RightColumn" Grid.Row="1" Grid.Column="1">
@@ -621,7 +749,7 @@
               </DockPanel>
               <TextBlock x:Name="WeekStatus" Foreground="{DynamicResource PhMuted}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
               <StackPanel x:Name="WeekBody">
-                <TextBlock x:Name="WeekTotal" FontSize="29.5" FontWeight="Bold" Margin="0,6,0,0"/>
+                <WrapPanel Margin="0,6,0,0"><TextBlock x:Name="WeekTotal" FontSize="29.5" FontWeight="Bold" Margin="0,0,16,0"/><Border x:Name="WeekUnlocks" VerticalAlignment="Center" Visibility="Collapsed"/></WrapPanel>
                 <TextBlock x:Name="WeekChange" FontSize="13.5" TextWrapping="Wrap"/>
                 <UniformGrid x:Name="WeekChart" Rows="1" Height="60" Margin="0,12,0,4"/>
                 <UniformGrid x:Name="WeekDays" Rows="1"/>
@@ -849,6 +977,7 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
               <Button x:Name="BannerWhole" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerWhole}" FontSize="13.5" Padding="11,5" Margin="6,0,0,0"/>
               <Button x:Name="BannerFill" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerFill}" FontSize="13.5" Padding="11,5" Margin="6,0,0,0"/>
+              <Button x:Name="BannerMirror" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerMirror}" ToolTip="{DynamicResource LOCPH_BannerMirrorHint}" FontSize="13.5" Padding="11,5" Margin="6,0,0,0"/>
               <Button x:Name="BannerUndo" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerUndo}" ToolTip="{DynamicResource LOCPH_BannerUndoHint}" FontSize="13.5" Padding="11,5" Margin="6,0,0,0"/>
               <Button x:Name="BannerReset" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Content="{DynamicResource LOCPH_BannerReset}" ToolTip="{DynamicResource LOCPH_BannerResetHint}" FontSize="13.5" Padding="11,5" Margin="6,0,0,0"/>
             </StackPanel>
@@ -956,7 +1085,7 @@
             <StackPanel Margin="0,0,8,0">
               <Border Style="{StaticResource Card}">
                 <StackPanel>
-                  <TextBlock x:Name="WeekViewTotal" FontSize="29.5" FontWeight="Bold"/>
+                  <WrapPanel><TextBlock x:Name="WeekViewTotal" FontSize="29.5" FontWeight="Bold" Margin="0,0,16,0"/><Border x:Name="WeekViewUnlocks" VerticalAlignment="Center" Visibility="Collapsed"/></WrapPanel>
                   <TextBlock x:Name="WeekViewChange" FontSize="13.5" TextWrapping="Wrap"/>
                   <UniformGrid x:Name="WeekViewChart" Rows="1" Height="90" Margin="0,12,0,4"/>
                   <UniformGrid x:Name="WeekViewDays" Rows="1"/>
@@ -1097,10 +1226,12 @@
                 <TextBlock x:Name="DetailTitle" FontSize="29.5" FontWeight="Bold" TextWrapping="Wrap"/>
                 <TextBlock x:Name="DetailInfo" Foreground="{DynamicResource PhMuted}" Margin="0,6,0,10" TextWrapping="Wrap"/>
                 <WrapPanel x:Name="DetailChips" Margin="0,0,0,10"/>
-                <StackPanel Orientation="Horizontal">
-                  <Button x:Name="DetailPlayButton" Style="{StaticResource Flat}" Background="#4CC2FF" Foreground="Black" Margin="0,0,8,0"/>
-                  <Button x:Name="DetailLibraryButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_ShowInLibrary}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}"/>
-                </StackPanel>
+                <WrapPanel>
+                  <Button x:Name="DetailPlayButton" Style="{StaticResource Flat}" Background="#4CC2FF" Foreground="Black" Margin="0,0,8,6"/>
+                  <Button x:Name="DetailStar" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Padding="9,6" Margin="0,0,8,6"/>
+                  <Button x:Name="DetailStatus" Style="{StaticResource Flat}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Padding="14,9" Margin="0,0,8,6"/>
+                  <Button x:Name="DetailLibraryButton" Style="{StaticResource Flat}" Content="{DynamicResource LOCPH_ShowInLibrary}" Background="{DynamicResource PhButtonBg}" Foreground="{DynamicResource PhText}" Margin="0,0,0,6"/>
+                </WrapPanel>
               </StackPanel>
             </Grid>
             <Grid x:Name="DetailColumns">

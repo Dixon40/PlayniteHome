@@ -318,7 +318,7 @@ namespace PlayniteHome
 
         private string GamesState(IEnumerable<Game> games)
         {
-            return string.Join("|", games.Select(g => g.Id + g.Name + g.CoverImage + g.Playtime + g.IsInstalled + IsDone(g)));
+            return string.Join("|", games.Select(g => g.Id + g.Name + g.CoverImage + g.Playtime + g.IsInstalled + IsDone(g) + g.Favorite));
         }
 
         private void ShowStore(Store store, bool all)
@@ -491,6 +491,7 @@ namespace PlayniteHome
                 var request = ++storeInfoRequest;
                 storeInfoGame = game;
                 Find<TextBlock>("StoreInfoName").Text = game.Name;
+                ShowStar("StoreInfoStar", game);
                 var facts = Find<StackPanel>("StoreInfoFacts");
                 facts.Children.Clear();
                 AddFact(facts, "LOCPH_Store", storeKey == AllStores ? StoreOf(game) : null);
@@ -569,7 +570,7 @@ namespace PlayniteHome
 
                 var option = StoreOptionFor(store.Key);
                 var filter = option.Sort + options.StoreInstalledOnly;
-                var state = store.Name + all + filter + option.Lines + options.CoverHover + options.CoverPlayButton + GamesState(games);
+                var state = store.Name + all + filter + option.Lines + options.CoverHover + options.CoverPlayButton + options.CoverPlaytime + options.EditGames + GamesState(games);
                 var old = storeRows.FirstOrDefault(r => r.Key == store.Key);
                 if (old == null || old.State != state)
                 {
@@ -710,17 +711,23 @@ namespace PlayniteHome
 
         private void OpenStoreMenu(Button button, string key)
         {
+            var current = StoreOptionFor(key).Sort;
+            OpenChoiceMenu(button, new[] { "Name", "LastPlayed", "Playtime" }.ToList(), SortText,
+                sort => SortText(sort) == SortText(current), sort => SortStore(key, sort));
+        }
+
+        // Kleines Menue unter einem Knopf, aus dem genau ein Eintrag gilt
+        private void OpenChoiceMenu<T>(Button button, List<T> items, Func<T, string> text, Func<T, bool> active, Action<T> choose)
+        {
             CloseStoreMenu();
             var content = new StackPanel { MinWidth = 150 };
-            var current = SortText(StoreOptionFor(key).Sort);
-            foreach (var name in new[] { "Name", "LastPlayed", "Playtime" })
+            foreach (var entry in items)
             {
-                var sort = name;
-                var text = SortText(sort);
-                content.Children.Add(MenuEntry((text == current ? "\u25CF  " : "\u25CB  ") + text, () =>
+                var item = entry;
+                content.Children.Add(MenuEntry((active(item) ? "\u25CF  " : "\u25CB  ") + text(item), () =>
                 {
                     CloseStoreMenu();
-                    SortStore(key, sort);
+                    choose(item);
                 }));
             }
 

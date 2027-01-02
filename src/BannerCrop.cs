@@ -19,6 +19,7 @@ namespace PlayniteHome
         public string Image { get; set; } // mit einem anderen Bild gilt der Ausschnitt nicht mehr
         public double X { get; set; }     // 0 links, 0.5 Mitte, 1 rechts
         public double Y { get; set; }     // 0 oben, 0.5 Mitte, 1 unten
+        public bool Mirrored { get; set; } // links und rechts vertauscht
         public double Zoom { get; set; }  // 0 ganzes Bild, 1 Flaeche gefuellt, darueber vergroessert
 
         public BannerCrop()
@@ -30,12 +31,19 @@ namespace PlayniteHome
 
         internal bool IsDefault
         {
-            get { return Math.Abs(X - 0.5) < 0.001 && Math.Abs(Y - 0.5) < 0.001 && Math.Abs(Zoom - 1) < 0.001; }
+            get { return !Mirrored && Math.Abs(X - 0.5) < 0.001 && Math.Abs(Y - 0.5) < 0.001 && Math.Abs(Zoom - 1) < 0.001; }
         }
 
         internal BannerCrop Copy()
         {
             return (BannerCrop)MemberwiseClone();
+        }
+
+        // Das ganze Banner kippt, zu sehen bleibt derselbe Ausschnitt
+        internal void Mirror()
+        {
+            Mirrored = !Mirrored;
+            X = 1 - X;
         }
 
         internal void Limit()
@@ -228,6 +236,12 @@ namespace PlayniteHome
             var area = Area;
             var place = Picture;
             brush.Viewport = place;
+            brush.Transform = Crop.Mirrored ? new ScaleTransform(-1, 1, place.Left + place.Width / 2, 0) : Transform.Identity;
+            if (back.Background != null)
+            {
+                back.Background.RelativeTransform = Crop.Mirrored ? new ScaleTransform(-1, 1, 0.5, 0.5) : Transform.Identity;
+            }
+
             var side = place.Width < area.Width - 1;
             var top = place.Height < area.Height - 1;
             back.Visibility = side || top ? Visibility.Visible : Visibility.Collapsed;

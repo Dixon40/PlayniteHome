@@ -28,6 +28,7 @@ namespace PlayniteHome
     {
         public Guid GameId;
         public DateTime Day; // Ortszeit, ohne Uhrzeit
+        public DateTime Start; // Ortszeit
         public long Seconds;
     }
 
@@ -65,7 +66,8 @@ namespace PlayniteHome
                         var items = file == null || file.Items == null ? new List<ActivityItem>() : file.Items;
                         cached = Tuple.Create(changed, items
                             .Where(x => x != null && x.ElapsedSeconds > 0)
-                            .Select(x => new PlaySession { GameId = id, Day = x.DateSession.ToLocalTime().Date, Seconds = x.ElapsedSeconds })
+                            .Select(x => new { Start = x.DateSession.ToLocalTime(), Seconds = x.ElapsedSeconds })
+                            .Select(x => new PlaySession { GameId = id, Day = x.Start.Date, Start = x.Start, Seconds = x.Seconds })
                             .ToList());
                         cache[path] = cached;
                     }
@@ -142,7 +144,9 @@ namespace PlayniteHome
             ShowChange(Find<TextBlock>("WeekChange"), total - before, "LOCPH_Week");
             weekKnown = known;
             weekSessions = sessions;
+            weekUnlocks = WeekUnlock.Assign(unlocks, sessions);
             weekMonday = monday;
+            ShowUnlockCount("WeekUnlocks", UnlocksOf(monday).Count);
             ShowWeekDays();
             ShowWeekList();
             if (WeekOpen)

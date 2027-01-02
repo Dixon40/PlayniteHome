@@ -261,8 +261,12 @@ namespace PlayniteHome
             Refresh();
             ShowFreeState();
             ShowGamePassState();
+            ShowRecompState();
+            ShowUpcomingState();
             LoadFreeGames();
             LoadSubscriptions(false);
+            LoadRecomps(false);
+            LoadUpcoming(false);
             slideTimer.Interval = TimeSpan.FromSeconds(Math.Max(2, settings.Options.SlideSeconds));
         }
 
@@ -763,6 +767,7 @@ namespace PlayniteHome
                 {
                     Option(content, "LOCPH_EditCovers", Stepper(() => options.RecentCount, v => options.RecentCount = v, 5, 50, 1, true));
                     Option(content, "LOCPH_EditTabs", Switch(options.RowsCollapsed, v => options.RowsCollapsed = v, true));
+                    Option(content, "LOCPH_SetCoverPlaytime", Switch(options.CoverPlaytime, v => options.CoverPlaytime = v, true));
                     Option(content, "LOCPH_SetHoverPlay", Switch(options.CoverPlayButton, v => options.CoverPlayButton = v, true));
                     var hovers = Enumerable.Range(0, 4)
                         .Select(x => new Choice { Value = x, Text = Loc.T("LOCPH_Hover" + x) }).ToList();

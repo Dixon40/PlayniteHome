@@ -17,6 +17,7 @@ namespace PlayniteHome
 
         private Dictionary<Guid, Game> weekKnown = new Dictionary<Guid, Game>();
         private List<PlaySession> weekSessions = new List<PlaySession>();
+        private List<WeekUnlock> weekUnlocks = new List<WeekUnlock>();
         private DateTime weekMonday;     // Woche in der Kachel
         private DateTime? weekDay;       // angeklickter Tag in der Kachel
         private DateTime weekViewMonday; // Woche im Fenster
@@ -57,6 +58,11 @@ namespace PlayniteHome
             return weekSessions.Where(s => s.Day >= monday && s.Day < monday.AddDays(7) && s.Day <= DateTime.Today).ToList();
         }
 
+        private List<WeekUnlock> UnlocksOf(DateTime monday)
+        {
+            return weekUnlocks.Where(u => u.Day >= monday && u.Day < monday.AddDays(7) && u.Day <= DateTime.Today).ToList();
+        }
+
         // prefix: LOCPH_Week fuer die laufende Woche, LOCPH_WeekBefore fuer fruehere
         private static void ShowChange(TextBlock block, long difference, string prefix)
         {
@@ -80,7 +86,7 @@ namespace PlayniteHome
 
         // Balken je Tag. Tage mit Spielzeit lassen sich auf der ganzen Hoehe anklicken
         private static void BuildDays(UniformGrid chart, UniformGrid labels, DateTime monday, List<PlaySession> week,
-            DateTime? selected, Action<DateTime> click)
+            List<WeekUnlock> won, DateTime? selected, Action<DateTime> click)
         {
             chart.Children.Clear();
             labels.Children.Clear();
@@ -90,6 +96,7 @@ namespace PlayniteHome
             for (var i = 0; i < 7; i++)
             {
                 var day = monday.AddDays(i);
+                var count = won.Count(u => u.Day == day);
                 var bar = new Border
                 {
                     Height = days[i] == 0 ? 3 : 8 + (chart.Height - 8) * days[i] / max,
@@ -103,9 +110,9 @@ namespace PlayniteHome
                 {
                     Background = Brushes.Transparent,
                     Child = bar,
-                    ToolTip = Loc.Date(day) + ": " + FormatTime((ulong)days[i])
+                    ToolTip = Loc.Date(day) + ": " + FormatTime((ulong)days[i]) + (count == 0 ? "" : ", " + UnlockCount(count))
                 };
-                if (days[i] > 0)
+                if (days[i] > 0 || count > 0)
                 {
                     column.Cursor = Cursors.Hand;
                     System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(column, true);
@@ -133,12 +140,13 @@ namespace PlayniteHome
         private void ShowWeekDays()
         {
             var week = SessionsOf(weekMonday);
-            if (weekDay != null && week.All(s => s.Day != weekDay))
+            var won = UnlocksOf(weekMonday);
+            if (weekDay != null && week.All(s => s.Day != weekDay) && won.All(u => u.Day != weekDay))
             {
                 weekDay = null; // neue Woche oder Spiel inzwischen entfernt
             }
 
-            BuildDays(Find<UniformGrid>("WeekChart"), Find<UniformGrid>("WeekDays"), weekMonday, week, weekDay, day => Run(() =>
+            BuildDays(Find<UniformGrid>("WeekChart"), Find<UniformGrid>("WeekDays"), weekMonday, week, won, weekDay, day => Run(() =>
             {
                 if (editing)
                 {
@@ -160,8 +168,9 @@ namespace PlayniteHome
         private void ShowWeekList()
         {
             var week = SessionsOf(weekMonday);
+            var won = UnlocksOf(weekMonday);
             var open = IsFieldCollapsed(WeekListOpen);
-            var count = week.Select(s => s.GameId).Distinct().Count();
+            var count = week.Select(s => s.GameId).Union(won.Select(u => u.Unlock.GameId)).Count();
             Find<FrameworkElement>("WeekListPart").Visibility = count == 0 ? Visibility.Collapsed : Visibility.Visible;
             Find<Button>("WeekListButton").Content = open ? Loc.T("LOCPH_WeekListHide")
                 : count == 1 ? Loc.T("LOCPH_WeekListShowOne") : Loc.F("LOCPH_WeekListShow", count);
@@ -179,10 +188,11 @@ namespace PlayniteHome
             var shown = weekDay == null ? week : week.Where(s => s.Day == weekDay).ToList();
             if (weekDay != null)
             {
+                won = won.Where(u => u.Day == weekDay).ToList();
                 title.Text = DayTitle(weekDay.Value) + "  ·  " + FormatTime((ulong)shown.Sum(s => s.Seconds));
             }
 
-            AddGames(list, shown, new Dictionary<Guid, ImageSource>());
+            AddGames(list, shown, won, new Dictionary<Guid, ImageSource>(), false);
         }
 
         private static string DayTitle(DateTime day)
@@ -191,11 +201,16 @@ namespace PlayniteHome
         }
 
         // Je Spiel eine Zeile, das meistgespielte zuerst. Der Klick wird wie bei den Covern ueber die Guid im Tag verarbeitet
-        private void AddGames(Panel list, List<PlaySession> sessions, Dictionary<Guid, ImageSource> covers)
+        // details: Erfolge einzeln darunter (Fenster), sonst nur ihre Zahl (Kachel)
+        private void AddGames(Panel list, List<PlaySession> sessions, List<WeekUnlock> won, Dictionary<Guid, ImageSource> covers, bool details)
         {
-            foreach (var group in sessions.GroupBy(s => s.GameId).OrderByDescending(g => g.Sum(s => s.Seconds)))
+            var played = sessions.ToLookup(s => s.GameId);
+            var unlocked = won.ToLookup(u => u.Unlock.GameId);
+            foreach (var id in played.Select(g => g.Key).Union(unlocked.Select(g => g.Key))
+                .OrderByDescending(x => played[x].Sum(s => s.Seconds)).ThenByDescending(x => unlocked[x].Count()).ToList())
             {
-                var game = weekKnown[group.Key];
+                var group = played[id].ToList();
+                var game = weekKnown[id];
                 ImageSource cover;
                 if (!covers.TryGetValue(game.Id, out cover))
                 {
@@ -215,13 +230,30 @@ namespace PlayniteHome
 
                 var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 text.Children.Add(new TextBlock { Text = game.Name, FontSize = 14, TextTrimming = TextTrimming.CharacterEllipsis });
-                text.Children.Add(Muted(Loc.F(group.Count() == 1 ? "LOCPH_WeekSession" : "LOCPH_WeekSessions",
-                    FormatTime((ulong)group.Sum(s => s.Seconds)), group.Count()), 12.5));
+                text.Children.Add(Muted(group.Count == 0 ? Loc.T("LOCPH_WeekNoSession")
+                    : Loc.F(group.Count == 1 ? "LOCPH_WeekSession" : "LOCPH_WeekSessions",
+                        FormatTime((ulong)group.Sum(s => s.Seconds)), group.Count), 12.5));
 
                 var row = new DockPanel();
                 row.Children.Add(image);
+                var count = unlocked[id].Count();
+                if (count > 0 && !details)
+                {
+                    var badge = Trophy(count.ToString(), 13);
+                    badge.Margin = new Thickness(10, 0, 2, 0);
+                    badge.ToolTip = UnlockCount(count);
+                    DockPanel.SetDock(badge, Dock.Right);
+                    row.Children.Add(badge);
+                }
+
                 row.Children.Add(text);
                 list.Children.Add(new Button { Style = (Style)view.Resources["RowButton"], Tag = game.Id, Content = row });
+                if (count > 0 && details)
+                {
+                    var box = new StackPanel { Margin = new Thickness(44, 0, 4, 8) };
+                    FillUnlocks(box, unlocked[id].OrderBy(u => u.Unlock.Time).ToList());
+                    list.Children.Add(box);
+                }
             }
         }
 
@@ -243,6 +275,7 @@ namespace PlayniteHome
         {
             Find<FrameworkElement>("WeekOverlay").Visibility = Visibility.Collapsed;
             Find<StackPanel>("WeekViewList").Children.Clear();
+            weekExpanded.Clear();
         }
 
         private DateTime FirstWeek()
@@ -290,6 +323,8 @@ namespace PlayniteHome
             var monday = weekViewMonday;
             var current = monday == weekMonday;
             var week = SessionsOf(monday);
+            var won = UnlocksOf(monday);
+            ShowUnlockCount("WeekViewUnlocks", won.Count);
             Find<TextBlock>("WeekViewRange").Text = Loc.F("LOCPH_WeekRangeYear", monday, monday.AddDays(6));
             Enable("WeekPrevButton", monday > FirstWeek());
             Enable("WeekNextButton", !current);
@@ -305,18 +340,19 @@ namespace PlayniteHome
             list.Children.Clear();
             var fields = new Dictionary<DateTime, FrameworkElement>();
             var covers = new Dictionary<Guid, ImageSource>();
-            foreach (var day in week.GroupBy(s => s.Day).OrderBy(g => g.Key))
+            foreach (var date in week.Select(s => s.Day).Union(won.Select(u => u.Day)).OrderBy(d => d).ToList())
             {
+                var day = week.Where(s => s.Day == date).ToList();
                 var head = new DockPanel { Margin = new Thickness(4, 0, 4, 6) };
-                var time = Muted(FormatTime((ulong)day.Sum(s => s.Seconds)), 13.5);
+                var time = Muted(day.Count == 0 ? "" : FormatTime((ulong)day.Sum(s => s.Seconds)), 13.5);
                 time.VerticalAlignment = VerticalAlignment.Center;
                 DockPanel.SetDock(time, Dock.Right);
                 head.Children.Add(time);
-                head.Children.Add(new TextBlock { Text = DayTitle(day.Key), FontSize = 15.5, FontWeight = FontWeights.SemiBold });
+                head.Children.Add(new TextBlock { Text = DayTitle(date), FontSize = 15.5, FontWeight = FontWeights.SemiBold });
 
                 var panel = new StackPanel();
                 panel.Children.Add(head);
-                AddGames(panel, day.ToList(), covers);
+                AddGames(panel, day, won.Where(u => u.Day == date).ToList(), covers, true);
                 var field = new Border
                 {
                     Style = (Style)view.Resources["Card"],
@@ -324,12 +360,12 @@ namespace PlayniteHome
                     Margin = new Thickness(0, 0, 0, 12),
                     Child = panel
                 };
-                fields[day.Key] = field;
+                fields[date] = field;
                 list.Children.Add(field);
             }
 
-            Find<FrameworkElement>("WeekViewNone").Visibility = week.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            BuildDays(Find<UniformGrid>("WeekViewChart"), Find<UniformGrid>("WeekViewDays"), monday, week, null,
+            Find<FrameworkElement>("WeekViewNone").Visibility = fields.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            BuildDays(Find<UniformGrid>("WeekViewChart"), Find<UniformGrid>("WeekViewDays"), monday, week, won, null,
                 day => fields[day].BringIntoView());
         }
 

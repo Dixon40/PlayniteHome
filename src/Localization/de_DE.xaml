@@ -60,6 +60,22 @@
     <sys:String x:Key="LOCPH_SectionRecent" xml:space="preserve">Cover-Reihen</sys:String>
     <sys:String x:Key="LOCPH_SectionGamePass" xml:space="preserve">Abonnements</sys:String>
     <sys:String x:Key="LOCPH_SectionFree" xml:space="preserve">Gerade kostenlos</sys:String>
+    <sys:String x:Key="LOCPH_SectionRecomps" xml:space="preserve">Recomps</sys:String>
+    <sys:String x:Key="LOCPH_RecompNew" xml:space="preserve">Neueste</sys:String>
+    <sys:String x:Key="LOCPH_RecompUpdates" xml:space="preserve">Updates</sys:String>
+    <sys:String x:Key="LOCPH_RecompTop" xml:space="preserve">Trend der Woche</sys:String>
+    <sys:String x:Key="LOCPH_RecompSame" xml:space="preserve">wie letzte Woche</sys:String>
+    <sys:String x:Key="LOCPH_RecompEntry" xml:space="preserve">neu dabei</sys:String>
+    <sys:String x:Key="LOCPH_RecompAgain" xml:space="preserve">wieder dabei</sys:String>
+    <sys:String x:Key="LOCPH_RecompNoTrend" xml:space="preserve">Wochenliste gerade nicht abrufbar</sys:String>
+    <sys:String x:Key="LOCPH_SourceRecomps" xml:space="preserve">Daten von RecompLauncher.com</sys:String>
+    <sys:String x:Key="LOCPH_SectionUpcoming" xml:space="preserve">Demnächst</sys:String>
+    <sys:String x:Key="LOCPH_UpcomingWanted" xml:space="preserve">Meistgewünscht</sys:String>
+    <sys:String x:Key="LOCPH_UpcomingSoon" xml:space="preserve">Bald</sys:String>
+    <sys:String x:Key="LOCPH_Today" xml:space="preserve">heute</sys:String>
+    <sys:String x:Key="LOCPH_Tomorrow" xml:space="preserve">morgen</sys:String>
+    <sys:String x:Key="LOCPH_InDays" xml:space="preserve">in {0} Tagen</sys:String>
+    <sys:String x:Key="LOCPH_SourceSteam" xml:space="preserve">Daten von Steam</sys:String>
     <sys:String x:Key="LOCPH_SectionStats" xml:space="preserve">Spielzeit-Statistik</sys:String>
     <sys:String x:Key="LOCPH_SectionLibrary" xml:space="preserve">Meistgespielt</sys:String>
     <sys:String x:Key="LOCPH_SectionChart" xml:space="preserve">Erfolge-Diagramm</sys:String>
@@ -281,6 +297,24 @@
     <sys:String x:Key="LOCPH_StoreNoGames" xml:space="preserve">In diesem Store ist gerade kein Spiel installiert.</sys:String>
     <sys:String x:Key="LOCPH_StoreUnknown" xml:space="preserve">Unbekannter Store</sys:String>
     <sys:String x:Key="LOCPH_StoreAll" xml:space="preserve">Alle</sys:String>
+    <sys:String x:Key="LOCPH_BannerMirror" xml:space="preserve">Spiegeln</sys:String>
+    <sys:String x:Key="LOCPH_BannerMirrorHint" xml:space="preserve">Links und rechts vertauschen</sys:String>
+    <sys:String x:Key="LOCPH_Favorite" xml:space="preserve">Favorit, ein Klick nimmt ihn wieder heraus</sys:String>
+    <sys:String x:Key="LOCPH_NoFavorite" xml:space="preserve">Als Favorit markieren</sys:String>
+    <sys:String x:Key="LOCPH_StatusNone" xml:space="preserve">Kein Status</sys:String>
+    <sys:String x:Key="LOCPH_StatusTip" xml:space="preserve">Status in Playnite ändern</sys:String>
+    <sys:String x:Key="LOCPH_StatusNotPlayed" xml:space="preserve">Nicht gespielt</sys:String>
+    <sys:String x:Key="LOCPH_StatusPlayed" xml:space="preserve">Gespielt</sys:String>
+    <sys:String x:Key="LOCPH_StatusPlaying" xml:space="preserve">Spiele ich gerade</sys:String>
+    <sys:String x:Key="LOCPH_StatusBeaten" xml:space="preserve">Durchgespielt</sys:String>
+    <sys:String x:Key="LOCPH_StatusCompleted" xml:space="preserve">Komplett abgeschlossen</sys:String>
+    <sys:String x:Key="LOCPH_StatusOnHold" xml:space="preserve">Pausiert</sys:String>
+    <sys:String x:Key="LOCPH_StatusAbandoned" xml:space="preserve">Abgebrochen</sys:String>
+    <sys:String x:Key="LOCPH_StatusPlantoPlay" xml:space="preserve">Geplant</sys:String>
+    <sys:String x:Key="LOCPH_SetCoverPlaytime" xml:space="preserve">Spielzeit unter den Covern anzeigen</sys:String>
+    <sys:String x:Key="LOCPH_SetEditGames" xml:space="preserve">Favorit und Status</sys:String>
+    <sys:String x:Key="LOCPH_SetEditGamesCheck" xml:space="preserve">Favorit (Stern) und Status direkt in Home ändern</sys:String>
+    <sys:String x:Key="LOCPH_SetEditGamesHint" xml:space="preserve">Home ändert in Playnite nur, was du selbst anklickst. Ausgeschaltet zeigt Home deine Bibliothek nur an.</sys:String>
     <sys:String x:Key="LOCPH_StoreEverything" xml:space="preserve">Alles</sys:String>
     <sys:String x:Key="LOCPH_StoreEverythingTip" xml:space="preserve">Spiele aus allen Stores anzeigen</sys:String>
     <sys:String x:Key="LOCPH_StoreLocal" xml:space="preserve">Lokal</sys:String>
@@ -321,6 +355,12 @@
     <sys:String x:Key="LOCPH_WeekBeforeLess" xml:space="preserve">▼ {0} weniger als in der Woche davor</sys:String>
     <sys:String x:Key="LOCPH_WeekBeforeSame" xml:space="preserve">So viel wie in der Woche davor</sys:String>
     <sys:String x:Key="LOCPH_WeekNone" xml:space="preserve">In dieser Woche wurde nichts gespielt.</sys:String>
+    <sys:String x:Key="LOCPH_WeekUnlocks" xml:space="preserve">{0} Erfolge</sys:String>
+    <sys:String x:Key="LOCPH_WeekUnlockOne" xml:space="preserve">1 Erfolg</sys:String>
+    <sys:String x:Key="LOCPH_WeekNoSession" xml:space="preserve">Ohne erfasste Spielzeit</sys:String>
+    <sys:String x:Key="LOCPH_UnlockMore" xml:space="preserve">+{0} weitere</sys:String>
+    <sys:String x:Key="LOCPH_UnlockMoreOne" xml:space="preserve">+1 weiterer</sys:String>
+    <sys:String x:Key="LOCPH_UnlockLess" xml:space="preserve">Weniger anzeigen</sys:String>
     <sys:String x:Key="LOCPH_StatsTitle" xml:space="preserve">Statistik</sys:String>
     <sys:String x:Key="LOCPH_StatsGames" xml:space="preserve">Spiele</sys:String>
     <sys:String x:Key="LOCPH_StatsInstalled" xml:space="preserve">Installiert</sys:String>

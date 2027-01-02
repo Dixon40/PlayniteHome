@@ -109,6 +109,14 @@ namespace PlayniteHome
             return source == null ? 0 : source.Count();
         }
 
+        // Alle Spiele, die in die Reihe gehoeren
+        public static HashSet<Guid> Ids(IPlayniteAPI api, List<Game> games, CoverRowOption row)
+        {
+            string title;
+            var count = int.MaxValue;
+            return new HashSet<Guid>((Source(api, games, row, ref count, out title) ?? Enumerable.Empty<Game>()).Select(g => g.Id));
+        }
+
         private static IEnumerable<Game> Source(IPlayniteAPI api, List<Game> games, CoverRowOption row, ref int count, out string title)
         {
             title = row.Key == "Recent" ? Loc.T("LOCPH_Recent") : row.Title;
@@ -525,7 +533,7 @@ namespace PlayniteHome
             while (node != null && !(node is ItemsControl))
             {
                 var button = node as Button;
-                if (button != null && button.Name != "CoverPlay")
+                if (button != null && button.Name != "CoverPlay" && button.Name != "CoverStar")
                 {
                     found = button;
                 }

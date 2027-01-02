@@ -305,6 +305,8 @@ namespace PlayniteHome
                 newsDue = false;
                 LoadFreeGames();
                 LoadSubscriptions(false);
+                LoadRecomps(false);
+                LoadUpcoming(false);
             }
         }
 
@@ -385,7 +387,8 @@ namespace PlayniteHome
 
         private List<GiveawayCard> NewsCards()
         {
-            return Cards<GiveawayCard>("FreeList").Concat(Cards<GiveawayCard>("GpList")).ToList();
+            return Cards<GiveawayCard>("FreeList").Concat(Cards<GiveawayCard>("GpList")).Concat(Cards<GiveawayCard>("RecompList"))
+                .Concat(Cards<GiveawayCard>("UpcomingList")).ToList();
         }
 
         // Gibt das Bild frei, wenn bekannt ist, wie es wiederkommt
